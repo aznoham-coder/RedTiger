@@ -2,6 +2,8 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Reflection;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
@@ -11,8 +13,14 @@ namespace RedTigerInstallerGui
     internal static class Program
     {
         [STAThread]
-        private static void Main()
+        private static void Main(string[] args)
         {
+            if (args != null && args.Length > 0)
+            {
+                Environment.Exit(MainForm.RunHeadless(args));
+                return;
+            }
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());
@@ -40,9 +48,9 @@ namespace RedTigerInstallerGui
 
         public MainForm()
         {
-            exeDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
-            projectDir = Path.GetFullPath(Path.Combine(exeDir, ".."));
-            cliPath = Path.Combine(exeDir, "Installer", "RedTigerInstallerCli.exe");
+            exeDir = GetExeDir();
+            projectDir = GetProjectDir(exeDir);
+            cliPath = ExtractCli(exeDir);
 
             Text = "RedTiger Installer";
             Size = new Size(850, 640);
@@ -53,9 +61,112 @@ namespace RedTigerInstallerGui
             Font = new Font("Segoe UI", 9F);
 
             BuildUi();
-            AppendOutput("RedTiger Installer graphique pret." + Environment.NewLine);
-            AppendOutput("CLI : " + cliPath + Environment.NewLine);
+            AppendOutput("RedTiger Installer - EXE unique (CLI integre)." + Environment.NewLine);
+            AppendOutput("CLI : " + (cliPath ?? "indisponible") + Environment.NewLine);
             AppendOutput("Ferme Discord avant une installation ou une reparation." + Environment.NewLine + Environment.NewLine);
+        }
+
+        private static string GetExeDir()
+        {
+            return AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+        }
+
+        private static string GetProjectDir(string exeDir)
+        {
+            return Path.GetFullPath(Path.Combine(exeDir, ".."));
+        }
+
+        private static void ApplyEnv(ProcessStartInfo psi, string projectDir)
+        {
+            psi.EnvironmentVariables["REDTIGER_USER_DATA_DIR"] = projectDir;
+            psi.EnvironmentVariables["REDTIGER_DEV_INSTALL"] = "1";
+            psi.EnvironmentVariables["VENCORD_USER_DATA_DIR"] = projectDir;
+            psi.EnvironmentVariables["VENCORD_DEV_INSTALL"] = "1";
+        }
+
+        private static string ExtractCli(string exeDir)
+        {
+            string external = Path.Combine(exeDir, "Installer", "RedTigerInstallerCli.exe");
+            if (File.Exists(external)) return external;
+
+            string tempCli = Path.Combine(Path.GetTempPath(), "RedTigerInstaller", "RedTigerInstallerCli.exe");
+            if (File.Exists(tempCli)) return tempCli;
+
+            Assembly asm = Assembly.GetExecutingAssembly();
+            Stream resource = null;
+            foreach (string name in asm.GetManifestResourceNames())
+            {
+                if (name.EndsWith("RedTigerCli.exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    resource = asm.GetManifestResourceStream(name);
+                    break;
+                }
+            }
+            if (resource == null) return null;
+
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(tempCli));
+                using (FileStream fs = File.Create(tempCli))
+                {
+                    resource.CopyTo(fs);
+                }
+                return tempCli;
+            }
+            catch
+            {
+                return null;
+            }
+            finally
+            {
+                resource.Dispose();
+            }
+        }
+
+        public static int RunHeadless(string[] args)
+        {
+            string exeDir = GetExeDir();
+            string projectDir = GetProjectDir(exeDir);
+            string cli = ExtractCli(exeDir);
+            if (cli == null) return 2;
+
+            StringBuilder line = new StringBuilder();
+            foreach (string a in args)
+            {
+                if (line.Length > 0) line.Append(" ");
+                if (a.IndexOf(' ') >= 0) line.Append("\"").Append(a).Append("\"");
+                else line.Append(a);
+            }
+
+            ProcessStartInfo psi = new ProcessStartInfo();
+            psi.FileName = cli;
+            psi.Arguments = line.ToString();
+            psi.WorkingDirectory = exeDir;
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.RedirectStandardOutput = true;
+            psi.RedirectStandardError = true;
+            ApplyEnv(psi, projectDir);
+
+            try
+            {
+                Process p = new Process();
+                p.StartInfo = psi;
+                p.Start();
+                string stdout = p.StandardOutput.ReadToEnd();
+                string stderr = p.StandardError.ReadToEnd();
+                p.WaitForExit();
+
+                string log = "[" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "] " + line + Environment.NewLine
+                    + "--- stdout ---" + Environment.NewLine + stdout + Environment.NewLine
+                    + "--- stderr ---" + Environment.NewLine + stderr + Environment.NewLine;
+                File.AppendAllText(Path.Combine(exeDir, "RedTigerInstaller-cli.log"), StripAnsi(log));
+                return p.ExitCode;
+            }
+            catch
+            {
+                return 3;
+            }
         }
 
         private void BuildUi()
@@ -83,7 +194,7 @@ namespace RedTigerInstallerGui
             title.Location = new Point(20, 12);
             title.Size = new Size(300, 42);
             Label subtitle = new Label();
-            subtitle.Text = "Installateur graphique  -  remplace le terminal";
+            subtitle.Text = "Installateur graphique  -  EXE unique";
             subtitle.ForeColor = Color.FromArgb(170, 175, 185);
             subtitle.Location = new Point(22, 56);
             subtitle.Size = new Size(600, 24);
@@ -213,9 +324,9 @@ namespace RedTigerInstallerGui
                 return;
             }
 
-            if (!File.Exists(cliPath))
+            if (string.IsNullOrEmpty(cliPath) || !File.Exists(cliPath))
             {
-                MessageBox.Show(this, "CLI introuvable :\n" + cliPath, "RedTiger", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, "CLI integre indisponible.", "RedTiger", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -226,8 +337,7 @@ namespace RedTigerInstallerGui
             else
                 targetArgs = "--branch " + branch.Text;
 
-            string fullArgs = actionArgs + " " + targetArgs;
-            RunCli(fullArgs);
+            RunCli(actionArgs + " " + targetArgs);
         }
 
         private void RunCli(string args)
@@ -237,7 +347,7 @@ namespace RedTigerInstallerGui
             progress.MarqueeAnimationSpeed = 30;
             status.Text = "Execution en cours...";
 
-            AppendOutput("> RedTigerInstallerCli.exe " + args + Environment.NewLine);
+            AppendOutput("> RedTigerInstaller.exe " + args + Environment.NewLine);
 
             ProcessStartInfo psi = new ProcessStartInfo();
             psi.FileName = cliPath;
@@ -247,10 +357,7 @@ namespace RedTigerInstallerGui
             psi.CreateNoWindow = true;
             psi.RedirectStandardOutput = true;
             psi.RedirectStandardError = true;
-            psi.EnvironmentVariables["REDTIGER_USER_DATA_DIR"] = projectDir;
-            psi.EnvironmentVariables["REDTIGER_DEV_INSTALL"] = "1";
-            psi.EnvironmentVariables["VENCORD_USER_DATA_DIR"] = projectDir;
-            psi.EnvironmentVariables["VENCORD_DEV_INSTALL"] = "1";
+            ApplyEnv(psi, projectDir);
 
             Process p = new Process();
             p.StartInfo = psi;
