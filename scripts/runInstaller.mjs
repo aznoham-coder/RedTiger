@@ -45,16 +45,7 @@ const argStart = process.argv.indexOf("--");
 const args = argStart === -1 ? [] : process.argv.slice(argStart + 1);
 
 try {
-    execFileSync(installerBin, args, {
-        stdio: "inherit",
-        env: {
-            ...process.env,
-            REDTIGER_USER_DATA_DIR: BASE_DIR,
-            REDTIGER_DEV_INSTALL: "1",
-            VENCORD_USER_DATA_DIR: BASE_DIR,
-            VENCORD_DEV_INSTALL: "1"
-        }
-    });
+    execFileSync(installerBin, args, { stdio: "inherit" });
 } catch {
     console.error("Something went wrong. Please check the logs above.");
 }

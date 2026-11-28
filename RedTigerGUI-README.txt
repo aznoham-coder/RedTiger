@@ -1,37 +1,56 @@
-RED TIGER INSTALLER - EXE UNIQUE
-================================
+RED TIGER INSTALLER - EXE UNIQUE ET PORTABLE
+=============================================
 
-Fichier cree :
-  dist\RedTigerInstaller.exe   (environ 8,2 Mo)
+Fichier a donner :
+  dist\RedTigerInstaller.exe   (environ 8,6 Mo)
 Source :
   RedTigerGUI.cs
 
 Le GUI n'a PAS ete lance lors de sa creation. Seul le compilateur a tourne.
 
-Pourquoi un seul EXE ?
-----------------------
-Avant il y avait :
-  - dist\RedTigerInstaller.exe
-  - dist\Installer\RedTigerInstallerCli.exe
-  - dist\RedTigerInstallerGUI.exe
-Les deux premiers etaient le MEME binaire CLI (hash identique).
-Ils ont ete remplaces par un seul EXE : le GUI avec le CLI integre
-en ressource ("RedTigerCli.exe" dans l'assembly).
+Portabilite (important)
+-----------------------
+Il n'y a PLUS aucun chemin code en dur vers "C:\Users\chefn\...".
+L'EXE contient en ressources :
+  - RedTigerCli.exe  (le CLI d'installation)
+  - patcher.js
+  - preload.js
+  - renderer.js
+  - renderer.css
 
-Ce que fait l'EXE unique
-------------------------
-- Sans argument : ouvre la fenetre graphique (GUI).
-- Avec arguments : mode CLI silencieux, sortie ecrite dans
-  dist\RedTigerInstaller-cli.log et code de retour transmis.
+A chaque lancement, l'EXE cree automatiquement :
+  %LOCALAPPDATA%\RedTiger\dist\
+et y ecrit patcher.js, preload.js, renderer.js, renderer.css et package.json.
+
+Le CLI recoit ensuite :
+  VENCORD_USER_DATA_DIR = %LOCALAPPDATA%\RedTiger
+  REDTIGER_USER_DATA_DIR = %LOCALAPPDATA%\RedTiger
+  VENCORD_DEV_INSTALL   = 1
+  REDTIGER_DEV_INSTALL  = 1
+
+Ainsi Discord est patche avec un chemin ABSOLU CORRECT POUR CHAQUE PC,
+sans telechargement de builds (tout est integre). Ca marche hors ligne.
+
+Utilisation sur un autre PC
+---------------------------
+1. Copier uniquement RedTigerInstaller.exe sur le PC.
+2. Fermer Discord.
+3. Double-cliquer sur RedTigerInstaller.exe.
+4. Cliquer sur "Installer / Mettre a jour".
+5. Relancer Discord.
+
+Si le PC etait deja patché avec un ancien chemin (ex: celui de chefn),
+l'installation remplace le patch automatiquement.
+
+Comportement de l'EXE
+---------------------
+- Sans argument : fenetre graphique.
+- Avec arguments : mode CLI silencieux, sortie dans
+  %LOCALAPPDATA%\RedTiger\dist\RedTigerInstaller-cli.log.
   Exemple : RedTigerInstaller.exe --install --branch auto
-- scripts\runInstaller.mjs appelle maintenant directement
-  dist\RedTigerInstaller.exe (plus besoin de dist\Installer).
-- Le CLI est extrait dans %TEMP%\RedTigerInstaller\ si besoin.
-- Variables posees automatiquement :
-    REDTIGER_USER_DATA_DIR = dossier RedTiger
-    REDTIGER_DEV_INSTALL   = 1
-    VENCORD_USER_DATA_DIR  = dossier RedTiger
-    VENCORD_DEV_INSTALL    = 1
+
+scripts\runInstaller.mjs appelle directement dist\RedTigerInstaller.exe
+sans surcharger les variables d'environnement : l'EXE gere tout lui-meme.
 
 Boutons du GUI
 --------------
@@ -42,13 +61,18 @@ Champ "Emplacement personnalise" : passe --location au CLI.
 
 Important
 ---------
-- Ferme Discord avant d'installer, reparer ou desinstaller.
-- Le CLI verifie/telecharge les builds depuis GitHub sauf en dev install.
-- Aucun mot de passe, token ou compte n'est demande par cet EXE.
+- Fermer Discord avant installer, reparer ou desinstaller.
+- Aucun mot de passe, token ou compte n'est demande.
+- Le dossier de travail de l'utilisateur reste dans %LOCALAPPDATA%.
 
 Recompilation
 -------------
-  "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:"dist\RedTigerInstaller.exe" /resource:"dist\Installer\RedTigerInstallerCli.exe",RedTigerCli.exe /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll RedTigerGUI.cs
+Il faut remettre les 5 fichiers sources dans dist avant de compiler :
+  dist\Installer\RedTigerInstallerCli.exe
+  dist\patcher.js
+  dist\preload.js
+  dist\renderer.js
+  dist\renderer.css
 
-Note : pour recompiler, il faut remettre le fichier CLI source dans
-dist\Installer\RedTigerInstallerCli.exe (ou adapter le chemin /resource).
+Commande :
+  "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:"dist\RedTigerInstaller.exe" /resource:"dist\Installer\RedTigerInstallerCli.exe",RedTigerCli.exe /resource:"dist\patcher.js",patcher.js /resource:"dist\preload.js",preload.js /resource:"dist\renderer.js",renderer.js /resource:"dist\renderer.css",renderer.css /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll RedTigerGUI.cs

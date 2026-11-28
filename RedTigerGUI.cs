@@ -42,15 +42,15 @@ namespace RedTigerInstallerGui
         private static readonly Color Fg = Color.FromArgb(242, 243, 245);
 
         private readonly string exeDir;
-        private readonly string projectDir;
+        private readonly string userDataDir;
         private readonly string cliPath;
         private bool running;
 
         public MainForm()
         {
             exeDir = GetExeDir();
-            projectDir = GetProjectDir(exeDir);
-            cliPath = ExtractCli(exeDir);
+            userDataDir = PrepareFiles();
+            cliPath = ExtractCli();
 
             Text = "RedTiger Installer";
             Size = new Size(850, 640);
@@ -61,7 +61,8 @@ namespace RedTigerInstallerGui
             Font = new Font("Segoe UI", 9F);
 
             BuildUi();
-            AppendOutput("RedTiger Installer - EXE unique (CLI integre)." + Environment.NewLine);
+            AppendOutput("RedTiger Installer - portable, aucun chemin code en dur." + Environment.NewLine);
+            AppendOutput("Dossier utilisateur : " + userDataDir + Environment.NewLine);
             AppendOutput("CLI : " + (cliPath ?? "indisponible") + Environment.NewLine);
             AppendOutput("Ferme Discord avant une installation ou une reparation." + Environment.NewLine + Environment.NewLine);
         }
@@ -71,26 +72,55 @@ namespace RedTigerInstallerGui
             return AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
         }
 
-        private static string GetProjectDir(string exeDir)
+        private static string GetUserDataDir()
         {
-            return Path.GetFullPath(Path.Combine(exeDir, ".."));
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            return Path.Combine(local, "RedTiger");
         }
 
-        private static void ApplyEnv(ProcessStartInfo psi, string projectDir)
+        private static string PrepareFiles()
         {
-            psi.EnvironmentVariables["REDTIGER_USER_DATA_DIR"] = projectDir;
+            string userDataDir = GetUserDataDir();
+            string filesDir = Path.Combine(userDataDir, "dist");
+            Directory.CreateDirectory(filesDir);
+
+            WriteResource(filesDir, "patcher.js", "patcher.js");
+            WriteResource(filesDir, "preload.js", "preload.js");
+            WriteResource(filesDir, "renderer.js", "renderer.js");
+            WriteResource(filesDir, "renderer.css", "renderer.css");
+            File.WriteAllText(Path.Combine(filesDir, "package.json"), "{}");
+            return userDataDir;
+        }
+
+        private static void WriteResource(string dir, string suffix, string fileName)
+        {
+            Assembly asm = Assembly.GetExecutingAssembly();
+            foreach (string name in asm.GetManifestResourceNames())
+            {
+                if (name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                {
+                    using (Stream resource = asm.GetManifestResourceStream(name))
+                    using (FileStream fs = File.Create(Path.Combine(dir, fileName)))
+                    {
+                        resource.CopyTo(fs);
+                    }
+                    return;
+                }
+            }
+        }
+
+        private static void ApplyEnv(ProcessStartInfo psi, string userDataDir)
+        {
+            psi.EnvironmentVariables["REDTIGER_USER_DATA_DIR"] = userDataDir;
             psi.EnvironmentVariables["REDTIGER_DEV_INSTALL"] = "1";
-            psi.EnvironmentVariables["VENCORD_USER_DATA_DIR"] = projectDir;
+            psi.EnvironmentVariables["VENCORD_USER_DATA_DIR"] = userDataDir;
             psi.EnvironmentVariables["VENCORD_DEV_INSTALL"] = "1";
         }
 
-        private static string ExtractCli(string exeDir)
+        private static string ExtractCli()
         {
-            string external = Path.Combine(exeDir, "Installer", "RedTigerInstallerCli.exe");
-            if (File.Exists(external)) return external;
-
             string tempCli = Path.Combine(Path.GetTempPath(), "RedTigerInstaller", "RedTigerInstallerCli.exe");
-            if (File.Exists(tempCli)) return tempCli;
+            Directory.CreateDirectory(Path.GetDirectoryName(tempCli));
 
             Assembly asm = Assembly.GetExecutingAssembly();
             Stream resource = null;
@@ -126,8 +156,8 @@ namespace RedTigerInstallerGui
         public static int RunHeadless(string[] args)
         {
             string exeDir = GetExeDir();
-            string projectDir = GetProjectDir(exeDir);
-            string cli = ExtractCli(exeDir);
+            string userDataDir = PrepareFiles();
+            string cli = ExtractCli();
             if (cli == null) return 2;
 
             StringBuilder line = new StringBuilder();
@@ -146,7 +176,7 @@ namespace RedTigerInstallerGui
             psi.CreateNoWindow = true;
             psi.RedirectStandardOutput = true;
             psi.RedirectStandardError = true;
-            ApplyEnv(psi, projectDir);
+            ApplyEnv(psi, userDataDir);
 
             try
             {
@@ -194,7 +224,7 @@ namespace RedTigerInstallerGui
             title.Location = new Point(20, 12);
             title.Size = new Size(300, 42);
             Label subtitle = new Label();
-            subtitle.Text = "Installateur graphique  -  EXE unique";
+            subtitle.Text = "Installateur graphique  -  portable";
             subtitle.ForeColor = Color.FromArgb(170, 175, 185);
             subtitle.Location = new Point(22, 56);
             subtitle.Size = new Size(600, 24);
@@ -357,7 +387,7 @@ namespace RedTigerInstallerGui
             psi.CreateNoWindow = true;
             psi.RedirectStandardOutput = true;
             psi.RedirectStandardError = true;
-            ApplyEnv(psi, projectDir);
+            ApplyEnv(psi, userDataDir);
 
             Process p = new Process();
             p.StartInfo = psi;
