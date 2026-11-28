@@ -95,12 +95,21 @@ D'abord regenerer les builds avec pnpm (jamais npm) :
   node <chemin>\pnpm\bin\pnpm.mjs build --standalone --dev
 avec REDTIGER_REMOTE=aznoham-coder/RedTiger et REDTIGER_HASH=redtiger.
 
-Il faut ensuite les 5 fichiers sources dans dist avant de compiler le GUI :
-  dist\Installer\RedTigerInstallerCli.exe
+Il n'y a plus qu'UN seul EXE dans le projet : dist\RedTigerInstaller.exe.
+Le CLI n'est plus laisse a cote (il ne faut pas le lancer : il ouvre un
+terminal avec le menu "Install Vencord"). Il est integre dans l'EXE GUI.
+
+Avant de recompiler le GUI, extraire le CLI de l'EXE precedent vers le temp :
+  resource RedTigerCli.exe -> %TEMP%\opencode\RedTigerCli.exe
+Puis garder les 4 builds dans dist :
   dist\patcher.js
   dist\preload.js
   dist\renderer.js
   dist\renderer.css
 
-Commande :
-  "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:"dist\RedTigerInstaller.exe" /resource:"dist\Installer\RedTigerInstallerCli.exe",RedTigerCli.exe /resource:"dist\patcher.js",patcher.js /resource:"dist\preload.js",preload.js /resource:"dist\renderer.js",renderer.js /resource:"dist\renderer.css",renderer.css /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll RedTigerGUI.cs
+Commande (CLI temporaire) :
+  "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /out:"dist\RedTigerInstaller.exe" /resource:"%TEMP%\opencode\RedTigerCli.exe",RedTigerCli.exe /resource:"dist\patcher.js",patcher.js /resource:"dist\preload.js",preload.js /resource:"dist\renderer.js",renderer.js /resource:"dist\renderer.css",renderer.css /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll RedTigerGUI.cs
+
+Les messages du CLI sont reformes a l'affichage : "Vencord" devient
+"RedTiger" dans la fenetre et dans le log, meme si le binaire CLI interne
+garde ses anciens textes.

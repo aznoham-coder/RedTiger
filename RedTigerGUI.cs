@@ -192,9 +192,9 @@ namespace RedTigerInstallerGui
                 string stderr = p.StandardError.ReadToEnd();
                 p.WaitForExit();
 
-                string log = "[" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "] " + line + Environment.NewLine
-                    + "--- stdout ---" + Environment.NewLine + stdout + Environment.NewLine
-                    + "--- stderr ---" + Environment.NewLine + stderr + Environment.NewLine;
+                string log = "[" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "] " + Brand(line.ToString()) + Environment.NewLine
+                    + "--- stdout ---" + Environment.NewLine + Brand(stdout) + Environment.NewLine
+                    + "--- stderr ---" + Environment.NewLine + Brand(stderr) + Environment.NewLine;
                 File.AppendAllText(Path.Combine(exeDir, "RedTigerInstaller-cli.log"), StripAnsi(log));
                 return p.ExitCode;
             }
@@ -401,11 +401,11 @@ namespace RedTigerInstallerGui
             p.StartInfo = psi;
             p.OutputDataReceived += delegate(object sender, DataReceivedEventArgs e)
             {
-                if (e.Data != null) AppendOutput(StripAnsi(e.Data) + Environment.NewLine);
+                if (e.Data != null) AppendOutput(Brand(StripAnsi(e.Data)) + Environment.NewLine);
             };
             p.ErrorDataReceived += delegate(object sender, DataReceivedEventArgs e)
             {
-                if (e.Data != null) AppendOutput(StripAnsi(e.Data) + Environment.NewLine);
+                if (e.Data != null) AppendOutput(Brand(StripAnsi(e.Data)) + Environment.NewLine);
             };
 
             try
@@ -485,6 +485,14 @@ namespace RedTigerInstallerGui
         private static string StripAnsi(string text)
         {
             return Regex.Replace(text, "\u001B\\[[0-9;]*[A-Za-z]", "");
+        }
+
+        private static string Brand(string text)
+        {
+            return text
+                .Replace("Vencord", "RedTiger")
+                .Replace("VENCORD", "REDTIGER")
+                .Replace("vencord", "redtiger");
         }
 
         private void AppendOutput(string text)
