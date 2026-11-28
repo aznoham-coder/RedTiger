@@ -1,4 +1,4 @@
-/* Transparence uniquement - boutons, textes, couleurs et polices intact */
+/* Transparence partielle - boutons, textes, couleurs et polices intact */
 
 :root,
 html,
@@ -6,22 +6,22 @@ html.theme-dark,
 html.theme-light,
 body,
 #app-mount {
-  --background-primary: transparent !important;
-  --background-secondary: transparent !important;
-  --background-secondary-alt: transparent !important;
-  --background-tertiary: transparent !important;
-  --background-floating: transparent !important;
-  --background-accent: transparent !important;
-  --background-mod-subtle: transparent !important;
-  --background-mod-normal: transparent !important;
-  --background-mod-strong: transparent !important;
-  --channeltextarea-background: transparent !important;
-  --modal-background: transparent !important;
-  --deprecated-card-bg: transparent !important;
-  --deprecated-card-editable-bg: transparent !important;
-  --deprecated-store-bg: transparent !important;
-  --deprecated-quickswitcher-input-background: transparent !important;
-  --app-background: transparent !important;
+  --background-primary: rgba(49, 51, 56, 0.72) !important;
+  --background-secondary: rgba(43, 45, 49, 0.72) !important;
+  --background-secondary-alt: rgba(59, 61, 67, 0.72) !important;
+  --background-tertiary: rgba(30, 31, 34, 0.8) !important;
+  --background-floating: rgba(30, 31, 34, 0.88) !important;
+  --background-accent: rgba(88, 101, 242, 0.35) !important;
+  --background-mod-subtle: rgba(255, 255, 255, 0.04) !important;
+  --background-mod-normal: rgba(255, 255, 255, 0.08) !important;
+  --background-mod-strong: rgba(255, 255, 255, 0.12) !important;
+  --channeltextarea-background: rgba(43, 45, 49, 0.78) !important;
+  --modal-background: rgba(0, 0, 0, 0.75) !important;
+  --deprecated-card-bg: rgba(43, 45, 49, 0.7) !important;
+  --deprecated-card-editable-bg: rgba(43, 45, 49, 0.6) !important;
+  --deprecated-store-bg: rgba(30, 31, 34, 0.75) !important;
+  --deprecated-quickswitcher-input-background: rgba(30, 31, 34, 0.8) !important;
+  --app-background: rgba(30, 31, 34, 0.85) !important;
 }
 
 html,
@@ -29,10 +29,13 @@ body,
 #app-mount,
 [class*="appMount_"],
 [class*="appBackground_"],
-[class*="app_"],
 [class*="bg_"],
+[class*="app_"],
+[class*="layer_"],
 [class*="chat_"],
 [class*="chatContent_"],
+[class*="messagesWrapper_"],
+[class*="chatHeaderBar_"],
 [class*="membersWrap_"],
 [class*="members_"],
 [class*="sidebarContainer_"],
@@ -43,8 +46,19 @@ body,
 [class*="leftRail_"],
 [class*="tabBody_"],
 [class*="page_"],
-[class*="scroller_"] {
-  background-color: transparent !important;
+[class*="sidebar_"],
+[class*="guilds_"],
+[class*="channel_"],
+[class*="content_"],
+[class*="main_"],
+[class*="root_"],
+[class*="body_"],
+[class*="form_"],
+[class*="toolbar_"],
+[class*="searchBar_"],
+[class*="scrollerBase_"],
+[class*="scroller_"],
+[class*="popout_"] {
+  background-color: rgba(30, 31, 34, 0.55) !important;
   background-image: none !important;
-  box-shadow: none !important;
 }
