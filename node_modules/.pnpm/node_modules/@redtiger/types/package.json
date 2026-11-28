@@ -1,0 +1,36 @@
+{
+    "name": "@redtiger/types",
+    "version": "1.15.17",
+    "private": false,
+    "description": "",
+    "keywords": [],
+    "license": "GPL-3.0-or-later",
+    "author": "RedTiger",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Vendicated/RedTiger.git",
+        "directory": "packages/redtiger-types"
+    },
+    "types": "index.d.ts",
+    "scripts": {
+        "prepublishOnly": "tsx ./prepare.ts",
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "dependencies": {
+        "@types/node": "catalog:",
+        "@redtiger/discord-types": "workspace:",
+        "lodash": "catalog:",
+        "moment": "catalog:",
+        "ts-pattern": "catalog:",
+        "type-fest": "catalog:"
+    },
+    "devDependencies": {
+        "@types/fs-extra": "catalog:",
+        "fs-extra": "catalog:",
+        "tsx": "catalog:"
+    },
+    "peerDependencies": {
+        "@types/react": "catalog:",
+        "@types/react-dom": "catalog:"
+    }
+}
