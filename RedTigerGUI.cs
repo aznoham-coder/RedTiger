@@ -49,7 +49,7 @@ namespace RedTigerInstallerGui
         public MainForm()
         {
             exeDir = GetExeDir();
-            userDataDir = PrepareFiles();
+            userDataDir = PrepareFiles(false);
             cliPath = ExtractCli();
 
             Text = "RedTiger Installer";
@@ -78,29 +78,34 @@ namespace RedTigerInstallerGui
             return Path.Combine(local, "RedTiger");
         }
 
-        private static string PrepareFiles()
+        private static string PrepareFiles(bool force)
         {
             string userDataDir = GetUserDataDir();
             string filesDir = Path.Combine(userDataDir, "dist");
             Directory.CreateDirectory(filesDir);
 
-            WriteResource(filesDir, "patcher.js", "patcher.js");
-            WriteResource(filesDir, "preload.js", "preload.js");
-            WriteResource(filesDir, "renderer.js", "renderer.js");
-            WriteResource(filesDir, "renderer.css", "renderer.css");
-            File.WriteAllText(Path.Combine(filesDir, "package.json"), "{}");
+            WriteResource(filesDir, "patcher.js", "patcher.js", force);
+            WriteResource(filesDir, "preload.js", "preload.js", force);
+            WriteResource(filesDir, "renderer.js", "renderer.js", force);
+            WriteResource(filesDir, "renderer.css", "renderer.css", force);
+            string packageJson = Path.Combine(filesDir, "package.json");
+            if (force || !File.Exists(packageJson))
+                File.WriteAllText(packageJson, "{}");
             return userDataDir;
         }
 
-        private static void WriteResource(string dir, string suffix, string fileName)
+        private static void WriteResource(string dir, string suffix, string fileName, bool force)
         {
+            string target = Path.Combine(dir, fileName);
+            if (!force && File.Exists(target)) return;
+
             Assembly asm = Assembly.GetExecutingAssembly();
             foreach (string name in asm.GetManifestResourceNames())
             {
                 if (name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
                 {
                     using (Stream resource = asm.GetManifestResourceStream(name))
-                    using (FileStream fs = File.Create(Path.Combine(dir, fileName)))
+                    using (FileStream fs = File.Create(target))
                     {
                         resource.CopyTo(fs);
                     }
@@ -156,7 +161,7 @@ namespace RedTigerInstallerGui
         public static int RunHeadless(string[] args)
         {
             string exeDir = GetExeDir();
-            string userDataDir = PrepareFiles();
+            string userDataDir = PrepareFiles(true);
             string cli = ExtractCli();
             if (cli == null) return 2;
 
@@ -359,6 +364,9 @@ namespace RedTigerInstallerGui
                 MessageBox.Show(this, "CLI integre indisponible.", "RedTiger", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
+
+            if (actionArgs == "--install" || actionArgs == "--repair")
+                PrepareFiles(true);
 
             string targetArgs = "";
             string loc = customLocation.Text.Trim();

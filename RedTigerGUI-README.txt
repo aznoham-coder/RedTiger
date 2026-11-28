@@ -2,7 +2,7 @@ RED TIGER INSTALLER - EXE UNIQUE ET PORTABLE
 =============================================
 
 Fichier a donner :
-  dist\RedTigerInstaller.exe   (environ 8,6 Mo)
+  dist\RedTigerInstaller.exe   (environ 8,7 Mo)
 Source :
   RedTigerGUI.cs
 
@@ -18,9 +18,13 @@ L'EXE contient en ressources :
   - renderer.js
   - renderer.css
 
-A chaque lancement, l'EXE cree automatiquement :
+Au premier lancement, l'EXE cree automatiquement :
   %LOCALAPPDATA%\RedTiger\dist\
 et y ecrit patcher.js, preload.js, renderer.js, renderer.css et package.json.
+Les fichiers deja presents ne sont pas ecrases a chaque ouverture : les mises
+a jour telechargees par l'updater restent en place. Seuls les boutons
+"Installer / Mettre a jour" et "Reparer" (et le mode sans fenetre) reecrivent
+les fichiers integres.
 
 Le CLI recoit ensuite :
   VENCORD_USER_DATA_DIR = %LOCALAPPDATA%\RedTiger
@@ -52,6 +56,26 @@ Comportement de l'EXE
 scripts\runInstaller.mjs appelle directement dist\RedTigerInstaller.exe
 sans surcharger les variables d'environnement : l'EXE gere tout lui-meme.
 
+Categorie Updater dans Discord
+------------------------------
+L'updater est maintenant relie a :
+  https://github.com/aznoham-coder/RedTiger
+Il utilise l'API GitHub (mode standalone), plus l'ancien updater "git local"
+qui renvoyait "An unknown error occurred." sans depot git a cote de l'EXE.
+
+Une release est deja publiee :
+  https://github.com/aznoham-coder/RedTiger/releases/tag/v1.0.0
+Son titre se termine par "redtiger" : l'updater la considere comme la version
+installee et affiche "a jour" sans erreur.
+
+Pour publier une mise a jour plus tard :
+1. Recompiler avec :
+   REDTIGER_REMOTE=aznoham-coder/RedTiger REDTIGER_HASH=redtiger pnpm build --standalone --dev
+2. Recompiler RedTigerInstaller.exe avec les nouveaux fichiers dist.
+3. Creer une release GitHub dont le titre se termine par un hash different,
+   avec les assets patcher.js, preload.js, renderer.js et renderer.css.
+L'updater detectera alors la nouvelle version et proposera le telechargement.
+
 Boutons du GUI
 --------------
 Installer / Mettre a jour, Reparer, Desinstaller,
@@ -67,7 +91,11 @@ Important
 
 Recompilation
 -------------
-Il faut remettre les 5 fichiers sources dans dist avant de compiler :
+D'abord regenerer les builds avec pnpm (jamais npm) :
+  node <chemin>\pnpm\bin\pnpm.mjs build --standalone --dev
+avec REDTIGER_REMOTE=aznoham-coder/RedTiger et REDTIGER_HASH=redtiger.
+
+Il faut ensuite les 5 fichiers sources dans dist avant de compiler le GUI :
   dist\Installer\RedTigerInstallerCli.exe
   dist\patcher.js
   dist\preload.js
