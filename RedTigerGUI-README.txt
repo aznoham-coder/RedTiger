@@ -2,7 +2,7 @@ RED TIGER INSTALLER GUI - mode d'emploi
 ========================================
 
 Fichier cree :
-  RedTiger\dist\RedTigerInstallerGUI.exe   (14 Ko)
+  dist\RedTigerInstallerGUI.exe   (14 Ko)
 Source :
   RedTigerGUI.cs
 
@@ -37,4 +37,4 @@ Important
 
 Recompilation
 -------------
-  "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /out:"RedTiger\dist\RedTigerInstallerGUI.exe" /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll RedTigerGUI.cs
+  "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /out:"dist\RedTigerInstallerGUI.exe" /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll RedTigerGUI.cs
