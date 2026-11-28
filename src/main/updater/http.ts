@@ -46,18 +46,21 @@ async function calculateGitChanges() {
     const isOutdated = await fetchUpdates();
     if (!isOutdated) return [];
 
-    const data = await githubGet(`/compare/${gitHash}...HEAD`);
-
-    return data.commits.map((c: any) => ({
-        // github api only sends the long sha
-        hash: c.sha.slice(0, 7),
-        author: c.author?.login ?? c.commit?.author?.name ?? "Unknown Author",
-        message: c.commit.message.split("\n")[0]
-    }));
+    return [{
+        hash: "",
+        author: "RedTiger",
+        message: "A new version is available on GitHub"
+    }];
 }
 
 async function fetchUpdates() {
-    const data = await githubGet("/releases/latest");
+    let data: any;
+    try {
+        data = await githubGet("/releases/latest");
+    } catch (err) {
+        if (String(err).includes(" 404 ")) return false;
+        throw err;
+    }
 
     const hash = data.name.slice(data.name.lastIndexOf(" ") + 1);
     if (hash === gitHash)

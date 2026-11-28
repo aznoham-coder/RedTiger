@@ -83,7 +83,7 @@ export async function installExt(id: string) {
 
         const buf = await fetchBuffer(url, {
             headers: {
-                "User-Agent": `Electron ${process.versions.electron} ~ RedTiger (https://github.com/Vendicated/RedTiger)`
+                "User-Agent": `Electron ${process.versions.electron} ~ RedTiger (https://github.com/aznoham-coder/RedTiger)`
             }
         });
 

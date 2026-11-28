@@ -3,15 +3,15 @@
     "version": "1.15.17",
     "private": "true",
     "description": "The cutest Discord client mod",
-    "homepage": "https://github.com/Vendicated/RedTiger#readme",
+    "homepage": "https://github.com/aznoham-coder/RedTiger#readme",
     "bugs": {
-        "url": "https://github.com/Vendicated/RedTiger/issues"
+        "url": "https://github.com/aznoham-coder/RedTiger/issues"
     },
     "license": "GPL-3.0-or-later",
     "author": "Vendicated",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/Vendicated/RedTiger.git"
+        "url": "git+https://github.com/aznoham-coder/RedTiger.git"
     },
     "scripts": {
         "build": "node --require=./scripts/suppressExperimentalWarnings.js scripts/build/build.mjs",
