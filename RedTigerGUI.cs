@@ -29,17 +29,10 @@ namespace RedTigerInstallerGui
 
     internal class MainForm : Form
     {
-        private readonly RichTextBox output = new RichTextBox();
         private readonly Label status = new Label();
-        private readonly ProgressBar progress = new ProgressBar();
         private readonly ComboBox branch = new ComboBox();
         private readonly TextBox customLocation = new TextBox();
         private readonly Button[] actionButtons = new Button[7];
-
-        private static readonly Color Bg = Color.FromArgb(30, 31, 34);
-        private static readonly Color PanelBg = Color.FromArgb(37, 39, 44);
-        private static readonly Color Accent = Color.FromArgb(255, 70, 85);
-        private static readonly Color Fg = Color.FromArgb(242, 243, 245);
 
         private readonly string exeDir;
         private readonly string userDataDir;
@@ -52,19 +45,15 @@ namespace RedTigerInstallerGui
             userDataDir = PrepareFiles(false);
             cliPath = ExtractCli();
 
-            Text = "RedTiger Installer";
-            Size = new Size(850, 640);
-            MinimumSize = new Size(700, 500);
+            Text = "Installer RedTiger";
+            Size = new Size(520, 230);
             StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Bg;
-            ForeColor = Fg;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
             Font = new Font("Segoe UI", 9F);
 
             BuildUi();
-            AppendOutput("RedTiger Installer - portable, aucun chemin code en dur." + Environment.NewLine);
-            AppendOutput("Dossier utilisateur : " + userDataDir + Environment.NewLine);
-            AppendOutput("CLI : " + (cliPath ?? "indisponible") + Environment.NewLine);
-            AppendOutput("Ferme Discord avant une installation ou une reparation." + Environment.NewLine + Environment.NewLine);
+            SetStatus("Pret. Ferme Discord avant d'installer.", Color.FromArgb(120, 120, 120));
         }
 
         private static string GetExeDir()
@@ -206,154 +195,67 @@ namespace RedTigerInstallerGui
 
         private void BuildUi()
         {
-            TableLayoutPanel root = new TableLayoutPanel();
-            root.Dock = DockStyle.Fill;
-            root.ColumnCount = 2;
-            root.RowCount = 4;
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 240F));
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 92F));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 72F));
-            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-            root.Padding = new Padding(0);
-            Controls.Add(root);
+            Label intro = new Label();
+            intro.Text = "Choisis ta branche Discord puis clique sur Installer :";
+            intro.AutoSize = true;
+            intro.Location = new Point(20, 22);
 
-            Panel header = new Panel();
-            header.Dock = DockStyle.Fill;
-            header.BackColor = PanelBg;
-            Label title = new Label();
-            title.Text = "RedTiger";
-            title.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
-            title.ForeColor = Accent;
-            title.Location = new Point(20, 12);
-            title.Size = new Size(300, 42);
-            Label subtitle = new Label();
-            subtitle.Text = "Installateur graphique  -  portable";
-            subtitle.ForeColor = Color.FromArgb(170, 175, 185);
-            subtitle.Location = new Point(22, 56);
-            subtitle.Size = new Size(600, 24);
-            header.Controls.Add(title);
-            header.Controls.Add(subtitle);
-            root.Controls.Add(header, 0, 0);
-            root.SetColumnSpan(header, 2);
-
-            Panel options = new Panel();
-            options.Dock = DockStyle.Fill;
-            options.BackColor = Bg;
-            Label lBranch = new Label();
-            lBranch.Text = "Branche Discord";
-            lBranch.Location = new Point(20, 22);
-            lBranch.Size = new Size(110, 22);
             branch.Items.AddRange(new object[] { "auto", "stable", "ptb", "canary" });
             branch.SelectedIndex = 0;
             branch.DropDownStyle = ComboBoxStyle.DropDownList;
-            branch.Location = new Point(135, 18);
-            branch.Size = new Size(110, 28);
-            Label lLoc = new Label();
-            lLoc.Text = "Emplacement personnalise (optionnel)";
-            lLoc.Location = new Point(270, 22);
-            lLoc.Size = new Size(230, 22);
-            customLocation.Location = new Point(270, 18);
-            customLocation.Size = new Size(540, 28);
-            customLocation.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            options.Controls.Add(lBranch);
-            options.Controls.Add(branch);
-            options.Controls.Add(lLoc);
-            options.Controls.Add(customLocation);
-            root.Controls.Add(options, 0, 1);
-            root.SetColumnSpan(options, 2);
+            branch.Location = new Point(20, 50);
+            branch.Size = new Size(120, 26);
 
-            Panel buttons = new Panel();
-            buttons.Dock = DockStyle.Fill;
-            buttons.BackColor = PanelBg;
-            buttons.Padding = new Padding(12);
-            string[] labels = {
-                "Installer / Mettre a jour",
-                "Reparer",
-                "Desinstaller",
-                "Installer OpenAsar",
-                "Retirer OpenAsar",
-                "Aide CLI",
-                "Ouvrir Discord"
-            };
-            string[] args = {
-                "--install",
-                "--repair",
-                "--uninstall",
-                "--install-openasar",
-                "--uninstall-openasar",
-                "--help",
-                ""
-            };
-            int y = 12;
+            customLocation.Location = new Point(150, 50);
+            customLocation.Size = new Size(230, 26);
+            customLocation.Font = new Font("Segoe UI", 9F);
+
+            Button install = MakeButton("Installer");
+            install.Location = new Point(395, 50);
+            install.Size = new Size(95, 26);
+            install.Click += delegate { OnAction("--install"); };
+
+            status.Location = new Point(20, 98);
+            status.Size = new Size(470, 60);
+
+            string[] labels = { "Reparer", "Desinstaller", "OpenAsar", "Retirer OpenAsar", "Aide", "Ouvrir Discord" };
+            string[] args = { "--repair", "--uninstall", "--install-openasar", "--uninstall-openasar", "--help", "" };
+            int x = 20;
             for (int i = 0; i < labels.Length; i++)
             {
                 Button b = MakeButton(labels[i]);
-                b.Location = new Point(12, y);
-                b.Size = new Size(216, 46);
+                b.Location = new Point(x, 170);
+                b.Size = new Size(75, 26);
+                b.Font = new Font("Segoe UI", 8F);
                 string actionArgs = args[i];
-                int index = i;
-                b.Click += delegate { OnAction(index, actionArgs); };
-                buttons.Controls.Add(b);
-                actionButtons[i] = b;
-                y += 52;
+                b.Click += delegate { OnAction(actionArgs); };
+                actionButtons[i + 1] = b;
+                x += 78;
+                Controls.Add(b);
             }
-            Button close = MakeButton("Fermer");
-            close.BackColor = Color.FromArgb(70, 72, 78);
-            close.Location = new Point(12, y);
-            close.Size = new Size(216, 40);
-            close.Click += delegate { Close(); };
-            buttons.Controls.Add(close);
-            root.Controls.Add(buttons, 0, 2);
+            actionButtons[0] = install;
 
-            Panel outputPanel = new Panel();
-            outputPanel.Dock = DockStyle.Fill;
-            outputPanel.BackColor = Bg;
-            outputPanel.Padding = new Padding(10);
-            output.Dock = DockStyle.Fill;
-            output.ReadOnly = true;
-            output.BackColor = Color.FromArgb(18, 19, 22);
-            output.ForeColor = Color.FromArgb(205, 230, 215);
-            output.Font = new Font("Consolas", 10F);
-            output.BorderStyle = BorderStyle.FixedSingle;
-            outputPanel.Controls.Add(output);
-            root.Controls.Add(outputPanel, 1, 2);
-
-            Panel statusPanel = new Panel();
-            statusPanel.Dock = DockStyle.Fill;
-            statusPanel.BackColor = PanelBg;
-            progress.Location = new Point(10, 8);
-            progress.Size = new Size(140, 18);
-            progress.Style = ProgressBarStyle.Marquee;
-            progress.MarqueeAnimationSpeed = 0;
-            status.Location = new Point(165, 7);
-            status.Size = new Size(600, 22);
-            status.Text = "Pret.";
-            statusPanel.Controls.Add(progress);
-            statusPanel.Controls.Add(status);
-            root.Controls.Add(statusPanel, 0, 3);
-            root.SetColumnSpan(statusPanel, 2);
+            Controls.Add(intro);
+            Controls.Add(branch);
+            Controls.Add(customLocation);
+            Controls.Add(install);
+            Controls.Add(status);
+            AcceptButton = install;
         }
 
         private Button MakeButton(string text)
         {
             Button b = new Button();
             b.Text = text;
-            b.FlatStyle = FlatStyle.Flat;
-            b.FlatAppearance.BorderSize = 0;
-            b.BackColor = Accent;
-            b.ForeColor = Color.White;
-            b.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            b.Cursor = Cursors.Hand;
+            b.Font = new Font("Segoe UI", 9F);
             return b;
         }
 
-        private void OnAction(int index, string actionArgs)
+        private void OnAction(string actionArgs)
         {
             if (running) return;
 
-            if (index == 6)
+            if (actionArgs.Length == 0)
             {
                 OpenDiscord();
                 return;
@@ -382,10 +284,7 @@ namespace RedTigerInstallerGui
         {
             running = true;
             foreach (Button b in actionButtons) b.Enabled = false;
-            progress.MarqueeAnimationSpeed = 30;
-            status.Text = "Execution en cours...";
-
-            AppendOutput("> RedTigerInstaller.exe " + args + Environment.NewLine);
+            SetStatus("Execution en cours...", Color.DodgerBlue);
 
             ProcessStartInfo psi = new ProcessStartInfo();
             psi.FileName = cliPath;
@@ -401,11 +300,11 @@ namespace RedTigerInstallerGui
             p.StartInfo = psi;
             p.OutputDataReceived += delegate(object sender, DataReceivedEventArgs e)
             {
-                if (e.Data != null) AppendOutput(Brand(StripAnsi(e.Data)) + Environment.NewLine);
+                if (e.Data != null) SetStatus(Brand(StripAnsi(e.Data)), Color.FromArgb(120, 120, 120));
             };
             p.ErrorDataReceived += delegate(object sender, DataReceivedEventArgs e)
             {
-                if (e.Data != null) AppendOutput(Brand(StripAnsi(e.Data)) + Environment.NewLine);
+                if (e.Data != null) SetStatus(Brand(StripAnsi(e.Data)), Color.FromArgb(120, 120, 120));
             };
 
             try
@@ -416,7 +315,7 @@ namespace RedTigerInstallerGui
             }
             catch (Exception ex)
             {
-                AppendOutput("Erreur de lancement : " + ex.Message + Environment.NewLine);
+                SetStatus("Erreur de lancement : " + ex.Message, Color.OrangeRed);
                 Finish(-1);
                 return;
             }
@@ -438,9 +337,8 @@ namespace RedTigerInstallerGui
         {
             running = false;
             foreach (Button b in actionButtons) b.Enabled = true;
-            progress.MarqueeAnimationSpeed = 0;
-            status.Text = "Termine avec le code " + exitCode + ".";
-            AppendOutput(Environment.NewLine + "--- Fin (code " + exitCode + ") ---" + Environment.NewLine + Environment.NewLine);
+            Color colour = exitCode == 0 ? Color.SeaGreen : Color.OrangeRed;
+            SetStatus("Termine avec le code " + exitCode + ".", colour);
         }
 
         private void OpenDiscord()
@@ -495,16 +393,15 @@ namespace RedTigerInstallerGui
                 .Replace("vencord", "redtiger");
         }
 
-        private void AppendOutput(string text)
+        private void SetStatus(string text, Color colour)
         {
-            if (output.InvokeRequired)
+            if (status.InvokeRequired)
             {
-                output.BeginInvoke(new Action<string>(AppendOutput), text);
+                BeginInvoke(new Action<string, Color>(SetStatus), text, colour);
                 return;
             }
-            output.AppendText(text);
-            output.SelectionStart = output.TextLength;
-            output.ScrollToCaret();
+            status.Text = text;
+            status.ForeColor = colour;
         }
     }
 }

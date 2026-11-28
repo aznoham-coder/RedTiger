@@ -40,8 +40,15 @@ Utilisation sur un autre PC
 1. Copier uniquement RedTigerInstaller.exe sur le PC.
 2. Fermer Discord.
 3. Double-cliquer sur RedTigerInstaller.exe.
-4. Cliquer sur "Installer / Mettre a jour".
+4. Cliquer sur "Installer".
 5. Relancer Discord.
+
+Interface
+---------
+L'interface Vencord a ete remplacee par le petit popup demande :
+branche Discord, emplacement optionnel, bouton "Installer" et ligne de statut.
+Les boutons secondaires restent : Reparer, Desinstaller, OpenAsar,
+Retirer OpenAsar, Aide, Ouvrir Discord.
 
 Si le PC etait deja patché avec un ancien chemin (ex: celui de chefn),
 l'installation remplace le patch automatiquement.
@@ -78,8 +85,8 @@ L'updater detectera alors la nouvelle version et proposera le telechargement.
 
 Boutons du GUI
 --------------
-Installer / Mettre a jour, Reparer, Desinstaller,
-Installer/Retirer OpenAsar, Aide CLI, Ouvrir Discord, Fermer.
+Installer, Reparer, Desinstaller,
+Installer/Retirer OpenAsar, Aide CLI, Ouvrir Discord.
 Branche : auto / stable / ptb / canary.
 Champ "Emplacement personnalise" : passe --location au CLI.
 
