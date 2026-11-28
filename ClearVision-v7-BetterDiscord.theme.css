@@ -1,0 +1,50 @@
+/* Transparence uniquement - boutons, textes, couleurs et polices intact */
+
+:root,
+html,
+html.theme-dark,
+html.theme-light,
+body,
+#app-mount {
+  --background-primary: transparent !important;
+  --background-secondary: transparent !important;
+  --background-secondary-alt: transparent !important;
+  --background-tertiary: transparent !important;
+  --background-floating: transparent !important;
+  --background-accent: transparent !important;
+  --background-mod-subtle: transparent !important;
+  --background-mod-normal: transparent !important;
+  --background-mod-strong: transparent !important;
+  --channeltextarea-background: transparent !important;
+  --modal-background: transparent !important;
+  --deprecated-card-bg: transparent !important;
+  --deprecated-card-editable-bg: transparent !important;
+  --deprecated-store-bg: transparent !important;
+  --deprecated-quickswitcher-input-background: transparent !important;
+  --app-background: transparent !important;
+}
+
+html,
+body,
+#app-mount,
+[class*="appMount_"],
+[class*="appBackground_"],
+[class*="app_"],
+[class*="bg_"],
+[class*="chat_"],
+[class*="chatContent_"],
+[class*="membersWrap_"],
+[class*="members_"],
+[class*="sidebarContainer_"],
+[class*="guildSidebar_"],
+[class*="homeWrapper_"],
+[class*="nowPlayingColumn_"],
+[class*="applicationStore_"],
+[class*="leftRail_"],
+[class*="tabBody_"],
+[class*="page_"],
+[class*="scroller_"] {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
