@@ -22,9 +22,11 @@ import { Paragraph } from "@components/Paragraph";
 import type { Channel, Message, ModalAction, RenderModalProps } from "@redtiger/discord-types";
 import { ChannelType } from "@redtiger/discord-types/enums";
 import { Devs } from "@utils/constants";
+import { copyWithToast } from "@utils/discord";
 import { Logger } from "@utils/Logger";
 import definePlugin from "@utils/types";
-import { ChannelStore, Checkbox, GuildStore, IconUtils, Modal, openModal, React, RestAPI, showToast, TextInput, UserStore } from "@webpack/common";
+import { saveFile } from "@utils/web";
+import { ChannelStore, Checkbox, GuildStore, IconUtils, Modal, openModal, React, RelationshipStore, RestAPI, showToast, TextInput, UserStore } from "@webpack/common";
 import type { CSSProperties, Dispatch, ReactNode, SetStateAction } from "react";
 
 const logger = new Logger("SupAll");
@@ -32,8 +34,13 @@ const logger = new Logger("SupAll");
 const PAGE_SIZE = 100;
 const SEARCH_PAGE_SIZE = 25;
 const MAX_PAGES_PER_TARGET = 2000;
+const MAX_LOG_ENTRIES = 25_000;
+const DELETE_PACING_MS = 40;
 
 type TargetKind = "guild" | "dm" | "group";
+type PurgeStatus = "ok" | "index" | "forbidden" | "gone" | "cancelled";
+type CategoryKey = "guilds" | "friends" | "groups" | "blocked";
+type RelationshipBadge = "Bloqué" | "Ignoré" | "Bloqué · Ignoré";
 
 interface Target {
     kind: TargetKind;
@@ -42,16 +49,64 @@ interface Target {
     name: string;
     /** Secondary line: @username for users, member list for groups. */
     subtitle?: string;
+    badge?: RelationshipBadge;
     iconUrl?: string;
     initials: string;
     /** Lowercased text used by the filter box. */
     search: string;
 }
 
+interface MessageMeta {
+    id: string;
+    channelId: string;
+    timestamp?: string;
+    content: string;
+    attachments: string[];
+}
+
 interface Hooks {
     isCancelled(): boolean;
-    onDeleted(): void;
-    onError(): void;
+    onDeleted(target: Target, meta: MessageMeta): void;
+    onMissing(target: Target, meta: MessageMeta): void;
+    onForbidden(target: Target, meta: MessageMeta): void;
+    onError(target: Target, meta: MessageMeta | undefined, error: unknown): void;
+}
+
+interface TargetReport {
+    targetId: string;
+    kind: TargetKind;
+    name: string;
+    status: "ok" | "index" | "forbidden" | "gone" | "error" | "cancelled";
+    note?: string;
+    deleted: number;
+    attachments: number;
+    missing: number;
+    forbidden: number;
+    errors: number;
+}
+
+interface DeletedEntry {
+    kind: TargetKind;
+    targetName: string;
+    channelName?: string;
+    messageId: string;
+    timestamp?: string;
+    content: string;
+    attachments: string[];
+}
+
+interface RunState {
+    targetIndex: number;
+    targetCount: number;
+    targetName: string;
+    deleted: number;
+    attachments: number;
+    missing: number;
+    forbidden: number;
+    errors: number;
+    index: number;
+    cancelled: boolean;
+    elapsedMs: number;
 }
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -63,9 +118,18 @@ const ellipsis: CSSProperties = {
     maxWidth: "100%"
 };
 
+function safe<T>(action: () => T, fallback: T): T {
+    try {
+        return action();
+    } catch (e) {
+        logger.warn("SupAll: store access failed", e);
+        return fallback;
+    }
+}
+
 function getUserName(userId?: string) {
     if (!userId) return "Inconnu";
-    const user = UserStore.getUser(userId);
+    const user = safe(() => UserStore.getUser(userId), undefined);
     return user?.globalName || user?.username || "Inconnu";
 }
 
@@ -75,54 +139,99 @@ function getInitials(name: string) {
     return trimmed.slice(0, 2).toUpperCase();
 }
 
-function getGuildTargets(): Target[] {
+function getRelationshipBadge(userId: string): RelationshipBadge | undefined {
     try {
-        return Object.values(GuildStore.getGuilds())
-            .filter(guild => guild?.id && guild.name)
-            .map(guild => {
-                const iconUrl = guild.icon
-                    ? IconUtils.getGuildIconURL({ id: guild.id, icon: guild.icon, size: 64 })
-                    : undefined;
+        const blocked = RelationshipStore.isBlocked?.(userId);
+        const ignored = RelationshipStore.isIgnored?.(userId);
 
-                return {
-                    kind: "guild" as const,
-                    id: guild.id,
-                    name: guild.name,
-                    iconUrl,
-                    initials: getInitials(guild.name),
-                    search: `${guild.name} ${guild.id}`.toLowerCase()
-                };
-            })
-            .sort((a, b) => a.name.localeCompare(b.name, "fr"));
-    } catch (e) {
-        logger.error("Failed to read the guild list", e);
-        return [];
+        if (blocked && ignored) return "Bloqué · Ignoré";
+        if (blocked) return "Bloqué";
+        if (ignored) return "Ignoré";
+    } catch {
+        // The relationship store may not be ready yet.
     }
+
+    return undefined;
 }
 
-function buildUserTarget(channel: Channel, userId: string | undefined): Target {
-    const user = userId ? UserStore.getUser(userId) : undefined;
+function getBlockedOrIgnoredIds(): string[] {
+    const ids = new Set<string>();
+
+    try {
+        for (const id of RelationshipStore.getBlockedIDs?.() ?? []) ids.add(id);
+    } catch { /* ignore */ }
+
+    try {
+        for (const id of RelationshipStore.getIgnoredIDs?.() ?? []) ids.add(id);
+    } catch { /* ignore */ }
+
+    return [...ids];
+}
+
+function getGuildTargets(): Target[] {
+    return safe(() => Object.values(GuildStore.getGuilds())
+        .filter(guild => guild?.id && guild.name)
+        .map(guild => {
+            let iconUrl: string | undefined;
+            try {
+                if (guild.icon) iconUrl = IconUtils.getGuildIconURL({ id: guild.id, icon: guild.icon, size: 64 });
+            } catch { /* ignore */ }
+
+            return {
+                kind: "guild" as const,
+                id: guild.id,
+                name: guild.name,
+                iconUrl,
+                initials: getInitials(guild.name),
+                search: `${guild.name} ${guild.id}`.toLowerCase()
+            };
+        })
+        .sort((a, b) => a.name.localeCompare(b.name, "fr")), []);
+}
+
+function getPrivateChannels(): Channel[] {
+    try {
+        const getMutable = ChannelStore.getMutablePrivateChannels;
+        if (typeof getMutable === "function") {
+            const record = getMutable.call(ChannelStore);
+            if (record) return Object.values(record);
+        }
+    } catch (e) {
+        logger.warn("getMutablePrivateChannels failed, falling back to getSortedPrivateChannels", e);
+    }
+
+    return safe(() => ChannelStore.getSortedPrivateChannels(), []);
+}
+
+function buildUserTarget(channelId: string, userId: string, badge?: RelationshipBadge): Target {
+    const user = safe(() => UserStore.getUser(userId), undefined);
     const username = user?.username;
     const name = user?.globalName || username || "Inconnu";
-    const subtitle = username ? `@${username}` : undefined;
-    const iconUrl = user?.getAvatarURL?.(null, 64)
-        ?? (user ? IconUtils.getUserAvatarURL(user, false, 64) : undefined)
-        ?? (userId ? IconUtils.getDefaultAvatarURL(userId) : undefined);
+
+    let iconUrl: string | undefined;
+    try {
+        iconUrl = user
+            ? (user.getAvatarURL?.(null, 64) || IconUtils.getUserAvatarURL(user, false, 64))
+            : IconUtils.getDefaultAvatarURL(userId);
+    } catch {
+        iconUrl = undefined;
+    }
 
     return {
         kind: "dm",
-        id: channel.id,
+        id: channelId,
         name,
-        subtitle,
+        subtitle: username ? `@${username}` : undefined,
+        badge,
         iconUrl,
         initials: getInitials(name),
-        search: `${name} ${username ?? ""} ${channel.id}`.toLowerCase()
+        search: `${name} ${username ?? ""} ${badge ?? ""} ${channelId}`.toLowerCase()
     };
 }
 
 function getGroupMembers(channel: Channel) {
-    const me = UserStore.getCurrentUser()?.id;
-    return channel.recipients
+    const me = safe(() => UserStore.getCurrentUser()?.id, undefined);
+    return (channel.recipients ?? [])
         .filter(userId => userId !== me)
         .map(getUserName)
         .filter(Boolean);
@@ -132,41 +241,72 @@ function buildGroupTarget(channel: Channel): Target {
     const members = getGroupMembers(channel);
     const name = channel.name || members.join(", ") || "Groupe";
     const subtitle = channel.name ? members.join(", ") : undefined;
-    const iconUrl = IconUtils.getChannelIconURL({ id: channel.id, icon: channel.icon, size: 64 });
+
+    let iconUrl: string | undefined;
+    try {
+        if (channel.icon) iconUrl = IconUtils.getChannelIconURL({ id: channel.id, icon: channel.icon, size: 64 });
+    } catch {
+        iconUrl = undefined;
+    }
 
     return {
         kind: "group",
         id: channel.id,
         name,
-        subtitle,
+        subtitle: subtitle || undefined,
         iconUrl,
         initials: getInitials(name),
         search: `${name} ${subtitle ?? ""} ${channel.id}`.toLowerCase()
     };
 }
 
-function getFriendTargets(): Target[] {
-    try {
-        return ChannelStore.getSortedPrivateChannels()
-            .filter((channel: Channel) => channel.type === ChannelType.DM)
-            .map((channel: Channel) => buildUserTarget(channel, channel.recipients[0]))
-            .sort((a, b) => a.name.localeCompare(b.name, "fr"));
-    } catch (e) {
-        logger.error("Failed to read the DM list", e);
-        return [];
-    }
-}
+function buildTargetLists() {
+    const guilds = getGuildTargets();
+    const channels = getPrivateChannels();
+    const friends: Target[] = [];
+    const groups: Target[] = [];
+    const blocked: Target[] = [];
+    const seenDmUsers = new Set<string>();
 
-function getGroupTargets(): Target[] {
-    try {
-        return ChannelStore.getSortedPrivateChannels()
-            .filter((channel: Channel) => channel.type === ChannelType.GROUP_DM)
-            .map(buildGroupTarget)
-            .sort((a, b) => a.name.localeCompare(b.name, "fr"));
-    } catch (e) {
-        logger.error("Failed to read the group DM list", e);
-        return [];
+    for (const channel of channels) {
+        if (!channel?.id) continue;
+
+        if (channel.type === ChannelType.GROUP_DM) {
+            groups.push(buildGroupTarget(channel));
+            continue;
+        }
+
+        if (channel.type !== ChannelType.DM) continue;
+
+        const userId = channel.recipients?.[0];
+        if (!userId) continue;
+
+        seenDmUsers.add(userId);
+        const badge = getRelationshipBadge(userId);
+        const target = buildUserTarget(channel.id, userId, badge);
+
+        if (badge) blocked.push(target);
+        else friends.push(target);
     }
+
+    // Blocked/ignored users can be hidden from the normal DM list. Add them back
+    // when the client still knows their DM channel id, so their conversation can be purged.
+    for (const userId of getBlockedOrIgnoredIds()) {
+        if (seenDmUsers.has(userId)) continue;
+
+        const channelId = safe(() => ChannelStore.getDMFromUserId(userId), undefined);
+        if (!channelId) continue;
+
+        seenDmUsers.add(userId);
+        blocked.push(buildUserTarget(channelId, userId, getRelationshipBadge(userId) ?? "Bloqué"));
+    }
+
+    const byName = (a: Target, b: Target) => a.name.localeCompare(b.name, "fr");
+    friends.sort(byName);
+    blocked.sort(byName);
+    groups.sort(byName);
+
+    return { guilds, friends, blocked, groups };
 }
 
 function compareSnowflakes(a: string, b: string) {
@@ -186,102 +326,299 @@ function flattenSearchResults(body: any): Message[] {
         .filter(Boolean);
 }
 
-async function searchGuildPage(guildId: string, authorId: string, maxId?: string) {
-    for (let attempt = 0; attempt < 4; attempt++) {
-        const { body } = await RestAPI.get({
-            url: `/guilds/${guildId}/messages/search`,
-            query: {
-                author_id: authorId,
-                include_nsfw: true,
-                limit: SEARCH_PAGE_SIZE,
-                sort_by: "timestamp",
-                sort_order: "desc",
-                ...(maxId ? { max_id: maxId } : {})
+function describeMessage(message: any, fallbackChannelId: string): MessageMeta {
+    const attachments = Array.isArray(message?.attachments) ? message.attachments : [];
+
+    return {
+        id: String(message?.id ?? ""),
+        channelId: String(message?.channel_id ?? fallbackChannelId),
+        timestamp: message?.timestamp ? String(message.timestamp) : undefined,
+        content: typeof message?.content === "string" ? message.content : "",
+        attachments: attachments
+            .map((attachment: any) => attachment?.filename || attachment?.url)
+            .filter((name: unknown): name is string => typeof name === "string" && name.length > 0)
+    };
+}
+
+function errorMessage(error: any) {
+    const body = error?.body;
+    if (typeof body?.message === "string") return body.message;
+    if (typeof error?.message === "string") return error.message;
+    return String(error);
+}
+
+function retryAfterMs(error: any) {
+    const raw = error?.body?.retry_after
+        ?? error?.headers?.["retry-after"]
+        ?? error?.headers?.["Retry-After"];
+
+    const seconds = Number(raw);
+    if (Number.isFinite(seconds) && seconds > 0) return Math.min(65_000, seconds * 1000 + 400);
+    return 1500;
+}
+
+class CancelledError extends Error {
+    constructor() {
+        super("Cancelled");
+    }
+}
+
+class PurgeError extends Error {
+    constructor(public code: "index" | "forbidden" | "gone", message: string) {
+        super(message);
+    }
+}
+
+async function restGet(url: string, query: Record<string, any>, hooks: Hooks) {
+    let attempt = 0;
+
+    while (true) {
+        if (hooks.isCancelled()) throw new CancelledError();
+
+        try {
+            const res = await RestAPI.get({ url, query, retries: 0 });
+            const status = Number(res?.status);
+
+            if (res && typeof res === "object" && (res.ok === false || status >= 400)) {
+                throw Object.assign(new Error(`Request failed (${res.status})`), {
+                    status: res.status,
+                    body: res.body
+                });
             }
-        });
 
-        // 110000 = the guild is still being indexed, retry later
-        if (body?.code === 110000 || (!Array.isArray(body?.messages) && body?.retry_after != null)) {
-            const retryAfter = Math.min(10, Math.max(1, Number(body.retry_after) || 2));
-            await sleep(retryAfter * 1000);
-            continue;
+            return res;
+        } catch (e: any) {
+            if (e instanceof CancelledError) throw e;
+
+            const status = Number(e?.status);
+            attempt++;
+
+            if (status === 429) {
+                await sleep(retryAfterMs(e));
+                continue;
+            }
+
+            if (status == null || status >= 500) {
+                if (attempt > 5) throw e;
+                await sleep(Math.min(8_000, 700 * 2 ** (attempt - 1)));
+                continue;
+            }
+
+            throw e;
         }
-
-        return body;
-    }
-
-    throw new Error("Search index still unavailable");
-}
-
-async function deleteOne(channelId: string, messageId: string, hooks: Hooks) {
-    try {
-        await RestAPI.del({ url: `/channels/${channelId}/messages/${messageId}` });
-        hooks.onDeleted();
-    } catch (e: any) {
-        // Already deleted, nothing to do
-        if (e?.status === 404) return;
-
-        hooks.onError();
-        logger.warn(`Failed to delete message ${messageId} in channel ${channelId}`, e);
     }
 }
 
-async function purgeGuild(guildId: string, authorId: string, hooks: Hooks) {
+async function searchGuildPage(guildId: string, authorId: string, maxId: string | undefined, hooks: Hooks) {
+    let indexAttempt = 0;
+    let networkAttempt = 0;
+
+    while (true) {
+        if (hooks.isCancelled()) throw new CancelledError();
+
+        try {
+            const res = await RestAPI.get({
+                url: `/guilds/${guildId}/messages/search`,
+                query: {
+                    author_id: authorId,
+                    include_nsfw: true,
+                    limit: SEARCH_PAGE_SIZE,
+                    sort_by: "timestamp",
+                    sort_order: "desc",
+                    ...(maxId ? { max_id: maxId } : {})
+                },
+                retries: 0
+            });
+
+            const body = res?.body;
+            const responseStatus = Number(res?.status);
+
+            if (res && typeof res === "object" && (res.ok === false || responseStatus >= 400)) {
+                throw Object.assign(new Error(`Search failed (${res.status})`), {
+                    status: res.status,
+                    body: res.body
+                });
+            }
+
+            // 110000 = the guild is still being indexed, retry later
+            if (body?.code === 110000 || (!Array.isArray(body?.messages) && body?.retry_after != null)) {
+                indexAttempt++;
+                if (indexAttempt > 6) throw new PurgeError("index", "Index de recherche indisponible");
+
+                const retryAfter = Math.min(10, Math.max(1, Number(body.retry_after) || 2));
+                await sleep(retryAfter * 1000);
+                continue;
+            }
+
+            return body;
+        } catch (e: any) {
+            if (e instanceof CancelledError || e instanceof PurgeError) throw e;
+
+            const status = Number(e?.status);
+
+            if (status === 429) {
+                await sleep(retryAfterMs(e));
+                continue;
+            }
+
+            if (status === 403) throw new PurgeError("forbidden", "Recherche refusée (403)");
+            if (status === 404) throw new PurgeError("gone", "Serveur introuvable (404)");
+
+            if (status == null || status >= 500) {
+                networkAttempt++;
+                if (networkAttempt > 5) throw e;
+                await sleep(Math.min(8_000, 700 * 2 ** (networkAttempt - 1)));
+                continue;
+            }
+
+            throw e;
+        }
+    }
+}
+
+async function deleteMessage(target: Target, channelId: string, message: any, hooks: Hooks) {
+    const meta = describeMessage(message, channelId);
+
+    for (let attempt = 1; attempt <= 8; attempt++) {
+        if (hooks.isCancelled()) return "cancelled" as const;
+
+        try {
+            const res = await RestAPI.del({
+                url: `/channels/${channelId}/messages/${meta.id}`,
+                retries: 0
+            });
+            const status = Number(res?.status);
+
+            if (res && typeof res === "object" && (res.ok === false || status >= 400)) {
+                throw Object.assign(new Error(`Delete failed (${res.status})`), {
+                    status: res.status,
+                    body: res.body
+                });
+            }
+
+            hooks.onDeleted(target, meta);
+            return "deleted" as const;
+        } catch (e: any) {
+            const status = Number(e?.status);
+
+            // Already deleted (or message no longer exists)
+            if (status === 404) {
+                hooks.onMissing(target, meta);
+                return "missing" as const;
+            }
+
+            // Missing permission, timed out account, channel locked, ...
+            if (status === 403) {
+                hooks.onForbidden(target, meta);
+                return "forbidden" as const;
+            }
+
+            if (status === 429) {
+                await sleep(retryAfterMs(e));
+                continue;
+            }
+
+            if (status == null || status >= 500) {
+                if (attempt >= 4) {
+                    hooks.onError(target, meta, e);
+                    return "failed" as const;
+                }
+
+                await sleep(Math.min(8_000, 700 * 2 ** (attempt - 1)));
+                continue;
+            }
+
+            hooks.onError(target, meta, e);
+            return "failed" as const;
+        }
+    }
+
+    hooks.onError(target, meta, new Error("Nombre maximal de tentatives atteint"));
+    return "failed" as const;
+}
+
+async function purgeGuild(target: Target, authorId: string, hooks: Hooks): Promise<PurgeStatus> {
     let maxId: string | undefined;
+    const seen = new Set<string>();
 
     for (let page = 0; page < MAX_PAGES_PER_TARGET; page++) {
-        if (hooks.isCancelled()) return;
+        if (hooks.isCancelled()) return "cancelled";
 
-        const body = await searchGuildPage(guildId, authorId, maxId);
+        let body: any;
+        try {
+            body = await searchGuildPage(target.id, authorId, maxId, hooks);
+        } catch (e) {
+            if (e instanceof CancelledError) return "cancelled";
+            if (e instanceof PurgeError) return e.code;
+            throw e;
+        }
+
         const messages = flattenSearchResults(body)
-            .filter(message => message.author?.id === authorId)
+            .filter(message => message?.id && message?.author?.id === authorId && !seen.has(message.id))
             .sort((a, b) => compareSnowflakes(b.id, a.id));
 
-        if (messages.length === 0) return;
+        if (messages.length === 0) return "ok";
 
         for (const message of messages) {
-            if (hooks.isCancelled()) return;
-            await deleteOne(message.channel_id, message.id, hooks);
+            if (hooks.isCancelled()) return "cancelled";
+            seen.add(message.id);
+
+            const outcome = await deleteMessage(target, message.channel_id ?? target.id, message, hooks);
+            if (outcome === "cancelled") return "cancelled";
+            if (DELETE_PACING_MS) await sleep(DELETE_PACING_MS);
         }
 
         const nextMaxId = messages[messages.length - 1]?.id;
-        if (!nextMaxId || nextMaxId === maxId) return;
-        if (maxId && compareSnowflakes(nextMaxId, maxId) >= 0) return;
+        if (!nextMaxId || nextMaxId === maxId) return "ok";
+        if (maxId && compareSnowflakes(nextMaxId, maxId) >= 0) return "ok";
 
         maxId = nextMaxId;
     }
+
+    return "ok";
 }
 
-async function purgeDm(channelId: string, authorId: string, hooks: Hooks) {
+async function purgeDm(target: Target, authorId: string, hooks: Hooks): Promise<PurgeStatus> {
     let before: string | undefined;
 
     for (let page = 0; page < MAX_PAGES_PER_TARGET; page++) {
-        if (hooks.isCancelled()) return;
+        if (hooks.isCancelled()) return "cancelled";
 
-        const { body } = await RestAPI.get({
-            url: `/channels/${channelId}/messages`,
-            query: {
+        let res: any;
+        try {
+            res = await restGet(`/channels/${target.id}/messages`, {
                 limit: PAGE_SIZE,
                 ...(before ? { before } : {})
-            }
-        });
-
-        const messages: Message[] = Array.isArray(body) ? body : [];
-        if (messages.length === 0) return;
-
-        for (const message of messages) {
-            if (hooks.isCancelled()) return;
-            if (message.author?.id === authorId)
-                await deleteOne(channelId, message.id, hooks);
+            }, hooks);
+        } catch (e) {
+            if (e instanceof CancelledError) return "cancelled";
+            if (Number((e as any)?.status) === 403) return "forbidden";
+            if (Number((e as any)?.status) === 404) return "gone";
+            throw e;
         }
 
-        if (messages.length < PAGE_SIZE) return;
+        const messages: Message[] = Array.isArray(res?.body) ? res.body : [];
+        if (messages.length === 0) return "ok";
+
+        for (const message of messages) {
+            if (hooks.isCancelled()) return "cancelled";
+
+            if (message.author?.id === authorId) {
+                const outcome = await deleteMessage(target, target.id, message, hooks);
+                if (outcome === "cancelled") return "cancelled";
+                if (DELETE_PACING_MS) await sleep(DELETE_PACING_MS);
+            }
+        }
+
+        if (messages.length < PAGE_SIZE) return "ok";
 
         const nextBefore = messages[messages.length - 1]?.id;
-        if (!nextBefore || nextBefore === before) return;
+        if (!nextBefore || nextBefore === before) return "ok";
 
         before = nextBefore;
     }
+
+    return "ok";
 }
 
 function TargetIcon({ target }: { target: Target; }) {
@@ -337,7 +674,25 @@ function TargetRow({ target, checked, onToggle }: {
             <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, padding: "1px 0" }}>
                 <TargetIcon target={target} />
                 <div style={{ minWidth: 0, lineHeight: 1.25 }}>
-                    <div style={{ ...ellipsis, fontWeight: 500 }}>{target.name}</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+                        <span style={{ ...ellipsis, fontWeight: 500 }}>{target.name}</span>
+                        {target.badge && (
+                            <span style={{
+                                flex: "0 0 auto",
+                                padding: "0 5px",
+                                borderRadius: 6,
+                                fontSize: 10,
+                                fontWeight: 700,
+                                lineHeight: "16px",
+                                color: target.badge === "Ignoré" ? "var(--text-muted)" : "var(--status-danger)",
+                                background: target.badge === "Ignoré"
+                                    ? "var(--background-modifier-accent)"
+                                    : "color-mix(in srgb, var(--status-danger) 18%, transparent)"
+                            }}>
+                                {target.badge}
+                            </span>
+                        )}
+                    </div>
                     {target.subtitle && (
                         <div style={{ ...ellipsis, fontSize: 12, fontWeight: 400, color: "var(--text-muted)" }}>
                             {target.subtitle}
@@ -349,30 +704,73 @@ function TargetRow({ target, checked, onToggle }: {
     );
 }
 
+function formatDuration(ms: number) {
+    const totalSeconds = Math.max(0, Math.round(ms / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return minutes > 0 ? `${minutes} min ${seconds} s` : `${seconds} s`;
+}
+
+function formatTimestamp(value?: string) {
+    if (!value) return "date inconnue";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleString("fr-FR");
+}
+
+function snippet(text: string) {
+    const normalized = text.replace(/\s+/g, " ").trim();
+    return normalized.length > 140 ? `${normalized.slice(0, 140)}…` : normalized;
+}
+
+function channelName(channelId: string) {
+    return safe(() => ChannelStore.getChannel(channelId)?.name || undefined, undefined);
+}
+
+function kindLabel(kind: TargetKind) {
+    return kind === "guild" ? "Serveur" : kind === "group" ? "Groupe" : "MP";
+}
+
+function targetLabel(target: Target) {
+    return `${kindLabel(target.kind)} « ${target.name} » (${target.id})`;
+}
+
 function SupAllModal(props: RenderModalProps) {
     const [selectedGuilds, setSelectedGuilds] = React.useState(() => new Set<string>());
     const [selectedFriends, setSelectedFriends] = React.useState(() => new Set<string>());
     const [selectedGroups, setSelectedGroups] = React.useState(() => new Set<string>());
+    const [selectedBlocked, setSelectedBlocked] = React.useState(() => new Set<string>());
     const [filter, setFilter] = React.useState("");
+    const [activeCategory, setActiveCategory] = React.useState<CategoryKey>("guilds");
     const [phase, setPhase] = React.useState<"select" | "confirm" | "running" | "done">("select");
-    const [run, setRun] = React.useState({
+    const [report, setReport] = React.useState("");
+    const [run, setRun] = React.useState<RunState>({
         targetIndex: 0,
         targetCount: 0,
         targetName: "",
         deleted: 0,
+        attachments: 0,
+        missing: 0,
+        forbidden: 0,
         errors: 0,
-        cancelled: false
+        index: 0,
+        cancelled: false,
+        elapsedMs: 0
     });
     const cancelRef = React.useRef(false);
+    const mountedRef = React.useRef(true);
 
-    const guilds = React.useMemo(() => getGuildTargets(), []);
-    const friends = React.useMemo(() => getFriendTargets(), []);
-    const groups = React.useMemo(() => getGroupTargets(), []);
+    React.useEffect(() => () => {
+        mountedRef.current = false;
+    }, []);
+
+    const { guilds, friends, blocked, groups } = React.useMemo(() => buildTargetLists(), []);
 
     const targets = [
         ...guilds.filter(target => selectedGuilds.has(target.id)),
         ...friends.filter(target => selectedFriends.has(target.id)),
-        ...groups.filter(target => selectedGroups.has(target.id))
+        ...groups.filter(target => selectedGroups.has(target.id)),
+        ...blocked.filter(target => selectedBlocked.has(target.id))
     ];
 
     const totalSelected = targets.length;
@@ -381,38 +779,46 @@ function SupAllModal(props: RenderModalProps) {
         setSelectedGuilds(new Set(guilds.map(target => target.id)));
         setSelectedFriends(new Set(friends.map(target => target.id)));
         setSelectedGroups(new Set(groups.map(target => target.id)));
+        setSelectedBlocked(new Set(blocked.map(target => target.id)));
     }
 
     function clearAll() {
         setSelectedGuilds(new Set());
         setSelectedFriends(new Set());
         setSelectedGroups(new Set());
+        setSelectedBlocked(new Set());
     }
 
-    function renderTargetList(
-        title: string,
-        items: Target[],
-        selected: Set<string>,
-        setSelected: Dispatch<SetStateAction<Set<string>>>
-    ) {
+    const categories = [
+        { key: "guilds" as CategoryKey, label: "Serveurs", items: guilds, selected: selectedGuilds, setSelected: setSelectedGuilds },
+        { key: "friends" as CategoryKey, label: "Amis (MP)", items: friends, selected: selectedFriends, setSelected: setSelectedFriends },
+        { key: "groups" as CategoryKey, label: "Groupes", items: groups, selected: selectedGroups, setSelected: setSelectedGroups },
+        ...(blocked.length > 0
+            ? [{ key: "blocked" as CategoryKey, label: "Bloqués / ignorés", items: blocked, selected: selectedBlocked, setSelected: setSelectedBlocked }]
+            : [])
+    ];
+
+    const active = categories.find(category => category.key === activeCategory) ?? categories[0];
+
+    function renderActiveList() {
         const query = filter.trim().toLowerCase();
         const visible = query
-            ? items.filter(target => target.search.includes(query))
-            : items;
-        const selectedCount = items.filter(target => selected.has(target.id)).length;
+            ? active.items.filter(target => target.search.includes(query))
+            : active.items;
+        const selectedCount = active.items.filter(target => active.selected.has(target.id)).length;
 
         return (
-            <div style={{ minWidth: 0 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 4, marginBottom: 6 }}>
+            <>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
                     <span style={{ flex: 1, fontWeight: 600, whiteSpace: "nowrap" }}>
-                        {title}{" "}
+                        {active.label}{" "}
                         <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>
-                            ({selectedCount}/{items.length})
+                            ({selectedCount}/{active.items.length})
                         </span>
                     </span>
                     <TextButton
                         variant="secondary"
-                        onClick={() => setSelected(previous => {
+                        onClick={() => active.setSelected(previous => {
                             const next = new Set(previous);
                             visible.forEach(target => next.add(target.id));
                             return next;
@@ -422,7 +828,7 @@ function SupAllModal(props: RenderModalProps) {
                     </TextButton>
                     <TextButton
                         variant="secondary"
-                        onClick={() => setSelected(previous => {
+                        onClick={() => active.setSelected(previous => {
                             const next = new Set(previous);
                             visible.forEach(target => next.delete(target.id));
                             return next;
@@ -432,7 +838,7 @@ function SupAllModal(props: RenderModalProps) {
                     </TextButton>
                 </div>
                 <div style={{
-                    maxHeight: 230,
+                    maxHeight: 300,
                     overflowY: "auto",
                     border: "1px solid var(--background-modifier-accent)",
                     borderRadius: 8,
@@ -444,8 +850,8 @@ function SupAllModal(props: RenderModalProps) {
                             <TargetRow
                                 key={target.id}
                                 target={target}
-                                checked={selected.has(target.id)}
-                                onToggle={checked => setSelected(previous => {
+                                checked={active.selected.has(target.id)}
+                                onToggle={checked => active.setSelected(previous => {
                                     const next = new Set(previous);
                                     if (checked) next.add(target.id);
                                     else next.delete(target.id);
@@ -454,8 +860,21 @@ function SupAllModal(props: RenderModalProps) {
                             />
                         ))}
                 </div>
-            </div>
+            </>
         );
+    }
+
+    function saveReport() {
+        if (!report) return;
+
+        const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+        saveFile(new File([report], `supall-rapport-${stamp}.txt`, { type: "text/plain;charset=utf-8" }));
+        showToast({ text: "Rapport SupAll enregistré.", variant: "success" });
+    }
+
+    function copyReport() {
+        if (!report) return;
+        void copyWithToast(report, "Rapport SupAll copié dans le presse-papiers !");
     }
 
     async function startPurge() {
@@ -472,20 +891,109 @@ function SupAllModal(props: RenderModalProps) {
             targetCount: targets.length,
             targetName: "",
             deleted: 0,
+            attachments: 0,
+            missing: 0,
+            forbidden: 0,
             errors: 0,
-            cancelled: false
+            index: 0,
+            cancelled: false,
+            elapsedMs: 0
         });
 
-        const stats = { deleted: 0, errors: 0 };
+        const startedAt = Date.now();
+        const stats = { deleted: 0, attachments: 0, missing: 0, forbidden: 0, errors: 0, index: 0 };
+        const progress = { targetIndex: 0, targetCount: targets.length, targetName: "" };
+        const deletedLog: DeletedEntry[] = [];
+        const failures: string[] = [];
+        const targetReports = new Map<string, TargetReport>();
+        let skippedLog = 0;
+        let lastRefresh = 0;
+
+        function ensureReport(target: Target) {
+            let entry = targetReports.get(target.id);
+
+            if (!entry) {
+                entry = {
+                    targetId: target.id,
+                    kind: target.kind,
+                    name: target.name,
+                    status: "ok",
+                    deleted: 0,
+                    attachments: 0,
+                    missing: 0,
+                    forbidden: 0,
+                    errors: 0
+                };
+                targetReports.set(target.id, entry);
+            }
+
+            return entry;
+        }
+
+        function refresh(force = false) {
+            const now = Date.now();
+            if (!force && now - lastRefresh < 250) return;
+            lastRefresh = now;
+
+            if (!mountedRef.current) return;
+            setRun({
+                ...stats,
+                ...progress,
+                cancelled: cancelRef.current,
+                elapsedMs: now - startedAt
+            });
+        }
+
+        function pushFailure(line: string) {
+            if (failures.length < MAX_LOG_ENTRIES) failures.push(line);
+        }
+
         const hooks: Hooks = {
             isCancelled: () => cancelRef.current,
-            onDeleted: () => {
+            onDeleted(target, meta) {
                 stats.deleted++;
-                setRun(previous => ({ ...previous, deleted: stats.deleted }));
+                stats.attachments += meta.attachments.length;
+
+                const entry = ensureReport(target);
+                entry.deleted++;
+                entry.attachments += meta.attachments.length;
+
+                if (deletedLog.length < MAX_LOG_ENTRIES) {
+                    deletedLog.push({
+                        kind: target.kind,
+                        targetName: target.name,
+                        channelName: target.kind === "guild" ? channelName(meta.channelId) : undefined,
+                        messageId: meta.id,
+                        timestamp: meta.timestamp,
+                        content: snippet(meta.content),
+                        attachments: meta.attachments
+                    });
+                } else {
+                    skippedLog++;
+                }
+
+                refresh();
             },
-            onError: () => {
+            onMissing(target, meta) {
+                stats.missing++;
+                ensureReport(target).missing++;
+                refresh();
+            },
+            onForbidden(target, meta) {
+                stats.forbidden++;
+
+                const entry = ensureReport(target);
+                entry.forbidden++;
+                pushFailure(`[non autorisé] ${targetLabel(target)} · message ${meta.id}${meta.content ? ` — ${snippet(meta.content)}` : ""}`);
+                refresh();
+            },
+            onError(target, meta, error) {
                 stats.errors++;
-                setRun(previous => ({ ...previous, errors: stats.errors }));
+
+                const entry = ensureReport(target);
+                entry.errors++;
+                pushFailure(`[erreur] ${targetLabel(target)} · message ${meta?.id ?? "?"} — ${errorMessage(error)}`);
+                refresh();
             }
         };
 
@@ -493,30 +1001,132 @@ function SupAllModal(props: RenderModalProps) {
             if (cancelRef.current) break;
 
             const target = targets[index];
-            setRun(previous => ({ ...previous, targetIndex: index, targetName: target.name }));
+            progress.targetIndex = index;
+            progress.targetName = target.name;
+            refresh(true);
+
+            const entry = ensureReport(target);
 
             try {
-                if (target.kind === "guild") await purgeGuild(target.id, currentUser.id, hooks);
-                else await purgeDm(target.id, currentUser.id, hooks);
+                const status = target.kind === "guild"
+                    ? await purgeGuild(target, currentUser.id, hooks)
+                    : await purgeDm(target, currentUser.id, hooks);
+
+                if (status === "cancelled") {
+                    entry.status = "cancelled";
+                    break;
+                }
+
+                if (status === "index") {
+                    stats.index++;
+                    entry.status = "index";
+                    entry.note = "Index de recherche pas encore prêt";
+                } else if (status === "forbidden") {
+                    entry.status = "forbidden";
+                    entry.note = "Accès refusé";
+                } else if (status === "gone") {
+                    entry.status = "gone";
+                    entry.note = "Conversation introuvable";
+                } else {
+                    entry.status = "ok";
+                }
             } catch (e) {
+                if (cancelRef.current) {
+                    entry.status = "cancelled";
+                    break;
+                }
+
                 stats.errors++;
-                setRun(previous => ({ ...previous, errors: stats.errors }));
-                logger.error(`Failed to purge ${target.kind} "${target.name}" (${target.id})`, e);
+                entry.status = "error";
+                entry.note = errorMessage(e);
+                pushFailure(`[erreur cible] ${targetLabel(target)} — ${errorMessage(e)}`);
+            }
+
+            refresh(true);
+        }
+
+        progress.targetIndex = targets.length;
+        progress.targetName = "";
+        const cancelled = cancelRef.current;
+        const elapsedMs = Date.now() - startedAt;
+
+        if (mountedRef.current) {
+            setRun({
+                ...stats,
+                ...progress,
+                cancelled,
+                elapsedMs
+            });
+            setPhase("done");
+        }
+
+        const lines: string[] = [];
+        const me = UserStore.getCurrentUser();
+
+        lines.push("Rapport SupAll");
+        lines.push(`Date : ${new Date(startedAt).toLocaleString("fr-FR")}`);
+        lines.push(`Durée : ${formatDuration(elapsedMs)}`);
+        lines.push(`Compte : ${me?.globalName || me?.username || "?"} (${me?.username ?? "?"}) — ${me?.id ?? "?"}`);
+        lines.push(`Cibles sélectionnées : ${targets.length} (${guilds.filter(t => selectedGuilds.has(t.id)).length} serveur(s), ${friends.filter(t => selectedFriends.has(t.id)).length} MP, ${groups.filter(t => selectedGroups.has(t.id)).length} groupe(s), ${blocked.filter(t => selectedBlocked.has(t.id)).length} bloqué(s)/ignoré(s))`);
+        lines.push("");
+        lines.push("Résumé");
+        lines.push(`- Messages supprimés : ${stats.deleted}`);
+        lines.push(`- Images / fichiers supprimés avec les messages : ${stats.attachments}`);
+        lines.push(`- Messages déjà absents (404) : ${stats.missing}`);
+        lines.push(`- Messages non autorisés (403) : ${stats.forbidden}`);
+        lines.push(`- Erreurs : ${stats.errors}`);
+        lines.push(`- Cibles avec index de recherche indisponible : ${stats.index}`);
+        lines.push(`- Arrêté par l'utilisateur : ${cancelled ? "oui" : "non"}`);
+
+        const rows = [...targetReports.values()]
+            .filter(entry => entry.deleted || entry.missing || entry.forbidden || entry.errors || entry.note)
+            .sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name, "fr"));
+
+        if (rows.length > 0) {
+            lines.push("");
+            lines.push("Détail par cible");
+
+            for (const entry of rows) {
+                const parts = [`${entry.deleted} supprimé(s)`];
+                if (entry.attachments) parts.push(`${entry.attachments} fichier(s)`);
+                if (entry.missing) parts.push(`${entry.missing} déjà absent(s)`);
+                if (entry.forbidden) parts.push(`${entry.forbidden} non autorisé(s)`);
+                if (entry.errors) parts.push(`${entry.errors} erreur(s)`);
+                if (entry.note) parts.push(entry.note);
+
+                lines.push(`[${kindLabel(entry.kind)}] ${entry.name} (${entry.targetId}) : ${parts.join(", ")}`);
             }
         }
 
-        setRun(previous => ({
-            ...previous,
-            targetIndex: targets.length,
-            deleted: stats.deleted,
-            errors: stats.errors,
-            cancelled: cancelRef.current
-        }));
-        setPhase("done");
+        if (deletedLog.length > 0) {
+            lines.push("");
+            lines.push(`Messages supprimés (${deletedLog.length}${skippedLog > 0 ? ` sur ${stats.deleted}, rapport limité aux ${MAX_LOG_ENTRIES} premiers` : ""})`);
 
+            for (const entry of deletedLog) {
+                const where = entry.channelName ? `${entry.targetName} > #${entry.channelName}` : entry.targetName;
+                const files = entry.attachments.length > 0
+                    ? ` [${entry.attachments.length} fichier(s) : ${entry.attachments.join(", ")}]`
+                    : "";
+                const content = entry.content ? `« ${entry.content} »` : "(sans texte)";
+
+                lines.push(`${formatTimestamp(entry.timestamp)} | ${kindLabel(entry.kind)} ${where} | ${entry.messageId} | ${content}${files}`);
+            }
+        }
+
+        if (failures.length > 0) {
+            lines.push("");
+            lines.push("Problèmes rencontrés");
+            lines.push(...failures);
+        }
+
+        if (mountedRef.current) setReport(lines.join("\n"));
+
+        const hasProblems = stats.errors > 0;
         showToast({
-            text: `SupAll : ${stats.deleted} message(s) supprimé(s)${stats.errors ? `, ${stats.errors} erreur(s)` : ""}`,
-            variant: stats.errors > 0 ? "critical" : "success",
+            text: `SupAll : ${stats.deleted} message(s) supprimé(s)`
+                + (stats.attachments ? `, ${stats.attachments} fichier(s)` : "")
+                + (stats.errors ? `, ${stats.errors} erreur(s)` : ""),
+            variant: hasProblems ? "critical" : "success",
             position: "bottom"
         });
     }
@@ -529,13 +1139,14 @@ function SupAllModal(props: RenderModalProps) {
             <>
                 <Paragraph>
                     Seuls <strong>tes propres messages</strong> seront supprimés.
+                    Les images et fichiers joints à tes messages partent avec eux.
                     Aucun serveur, salon, MP ou groupe ne sera supprimé.
                 </Paragraph>
                 <div style={{ height: 10 }} />
                 <TextInput
                     value={filter}
                     onChange={setFilter}
-                    placeholder="Filtrer les serveurs, amis et groupes..."
+                    placeholder="Filtrer les serveurs, amis, groupes, bloqués..."
                 />
                 <div style={{ height: 8 }} />
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
@@ -546,21 +1157,26 @@ function SupAllModal(props: RenderModalProps) {
                         Tout désélectionner
                     </TextButton>
                     <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--text-muted)" }}>
-                        {selectedGuilds.size} serveur(s) · {selectedFriends.size} ami(s) · {selectedGroups.size} groupe(s)
+                        {selectedGuilds.size} serveur(s) · {selectedFriends.size} MP · {selectedGroups.size} groupe(s)
+                        {blocked.length > 0 ? ` · ${selectedBlocked.size} bloqué(s)/ignoré(s)` : ""}
                     </span>
                 </div>
-                <div style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                    gap: 14
-                }}>
-                    {renderTargetList("Serveurs", guilds, selectedGuilds, setSelectedGuilds)}
-                    {renderTargetList("Amis", friends, selectedFriends, setSelectedFriends)}
-                    {renderTargetList("Groupes", groups, selectedGroups, setSelectedGroups)}
+                <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+                    {categories.map(category => (
+                        <TextButton
+                            key={category.key}
+                            variant={category.key === active.key ? "primary" : "secondary"}
+                            onClick={() => setActiveCategory(category.key)}
+                        >
+                            {category.label} ({category.items.length})
+                        </TextButton>
+                    ))}
                 </div>
+                {renderActiveList()}
                 <div style={{ height: 10 }} />
                 <Paragraph>
-                    {totalSelected} cible(s) sélectionnée(s).
+                    {totalSelected} cible(s) sélectionnée(s). Les conversations avec des personnes
+                    bloquées ou ignorées apparaissent dans l'onglet dédié.
                 </Paragraph>
             </>
         );
@@ -573,12 +1189,14 @@ function SupAllModal(props: RenderModalProps) {
                 </Paragraph>
                 <ul>
                     <li>{selectedGuilds.size} serveur(s)</li>
-                    <li>{selectedFriends.size} ami(s) (MP)</li>
+                    <li>{selectedFriends.size} MP</li>
                     <li>{selectedGroups.size} groupe(s)</li>
+                    {blocked.length > 0 && <li>{selectedBlocked.size} conversation(s) avec des personnes bloquées/ignorées</li>}
                 </ul>
                 <Paragraph>
                     Cette action est <strong>irréversible</strong>.
-                    Les salons, MP et groupes eux-mêmes ne sont pas supprimés : seuls tes messages le sont.
+                    Les images et fichiers attachés à tes messages seront supprimés en même temps.
+                    Les salons, MP et groupes eux-mêmes ne sont pas supprimés.
                 </Paragraph>
                 <Paragraph>
                     Discord limite la vitesse de suppression. Si tu as beaucoup de messages,
@@ -599,7 +1217,12 @@ function SupAllModal(props: RenderModalProps) {
                 </Paragraph>
                 <Paragraph>
                     {run.targetIndex} / {run.targetCount} cible(s) — {run.deleted} message(s) supprimé(s)
+                    {run.attachments > 0 ? `, ${run.attachments} fichier(s)` : ""}
+                    {run.forbidden > 0 ? ` — ${run.forbidden} non autorisé(s)` : ""}
                     {run.errors > 0 ? ` — ${run.errors} erreur(s)` : ""}
+                </Paragraph>
+                <Paragraph>
+                    Temps écoulé : {formatDuration(run.elapsedMs)}
                 </Paragraph>
                 <div style={{ height: 8 }} />
                 <div style={{
@@ -626,7 +1249,18 @@ function SupAllModal(props: RenderModalProps) {
                 </Paragraph>
                 <Paragraph>
                     <strong>{run.deleted}</strong> message(s) supprimé(s)
-                    {run.errors > 0 ? `, ${run.errors} erreur(s)` : ""}.
+                    {run.attachments > 0 ? `, avec ${run.attachments} image(s)/fichier(s)` : ""}.
+                </Paragraph>
+                <Paragraph>
+                    {run.missing} message(s) déjà absent(s)
+                    {run.forbidden > 0 ? ` · ${run.forbidden} non autorisé(s)` : ""}
+                    {run.errors > 0 ? ` · ${run.errors} erreur(s)` : ""}
+                    {run.index > 0 ? ` · ${run.index} cible(s) avec index de recherche indisponible` : ""}
+                    {` · ${formatDuration(run.elapsedMs)}`}.
+                </Paragraph>
+                <Paragraph>
+                    Le <strong>rapport détaillé</strong> contient chaque message supprimé, son salon,
+                    son contenu et les images/fichiers concernés. Enregistre-le ou copie-le ci-dessous.
                 </Paragraph>
                 {run.errors > 0 && (
                     <Paragraph>
@@ -666,7 +1300,19 @@ function SupAllModal(props: RenderModalProps) {
             }
         });
     } else {
-        actions.push({ text: "Fermer", variant: "primary", onClick: props.onClose });
+        actions.push({
+            text: "Enregistrer le rapport",
+            variant: "primary",
+            disabled: !report,
+            onClick: saveReport
+        });
+        actions.push({
+            text: "Copier le rapport",
+            variant: "secondary",
+            disabled: !report,
+            onClick: copyReport
+        });
+        actions.push({ text: "Fermer", variant: "secondary", onClick: props.onClose });
     }
 
     return (
@@ -688,7 +1334,7 @@ function SupAllModal(props: RenderModalProps) {
 
 export default definePlugin({
     name: "SupAll",
-    description: "Ajoute la commande /supall pour supprimer tes propres messages dans les serveurs, MP et groupes que tu choisis, sans supprimer les conversations",
+    description: "Ajoute la commande /supall pour supprimer tes propres messages (et leurs images/fichiers) dans les serveurs, MP et groupes choisis, y compris les conversations avec des personnes bloquées ou ignorées, avec un rapport détaillé",
     authors: [Devs.aznoham],
     tags: ["Commands", "Privacy", "Utility"],
     enabledByDefault: true,
@@ -696,7 +1342,7 @@ export default definePlugin({
     commands: [
         {
             name: "supall",
-            description: "Supprime tes propres messages dans les serveurs, MP et groupes que tu choisis",
+            description: "Supprime tes propres messages dans les serveurs, MP, groupes et conversations bloquées/ignorées",
             inputType: ApplicationCommandInputType.BUILT_IN,
             options: [],
             execute() {
