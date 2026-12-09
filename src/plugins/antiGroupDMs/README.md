@@ -5,7 +5,7 @@ Quitte automatiquement les groupes (group DMs) dans lesquels quelqu'un t'ajoute,
 ## Comportement
 
 - Dès que tu es ajouté à un groupe (création avec toi dedans, ajout à un groupe existant, ou invitation acceptée), le plugin quitte le groupe.
-- La détection ne dépend pas uniquement des événements Discord : le plugin vérifie aussi la liste des conversations privées toutes les 3 secondes. Si un groupe apparaît sans événement (`CHANNEL_CREATE` manqué, invitation, reconnexion...), il est quand même quitté.
+- La détection est quasi immédiate : chaque événement Discord déclenche une salve de vérifications toutes les 100 ms pendant quelques secondes, et une vérification de sécurité tourne toutes les 500 ms. Si un groupe apparaît sans événement (`CHANNEL_CREATE` manqué, invitation, reconnexion...), il est quand même quitté en moins d'une seconde.
 - Le départ est silencieux grâce au paramètre `silent=true` de l'API Discord (`DELETE /channels/{id}`), donc les autres membres ne reçoivent ni message système ni notification.
 - Les groupes dans lesquels tu étais déjà avant l'activation du plugin ne sont **jamais** quittés.
 - Les groupes que tu crées toi-même ne sont pas quittés (désactivable dans les paramètres du plugin).
