@@ -11,6 +11,7 @@ Ajoute la commande slash **`/supall`** qui supprime **tes propres messages** (et
    - **Groupes** : tes groupes MP (icône, nom du groupe et liste des membres) ;
    - **Bloqués / ignorés** : les conversations avec les personnes que tu as bloquées ou ignorées (elles sont masquées de la liste normale de Discord).
 3. Coche les conversations à nettoyer :
+   - le **nombre de messages que tu as envoyés** s'affiche à côté de chaque nom (le comptage se fait en arrière-plan, avec un badge `comptage…` puis le total) ;
    - boutons **Tout** / **Rien** dans chaque onglet ;
    - boutons **Tout sélectionner** / **Tout désélectionner** pour tous les onglets d'un coup ;
    - champ de **filtre** pour retrouver une entrée par nom, pseudo ou identifiant.
