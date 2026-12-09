@@ -1,36 +1,58 @@
 # SupAll
 
-Ajoute la commande slash **`/supall`** qui supprime **tes propres messages** dans les serveurs, les MP (amis) et les groupes que tu choisis.
+Ajoute la commande slash **`/supall`** qui supprime **tes propres messages** (et les images/fichiers qui y sont attachés) dans les serveurs, les MP, les groupes et les conversations avec des personnes **bloquées ou ignorées**.
 
 ## Utilisation
 
 1. Tape `/supall` dans la barre de message.
-2. Le panneau affiche **trois catégories** :
+2. Le panneau affiche **quatre onglets** :
    - **Serveurs** : la liste de tes serveurs (icône + nom) ;
-   - **Amis** : tes conversations privées (avatar, nom d'affichage et pseudo `@`) ;
-   - **Groupes** : tes groupes MP (icône, nom du groupe et liste des membres).
+   - **Amis (MP)** : tes conversations privées (avatar, nom d'affichage et pseudo `@`) ;
+   - **Groupes** : tes groupes MP (icône, nom du groupe et liste des membres) ;
+   - **Bloqués / ignorés** : les conversations avec les personnes que tu as bloquées ou ignorées (elles sont masquées de la liste normale de Discord).
 3. Coche les conversations à nettoyer :
-   - boutons **Tout** / **Rien** dans chaque catégorie ;
-   - boutons **Tout sélectionner** / **Tout désélectionner** pour tout d'un coup ;
-   - champ de **filtre** pour retrouver un serveur, un ami ou un groupe.
+   - boutons **Tout** / **Rien** dans chaque onglet ;
+   - boutons **Tout sélectionner** / **Tout désélectionner** pour tous les onglets d'un coup ;
+   - champ de **filtre** pour retrouver une entrée par nom, pseudo ou identifiant.
 4. Clique sur **Continuer**, puis **Supprimer définitivement**.
-5. Une barre de progression affiche l'avancement et le nombre de messages supprimés. Le bouton **Arrêter** interrompt proprement le nettoyage.
+5. Une barre de progression affiche l'avancement, le nombre de messages supprimés et les fichiers concernés. Le bouton **Arrêter** interrompt proprement le nettoyage.
 
 ## Ce que le plugin fait
 
 - Supprime uniquement les messages dont **tu es l'auteur**.
+- Supprime aussi les **images, vidéos et fichiers** attachés à ces messages : Discord les retire avec le message.
 - Dans les serveurs, utilise la recherche Discord (`author_id`) puis supprime chaque message.
-- Dans les MP et groupes, parcourt l'historique du salon et supprime tes messages.
-- Ne supprime **jamais** les salons, les serveurs, les MP ni les groupes : seuls les messages partent.
+- Dans les MP, groupes et conversations bloquées/ignorées, parcourt l'historique du salon et supprime tes messages.
+- Gère les limites Discord : nouvelles tentatives automatiques en cas de `429` (avec le délai demandé), de `5xx` ou de problème réseau. Les messages non autorisés (`403`) sont comptés séparément des erreurs, et les serveurs dont l'index de recherche n'est pas prêt sont signalés sans faire échouer tout le nettoyage.
+- Ne supprime **jamais** les salons, les serveurs, les MP ni les groupes : seuls les messages (et leurs pièces jointes) partent.
+
+## Rapport (diagnostic)
+
+À la fin, le panneau propose :
+
+- **Enregistrer le rapport** : télécharge un fichier texte `supall-rapport-<date>.txt` ;
+- **Copier le rapport** : copie le même contenu dans le presse-papiers.
+
+Le rapport contient :
+
+- le compte utilisé, la date, la durée et les cibles sélectionnées ;
+- le résumé (messages supprimés, images/fichiers, messages déjà absents, non autorisés, erreurs, index indisponibles) ;
+- le détail par serveur / MP / groupe ;
+- la liste de **chaque message supprimé** avec sa date, son salon, son identifiant, un extrait du texte et les fichiers associés ;
+- les problèmes rencontrés (permissions, erreurs réseau, etc.).
 
 ## Limites
 
 - Discord limite fortement la vitesse de suppression. Un gros historique peut donc prendre du temps ; l'opération peut être arrêtée à tout moment.
-- Si l'index de recherche d'un serveur n'est pas disponible, ce serveur est ignoré (réessaie plus tard).
+- Si l'index de recherche d'un serveur n'est pas disponible, ce serveur est ignoré et signalé dans le rapport (relance `/supall` plus tard).
 - Les messages supprimés ne peuvent pas être récupérés.
 
 ## Sécurité
 
 - Aucune suppression n'est lancée sans passer par l'écran de confirmation.
-- Les messages des autres utilisateurs ne sont jamais touchés.
+- Les messages des autres utilisateurs ne sont jamais touchés, même dans les conversations bloquées/ignorées.
 - Fermer la fenêtre pendant l'opération équivaut à cliquer sur **Arrêter**.
+
+## Mise à jour
+
+Lance la mise à jour depuis les paramètres de RedTiger (Paramètres → Updater → Update), puis redémarre Discord. L'installeur publié avec la release contient déjà cette version si tu préfères réinstaller.
