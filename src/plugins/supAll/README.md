@@ -15,8 +15,9 @@ Ajoute la commande slash **`/supall`** qui supprime **tes propres messages** (et
    - boutons **Tout sélectionner** / **Tout désélectionner** pour tous les onglets d'un coup ;
    - champ de **filtre** pour retrouver une entrée par nom, pseudo ou identifiant.
 4. Clique sur **Continuer**, puis **Supprimer définitivement**.
-5. Une barre de progression affiche l'avancement, le nombre de messages supprimés, les fichiers concernés, la vitesse et une **estimation du temps restant**. Le bouton **Arrêter** interrompt proprement le nettoyage.
-6. Le bouton **Mettre en arrière-plan** ferme le panneau : la suppression continue pendant que tu utilises Discord. Tape à nouveau `/supall` pour revoir la progression, arrêter ou consulter le rapport.
+5. Le plugin **analyse d'abord tes messages** (nombre de messages à supprimer par serveur / MP / groupe) sans rien supprimer, puis affiche une **estimation du temps restant** avant et pendant toute la suppression. L'estimation se met à jour en continu à partir de la vitesse réelle de suppression.
+6. Une barre de progression affiche l'avancement, le nombre de messages supprimés, les fichiers concernés et la vitesse. Le bouton **Arrêter** interrompt proprement le nettoyage.
+7. Le bouton **Mettre en arrière-plan** ferme le panneau : l'analyse et la suppression continuent pendant que tu utilises Discord. Tape à nouveau `/supall` pour revoir la progression, arrêter ou consulter le rapport.
 
 ## Ce que le plugin fait
 
@@ -26,6 +27,15 @@ Ajoute la commande slash **`/supall`** qui supprime **tes propres messages** (et
 - Dans les MP, groupes et conversations bloquées/ignorées, parcourt l'historique du salon et supprime tes messages.
 - Gère les limites Discord : nouvelles tentatives automatiques en cas de `429` (avec le délai demandé), de `5xx` ou de problème réseau. Les messages non autorisés (`403`) sont comptés séparément des erreurs, et les serveurs dont l'index de recherche n'est pas prêt sont signalés sans faire échouer tout le nettoyage.
 - Ne supprime **jamais** les salons, les serveurs, les MP ni les groupes : seuls les messages (et leurs pièces jointes) partent.
+
+## Estimation du temps
+
+Avant de supprimer quoi que ce soit, le plugin compte les messages concernés :
+
+- pour un serveur, via la recherche Discord (nombre total de messages trouvés) ;
+- pour un MP ou un groupe, en parcourant l'historique de la conversation.
+
+Le panneau affiche alors le **temps restant estimé** pour tout supprimer. Pendant la suppression, cette estimation est recalculée en continu à partir de la vitesse réelle (messages traités par seconde) et du nombre de messages restants, y compris les messages déjà absents ou non autorisés. L'estimation reste approximative : Discord limite la vitesse de suppression et peut imposer des pauses.
 
 ## Rapport (diagnostic)
 
