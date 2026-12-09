@@ -24,8 +24,8 @@ import { ChannelType } from "@redtiger/discord-types/enums";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
 import definePlugin from "@utils/types";
-import { ChannelStore, Checkbox, GuildStore, Modal, openModal, React, RestAPI, showToast, TextInput, UserStore } from "@webpack/common";
-import type { Dispatch, ReactNode, SetStateAction } from "react";
+import { ChannelStore, Checkbox, GuildStore, IconUtils, Modal, openModal, React, RestAPI, showToast, TextInput, UserStore } from "@webpack/common";
+import type { CSSProperties, Dispatch, ReactNode, SetStateAction } from "react";
 
 const logger = new Logger("SupAll");
 
@@ -33,10 +33,19 @@ const PAGE_SIZE = 100;
 const SEARCH_PAGE_SIZE = 25;
 const MAX_PAGES_PER_TARGET = 2000;
 
+type TargetKind = "guild" | "dm" | "group";
+
 interface Target {
-    kind: "guild" | "dm";
+    kind: TargetKind;
     id: string;
+    /** Display name (server name, global name or group name). */
     name: string;
+    /** Secondary line: @username for users, member list for groups. */
+    subtitle?: string;
+    iconUrl?: string;
+    initials: string;
+    /** Lowercased text used by the filter box. */
+    search: string;
 }
 
 interface Hooks {
@@ -47,17 +56,43 @@ interface Hooks {
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
+const ellipsis: CSSProperties = {
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    maxWidth: "100%"
+};
+
 function getUserName(userId?: string) {
     if (!userId) return "Inconnu";
     const user = UserStore.getUser(userId);
     return user?.globalName || user?.username || "Inconnu";
 }
 
+function getInitials(name: string) {
+    const trimmed = name.trim();
+    if (!trimmed) return "?";
+    return trimmed.slice(0, 2).toUpperCase();
+}
+
 function getGuildTargets(): Target[] {
     try {
         return Object.values(GuildStore.getGuilds())
             .filter(guild => guild?.id && guild.name)
-            .map(guild => ({ kind: "guild" as const, id: guild.id, name: guild.name }))
+            .map(guild => {
+                const iconUrl = guild.icon
+                    ? IconUtils.getGuildIconURL({ id: guild.id, icon: guild.icon, size: 64 })
+                    : undefined;
+
+                return {
+                    kind: "guild" as const,
+                    id: guild.id,
+                    name: guild.name,
+                    iconUrl,
+                    initials: getInitials(guild.name),
+                    search: `${guild.name} ${guild.id}`.toLowerCase()
+                };
+            })
             .sort((a, b) => a.name.localeCompare(b.name, "fr"));
     } catch (e) {
         logger.error("Failed to read the guild list", e);
@@ -65,19 +100,71 @@ function getGuildTargets(): Target[] {
     }
 }
 
-function getDmTargets(): Target[] {
+function buildUserTarget(channel: Channel, userId: string | undefined): Target {
+    const user = userId ? UserStore.getUser(userId) : undefined;
+    const username = user?.username;
+    const name = user?.globalName || username || "Inconnu";
+    const subtitle = username ? `@${username}` : undefined;
+    const iconUrl = user?.getAvatarURL?.(null, 64)
+        ?? (user ? IconUtils.getUserAvatarURL(user, false, 64) : undefined)
+        ?? (userId ? IconUtils.getDefaultAvatarURL(userId) : undefined);
+
+    return {
+        kind: "dm",
+        id: channel.id,
+        name,
+        subtitle,
+        iconUrl,
+        initials: getInitials(name),
+        search: `${name} ${username ?? ""} ${channel.id}`.toLowerCase()
+    };
+}
+
+function getGroupMembers(channel: Channel) {
+    const me = UserStore.getCurrentUser()?.id;
+    return channel.recipients
+        .filter(userId => userId !== me)
+        .map(getUserName)
+        .filter(Boolean);
+}
+
+function buildGroupTarget(channel: Channel): Target {
+    const members = getGroupMembers(channel);
+    const name = channel.name || members.join(", ") || "Groupe";
+    const subtitle = channel.name ? members.join(", ") : undefined;
+    const iconUrl = IconUtils.getChannelIconURL({ id: channel.id, icon: channel.icon, size: 64 });
+
+    return {
+        kind: "group",
+        id: channel.id,
+        name,
+        subtitle,
+        iconUrl,
+        initials: getInitials(name),
+        search: `${name} ${subtitle ?? ""} ${channel.id}`.toLowerCase()
+    };
+}
+
+function getFriendTargets(): Target[] {
     try {
         return ChannelStore.getSortedPrivateChannels()
-            .filter((channel: Channel) => channel.type === ChannelType.DM || channel.type === ChannelType.GROUP_DM)
-            .map((channel: Channel) => {
-                const name = channel.type === ChannelType.GROUP_DM
-                    ? channel.name || channel.recipients.map(getUserName).filter(Boolean).join(", ") || "Groupe"
-                    : getUserName(channel.recipients[0]);
-                return { kind: "dm" as const, id: channel.id, name };
-            })
+            .filter((channel: Channel) => channel.type === ChannelType.DM)
+            .map((channel: Channel) => buildUserTarget(channel, channel.recipients[0]))
             .sort((a, b) => a.name.localeCompare(b.name, "fr"));
     } catch (e) {
-        logger.error("Failed to read the private channel list", e);
+        logger.error("Failed to read the DM list", e);
+        return [];
+    }
+}
+
+function getGroupTargets(): Target[] {
+    try {
+        return ChannelStore.getSortedPrivateChannels()
+            .filter((channel: Channel) => channel.type === ChannelType.GROUP_DM)
+            .map(buildGroupTarget)
+            .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    } catch (e) {
+        logger.error("Failed to read the group DM list", e);
         return [];
     }
 }
@@ -197,9 +284,75 @@ async function purgeDm(channelId: string, authorId: string, hooks: Hooks) {
     }
 }
 
+function TargetIcon({ target }: { target: Target; }) {
+    const borderRadius = target.kind === "guild" ? 8 : "50%";
+
+    if (target.iconUrl) {
+        return (
+            <img
+                src={target.iconUrl}
+                alt=""
+                style={{
+                    width: 32,
+                    height: 32,
+                    flex: "0 0 auto",
+                    borderRadius,
+                    objectFit: "cover",
+                    background: "var(--background-modifier-accent)"
+                }}
+            />
+        );
+    }
+
+    return (
+        <div style={{
+            width: 32,
+            height: 32,
+            flex: "0 0 auto",
+            borderRadius,
+            background: "var(--background-modifier-accent)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 11,
+            fontWeight: 700,
+            color: "var(--text-normal)"
+        }}>
+            {target.initials}
+        </div>
+    );
+}
+
+function TargetRow({ target, checked, onToggle }: {
+    target: Target;
+    checked: boolean;
+    onToggle(checked: boolean): void;
+}) {
+    return (
+        <Checkbox
+            value={checked}
+            onChange={(_, value) => onToggle(value)}
+            size={20}
+        >
+            <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, padding: "1px 0" }}>
+                <TargetIcon target={target} />
+                <div style={{ minWidth: 0, lineHeight: 1.25 }}>
+                    <div style={{ ...ellipsis, fontWeight: 500 }}>{target.name}</div>
+                    {target.subtitle && (
+                        <div style={{ ...ellipsis, fontSize: 12, fontWeight: 400, color: "var(--text-muted)" }}>
+                            {target.subtitle}
+                        </div>
+                    )}
+                </div>
+            </div>
+        </Checkbox>
+    );
+}
+
 function SupAllModal(props: RenderModalProps) {
     const [selectedGuilds, setSelectedGuilds] = React.useState(() => new Set<string>());
-    const [selectedDms, setSelectedDms] = React.useState(() => new Set<string>());
+    const [selectedFriends, setSelectedFriends] = React.useState(() => new Set<string>());
+    const [selectedGroups, setSelectedGroups] = React.useState(() => new Set<string>());
     const [filter, setFilter] = React.useState("");
     const [phase, setPhase] = React.useState<"select" | "confirm" | "running" | "done">("select");
     const [run, setRun] = React.useState({
@@ -213,14 +366,28 @@ function SupAllModal(props: RenderModalProps) {
     const cancelRef = React.useRef(false);
 
     const guilds = React.useMemo(() => getGuildTargets(), []);
-    const dms = React.useMemo(() => getDmTargets(), []);
+    const friends = React.useMemo(() => getFriendTargets(), []);
+    const groups = React.useMemo(() => getGroupTargets(), []);
 
     const targets = [
         ...guilds.filter(target => selectedGuilds.has(target.id)),
-        ...dms.filter(target => selectedDms.has(target.id))
+        ...friends.filter(target => selectedFriends.has(target.id)),
+        ...groups.filter(target => selectedGroups.has(target.id))
     ];
 
     const totalSelected = targets.length;
+
+    function selectAll() {
+        setSelectedGuilds(new Set(guilds.map(target => target.id)));
+        setSelectedFriends(new Set(friends.map(target => target.id)));
+        setSelectedGroups(new Set(groups.map(target => target.id)));
+    }
+
+    function clearAll() {
+        setSelectedGuilds(new Set());
+        setSelectedFriends(new Set());
+        setSelectedGroups(new Set());
+    }
 
     function renderTargetList(
         title: string,
@@ -230,14 +397,18 @@ function SupAllModal(props: RenderModalProps) {
     ) {
         const query = filter.trim().toLowerCase();
         const visible = query
-            ? items.filter(target => target.name.toLowerCase().includes(query))
+            ? items.filter(target => target.search.includes(query))
             : items;
+        const selectedCount = items.filter(target => selected.has(target.id)).length;
 
         return (
-            <div>
+            <div style={{ minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 4, marginBottom: 6 }}>
-                    <span style={{ flex: 1, fontWeight: 600 }}>
-                        {title} ({items.length})
+                    <span style={{ flex: 1, fontWeight: 600, whiteSpace: "nowrap" }}>
+                        {title}{" "}
+                        <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>
+                            ({selectedCount}/{items.length})
+                        </span>
                     </span>
                     <TextButton
                         variant="secondary"
@@ -261,28 +432,26 @@ function SupAllModal(props: RenderModalProps) {
                     </TextButton>
                 </div>
                 <div style={{
-                    maxHeight: 250,
+                    maxHeight: 230,
                     overflowY: "auto",
                     border: "1px solid var(--background-modifier-accent)",
-                    borderRadius: 6,
-                    padding: 8
+                    borderRadius: 8,
+                    padding: "6px 8px"
                 }}>
                     {visible.length === 0
                         ? <Paragraph>Aucun résultat</Paragraph>
                         : visible.map(target => (
-                            <div key={target.id} style={{ padding: "2px 0" }}>
-                                <Checkbox
-                                    value={selected.has(target.id)}
-                                    onChange={(_, checked) => setSelected(previous => {
-                                        const next = new Set(previous);
-                                        if (checked) next.add(target.id);
-                                        else next.delete(target.id);
-                                        return next;
-                                    })}
-                                >
-                                    {target.name}
-                                </Checkbox>
-                            </div>
+                            <TargetRow
+                                key={target.id}
+                                target={target}
+                                checked={selected.has(target.id)}
+                                onToggle={checked => setSelected(previous => {
+                                    const next = new Set(previous);
+                                    if (checked) next.add(target.id);
+                                    else next.delete(target.id);
+                                    return next;
+                                })}
+                            />
                         ))}
                 </div>
             </div>
@@ -360,18 +529,34 @@ function SupAllModal(props: RenderModalProps) {
             <>
                 <Paragraph>
                     Seuls <strong>tes propres messages</strong> seront supprimés.
-                    Aucun serveur, salon ou MP ne sera supprimé.
+                    Aucun serveur, salon, MP ou groupe ne sera supprimé.
                 </Paragraph>
                 <div style={{ height: 10 }} />
                 <TextInput
                     value={filter}
                     onChange={setFilter}
-                    placeholder="Filtrer les serveurs et les MP..."
+                    placeholder="Filtrer les serveurs, amis et groupes..."
                 />
-                <div style={{ height: 12 }} />
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                <div style={{ height: 8 }} />
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+                    <TextButton variant="secondary" onClick={selectAll}>
+                        Tout sélectionner
+                    </TextButton>
+                    <TextButton variant="secondary" onClick={clearAll}>
+                        Tout désélectionner
+                    </TextButton>
+                    <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--text-muted)" }}>
+                        {selectedGuilds.size} serveur(s) · {selectedFriends.size} ami(s) · {selectedGroups.size} groupe(s)
+                    </span>
+                </div>
+                <div style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                    gap: 14
+                }}>
                     {renderTargetList("Serveurs", guilds, selectedGuilds, setSelectedGuilds)}
-                    {renderTargetList("Messages privés", dms, selectedDms, setSelectedDms)}
+                    {renderTargetList("Amis", friends, selectedFriends, setSelectedFriends)}
+                    {renderTargetList("Groupes", groups, selectedGroups, setSelectedGroups)}
                 </div>
                 <div style={{ height: 10 }} />
                 <Paragraph>
@@ -388,11 +573,12 @@ function SupAllModal(props: RenderModalProps) {
                 </Paragraph>
                 <ul>
                     <li>{selectedGuilds.size} serveur(s)</li>
-                    <li>{selectedDms.size} conversation(s) privée(s)</li>
+                    <li>{selectedFriends.size} ami(s) (MP)</li>
+                    <li>{selectedGroups.size} groupe(s)</li>
                 </ul>
                 <Paragraph>
                     Cette action est <strong>irréversible</strong>.
-                    Les salons et les MP eux-mêmes ne sont pas supprimés : seuls tes messages le sont.
+                    Les salons, MP et groupes eux-mêmes ne sont pas supprimés : seuls tes messages le sont.
                 </Paragraph>
                 <Paragraph>
                     Discord limite la vitesse de suppression. Si tu as beaucoup de messages,
@@ -502,7 +688,7 @@ function SupAllModal(props: RenderModalProps) {
 
 export default definePlugin({
     name: "SupAll",
-    description: "Ajoute la commande /supall pour supprimer tes propres messages dans les serveurs et MP que tu choisis, sans supprimer les conversations",
+    description: "Ajoute la commande /supall pour supprimer tes propres messages dans les serveurs, MP et groupes que tu choisis, sans supprimer les conversations",
     authors: [Devs.aznoham],
     tags: ["Commands", "Privacy", "Utility"],
     enabledByDefault: true,
@@ -510,7 +696,7 @@ export default definePlugin({
     commands: [
         {
             name: "supall",
-            description: "Supprime tes propres messages dans les serveurs et MP que tu choisis",
+            description: "Supprime tes propres messages dans les serveurs, MP et groupes que tu choisis",
             inputType: ApplicationCommandInputType.BUILT_IN,
             options: [],
             execute() {
