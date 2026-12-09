@@ -214,10 +214,12 @@ function maybeLeaveGroup(input: Partial<Channel> | string | undefined) {
         channel = ChannelStore.getChannel(input);
 
         // The gateway event arrived before the channel was added to the store.
-        // If this group is not part of the initial snapshot it is a new invite,
-        // so leave it right away rather than waiting for the client to catch up.
+        // Leave right away only when we do not need to check the owner; otherwise the
+        // fast burst scan will leave it a few milliseconds later, once the channel is
+        // in the store and the keepOwnGroups check can run.
         if (!channel) {
-            if (canLeave(input)) void leaveGroup(input);
+            if (!settings.store.keepOwnGroups && canLeave(input)) void leaveGroup(input);
+            else scanSoon();
             return;
         }
     } else {
