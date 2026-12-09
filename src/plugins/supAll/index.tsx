@@ -154,6 +154,43 @@ const ellipsis: CSSProperties = {
 let activeJob: PurgeJob | null = null;
 let lastFinishedJob: PurgeJob | null = null;
 
+/** Session cache: number of your messages per target id (server / DM / group). */
+const countCache = new Map<string, number>();
+/** Targets already being counted, so two tabs never request the same count twice. */
+const countInFlight = new Set<string>();
+/** How many targets are counted at the same time in the selection panel. */
+const COUNT_CONCURRENCY = 2;
+
+/** Minimal hooks needed by the counting helpers. */
+function countHooks(isCancelled: () => boolean): Hooks {
+    const noop = () => { };
+    return {
+        isCancelled,
+        onDeleted: noop,
+        onMissing: noop,
+        onForbidden: noop,
+        onError: noop
+    };
+}
+
+/**
+ * Counts how many messages you sent in a server / DM / group.
+ * The result is cached for the session so switching tabs stays instant.
+ */
+async function countTargetMessages(target: Target, authorId: string, isCancelled: () => boolean): Promise<number | null> {
+    const cached = countCache.get(target.id);
+    if (cached != null) return cached;
+
+    const hooks = countHooks(isCancelled);
+    const total = target.kind === "guild"
+        ? await countGuildMessages(target, authorId, hooks)
+        : await countDmMessages(target, authorId, hooks);
+
+    if (total != null) countCache.set(target.id, total);
+
+    return total;
+}
+
 function notifyJob(job: PurgeJob, force = false) {
     const now = Date.now();
     if (!force && now - job.lastNotify < 250) return;
@@ -966,6 +1003,9 @@ function finishJob(job: PurgeJob) {
     job.running = false;
     job.report = buildReport(job);
 
+    // The counts shown in the selection panel are now outdated: recount next time.
+    for (const target of job.targets) countCache.delete(target.id);
+
     if (activeJob === job) activeJob = null;
     lastFinishedJob = job;
     notifyJob(job, true);
@@ -1182,10 +1222,12 @@ function TargetIcon({ target }: { target: Target; }) {
     );
 }
 
-function TargetRow({ target, checked, onToggle }: {
+function TargetRow({ target, checked, onToggle, count, counting }: {
     target: Target;
     checked: boolean;
     onToggle(checked: boolean): void;
+    count?: number | "error";
+    counting: boolean;
 }) {
     return (
         <Checkbox
@@ -1195,7 +1237,7 @@ function TargetRow({ target, checked, onToggle }: {
         >
             <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, padding: "1px 0" }}>
                 <TargetIcon target={target} />
-                <div style={{ minWidth: 0, lineHeight: 1.25 }}>
+                <div style={{ minWidth: 0, lineHeight: 1.25, flex: 1 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
                         <span style={{ ...ellipsis, fontWeight: 500 }}>{target.name}</span>
                         {target.badge && (
@@ -1214,6 +1256,42 @@ function TargetRow({ target, checked, onToggle }: {
                                 {target.badge}
                             </span>
                         )}
+                        <span style={{ flex: 1 }} />
+                        {counting ? (
+                            <span style={{
+                                flex: "0 0 auto",
+                                fontSize: 11,
+                                color: "var(--text-muted)",
+                                fontStyle: "italic"
+                            }}>
+                                comptage…
+                            </span>
+                        ) : typeof count === "number" ? (
+                            <span
+                                title={`${count.toLocaleString("fr-FR")} de tes messages dans cette cible`}
+                                style={{
+                                    flex: "0 0 auto",
+                                    padding: "0 6px",
+                                    borderRadius: 6,
+                                    fontSize: 11,
+                                    fontWeight: 600,
+                                    lineHeight: "16px",
+                                    color: count > 0 ? "var(--text-normal)" : "var(--text-muted)",
+                                    background: count > 0
+                                        ? "color-mix(in srgb, var(--brand-500) 18%, transparent)"
+                                        : "var(--background-modifier-accent)"
+                                }}
+                            >
+                                {count.toLocaleString("fr-FR")} msg
+                            </span>
+                        ) : count === "error" ? (
+                            <span
+                                title="Nombre de messages indisponible"
+                                style={{ flex: "0 0 auto", fontSize: 11, color: "var(--text-muted)" }}
+                            >
+                                ?
+                            </span>
+                        ) : null}
                     </div>
                     {target.subtitle && (
                         <div style={{ ...ellipsis, fontSize: 12, fontWeight: 400, color: "var(--text-muted)" }}>
@@ -1240,6 +1318,14 @@ function SupAllModal(props: RenderModalProps) {
         return "select";
     });
     const [, forceRender] = React.useReducer((value: number) => value + 1, 0);
+
+    /** Your message count per target, shown next to each name. */
+    const [counts, setCounts] = React.useState<Map<string, number | "error">>(() => {
+        const initial = new Map<string, number | "error">();
+        for (const [id, value] of countCache) initial.set(id, value);
+        return initial;
+    });
+    const [countingIds, setCountingIds] = React.useState<Set<string>>(() => new Set());
 
     const { guilds, friends, blocked, groups } = React.useMemo(() => buildTargetLists(), []);
 
@@ -1299,12 +1385,96 @@ function SupAllModal(props: RenderModalProps) {
 
     const active = categories.find(category => category.key === activeCategory) ?? categories[0];
 
+    // Count, in the background, how many messages you sent in each target of the
+    // selected tab. This is what lets you tell apart conversations at a glance.
+    React.useEffect(() => {
+        if (phase !== "select") return;
+
+        const currentUser = UserStore.getCurrentUser();
+        if (!currentUser) return;
+
+        const authorId = currentUser.id;
+        let cancelled = false;
+        const started: string[] = [];
+        const queue = active.items.filter(target => !countCache.has(target.id) && !countInFlight.has(target.id));
+
+        if (queue.length === 0) return;
+
+        let cursor = 0;
+
+        const run = async () => {
+            while (!cancelled) {
+                const target = queue[cursor++];
+                if (!target) return;
+
+                countInFlight.add(target.id);
+                started.push(target.id);
+                setCountingIds(previous => {
+                    if (previous.has(target.id)) return previous;
+                    const next = new Set(previous);
+                    next.add(target.id);
+                    return next;
+                });
+
+                let value: number | "error" = "error";
+                try {
+                    const total = await countTargetMessages(target, authorId, () => cancelled);
+                    if (total != null) value = total;
+                } catch (e) {
+                    if (!(e instanceof CancelledError)) {
+                        logger.warn(`SupAll: could not count messages for ${target.name}`, e);
+                    }
+                } finally {
+                    countInFlight.delete(target.id);
+                }
+
+                if (cancelled) return;
+
+                setCounts(previous => {
+                    const next = new Map(previous);
+                    next.set(target.id, value);
+                    return next;
+                });
+                setCountingIds(previous => {
+                    const next = new Set(previous);
+                    next.delete(target.id);
+                    return next;
+                });
+            }
+        };
+
+        for (let i = 0; i < Math.min(COUNT_CONCURRENCY, queue.length); i++) void run();
+
+        return () => {
+            cancelled = true;
+
+            if (started.length > 0) {
+                setCountingIds(previous => {
+                    const next = new Set(previous);
+                    for (const id of started) next.delete(id);
+                    return next;
+                });
+            }
+        };
+    }, [phase, activeCategory]);
+
     function renderActiveList() {
         const query = filter.trim().toLowerCase();
         const visible = query
             ? active.items.filter(target => target.search.includes(query))
             : active.items;
         const selectedCount = active.items.filter(target => active.selected.has(target.id)).length;
+        const pendingCount = active.items.filter(target => countingIds.has(target.id)).length;
+        let knownMessages = 0;
+        let knownTargets = 0;
+
+        for (const target of active.items) {
+            const value = counts.get(target.id);
+            if (typeof value === "number") {
+                knownMessages += value;
+                knownTargets++;
+            }
+        }
 
         return (
             <>
@@ -1313,6 +1483,7 @@ function SupAllModal(props: RenderModalProps) {
                         {active.label}{" "}
                         <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>
                             ({selectedCount}/{active.items.length})
+                            {knownTargets > 0 ? ` · ${knownMessages.toLocaleString("fr-FR")} msg` : ""}
                         </span>
                     </span>
                     <TextButton
@@ -1336,6 +1507,16 @@ function SupAllModal(props: RenderModalProps) {
                         Rien
                     </TextButton>
                 </div>
+                {pendingCount > 0 && (
+                    <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 6 }}>
+                        Comptage de tes messages en cours… ({pendingCount} restant(s))
+                    </div>
+                )}
+                {pendingCount === 0 && knownTargets === active.items.length && knownMessages === 0 && active.items.length > 0 && (
+                    <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 6 }}>
+                        Aucun de tes messages dans cette catégorie.
+                    </div>
+                )}
                 <div style={{
                     maxHeight: 300,
                     overflowY: "auto",
@@ -1350,6 +1531,8 @@ function SupAllModal(props: RenderModalProps) {
                                 key={target.id}
                                 target={target}
                                 checked={active.selected.has(target.id)}
+                                count={counts.get(target.id)}
+                                counting={countingIds.has(target.id)}
                                 onToggle={checked => active.setSelected(previous => {
                                     const next = new Set(previous);
                                     if (checked) next.add(target.id);
