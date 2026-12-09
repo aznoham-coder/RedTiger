@@ -15,7 +15,8 @@ Ajoute la commande slash **`/supall`** qui supprime **tes propres messages** (et
    - boutons **Tout sélectionner** / **Tout désélectionner** pour tous les onglets d'un coup ;
    - champ de **filtre** pour retrouver une entrée par nom, pseudo ou identifiant.
 4. Clique sur **Continuer**, puis **Supprimer définitivement**.
-5. Une barre de progression affiche l'avancement, le nombre de messages supprimés et les fichiers concernés. Le bouton **Arrêter** interrompt proprement le nettoyage.
+5. Une barre de progression affiche l'avancement, le nombre de messages supprimés, les fichiers concernés, la vitesse et une **estimation du temps restant**. Le bouton **Arrêter** interrompt proprement le nettoyage.
+6. Le bouton **Mettre en arrière-plan** ferme le panneau : la suppression continue pendant que tu utilises Discord. Tape à nouveau `/supall` pour revoir la progression, arrêter ou consulter le rapport.
 
 ## Ce que le plugin fait
 
@@ -43,7 +44,7 @@ Le rapport contient :
 
 ## Limites
 
-- Discord limite fortement la vitesse de suppression. Un gros historique peut donc prendre du temps ; l'opération peut être arrêtée à tout moment.
+- Discord limite fortement la vitesse de suppression. Un gros historique peut donc prendre du temps ; l'estimation affichée reste approximative et l'opération peut être arrêtée ou mise en arrière-plan à tout moment.
 - Si l'index de recherche d'un serveur n'est pas disponible, ce serveur est ignoré et signalé dans le rapport (relance `/supall` plus tard).
 - Les messages supprimés ne peuvent pas être récupérés.
 
@@ -51,7 +52,7 @@ Le rapport contient :
 
 - Aucune suppression n'est lancée sans passer par l'écran de confirmation.
 - Les messages des autres utilisateurs ne sont jamais touchés, même dans les conversations bloquées/ignorées.
-- Fermer la fenêtre pendant l'opération équivaut à cliquer sur **Arrêter**.
+- Fermer le panneau ne stoppe pas la suppression : elle continue en arrière-plan (utilise **Arrêter** pour l'interrompre).
 
 ## Mise à jour
 
