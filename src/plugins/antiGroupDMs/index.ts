@@ -49,7 +49,11 @@ const leftAt = new Map<string, number>();
 const failed = new Map<string, { attempts: number; nextAt: number; }>();
 
 const LEFT_DEDUPE_MS = 15_000;
-const SCAN_INTERVAL_MS = 3_000;
+/** Regular safety-net scan (cheap: only a handful of private channels). */
+const SCAN_INTERVAL_MS = 500;
+/** Fast scans triggered right after a gateway event. */
+const BURST_INTERVAL_MS = 100;
+const BURST_DURATION_MS = 10_000;
 const MAX_RETRY_DELAY_MS = 15 * 60_000;
 
 /** Never leave anything until the initial snapshot of existing groups is done. */
@@ -58,6 +62,8 @@ let hasSnapshot = false;
 /** Whether the first CONNECTION_OPEN of this session was already processed. */
 let sawInitialConnection = false;
 let scanTimer: ReturnType<typeof setInterval> | undefined;
+let burstTimer: ReturnType<typeof setInterval> | undefined;
+let burstUntil = 0;
 let startTimeout: ReturnType<typeof setTimeout> | undefined;
 
 const currentUserId = () => UserStore.getCurrentUser()?.id;
@@ -169,6 +175,30 @@ async function leaveGroup(channelId: string) {
 }
 
 /**
+ * Scans immediately, then keeps scanning every 100 ms for a few seconds.
+ *
+ * Group invites show up in the gateway before the channel store is always up to date,
+ * so a single immediate scan is not enough. This gets the group left in well under a
+ * second instead of waiting for the next 3 s safety scan.
+ */
+function scanSoon() {
+    burstUntil = Date.now() + BURST_DURATION_MS;
+
+    if (burstTimer != null) return;
+
+    burstTimer = setInterval(() => {
+        scanForNewGroups();
+
+        if (Date.now() > burstUntil) {
+            if (burstTimer != null) clearInterval(burstTimer);
+            burstTimer = undefined;
+        }
+    }, BURST_INTERVAL_MS);
+
+    scanForNewGroups();
+}
+
+/**
  * Leaves a group DM if it is new.
  *
  * Accepts a channel object (from a gateway event) or a channel id. Existing groups,
@@ -181,8 +211,15 @@ function maybeLeaveGroup(input: Partial<Channel> | string | undefined) {
     let channel: Partial<Channel> | undefined;
 
     if (typeof input === "string") {
-        // Do not guess from an id alone: the scan will handle it once the store has it.
         channel = ChannelStore.getChannel(input);
+
+        // The gateway event arrived before the channel was added to the store.
+        // If this group is not part of the initial snapshot it is a new invite,
+        // so leave it right away rather than waiting for the client to catch up.
+        if (!channel) {
+            if (canLeave(input)) void leaveGroup(input);
+            return;
+        }
     } else {
         channel = input;
     }
@@ -229,10 +266,12 @@ export default definePlugin({
 
     flux: {
         CHANNEL_CREATE(payload: any) {
+            scanSoon();
             maybeLeaveGroup(payload?.channel ?? payload ?? undefined);
         },
         CHANNEL_RECIPIENT_ADD(payload: any) {
             // Fires for the other members too, so only the channel id is trusted here.
+            scanSoon();
             maybeLeaveGroup(payload?.channel ?? payload?.channelId ?? payload?.channel_id);
         },
         CONNECTION_OPEN() {
@@ -245,7 +284,7 @@ export default definePlugin({
             }
 
             ready = true;
-            scanForNewGroups();
+            scanSoon();
         }
     },
 
@@ -257,7 +296,7 @@ export default definePlugin({
             snapshotExistingGroups();
             ready = true;
             logger.info(`Watching for new group DMs (${knownGroups.size} existing group(s) ignored)`);
-            scanForNewGroups();
+            scanSoon();
         }, 5000);
 
         scanTimer = setInterval(scanForNewGroups, SCAN_INTERVAL_MS);
@@ -272,6 +311,11 @@ export default definePlugin({
         if (scanTimer != null) {
             clearInterval(scanTimer);
             scanTimer = undefined;
+        }
+
+        if (burstTimer != null) {
+            clearInterval(burstTimer);
+            burstTimer = undefined;
         }
 
         ready = false;
