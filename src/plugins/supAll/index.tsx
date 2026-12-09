@@ -129,8 +129,13 @@ interface PurgeJob {
     deletedLog: DeletedEntry[];
     failures: string[];
     targetReports: Map<string, TargetReport>;
-    /** Known message totals reported by the guild search (target id -> total). */
+    /** Number of messages to delete per target, discovered during the analysis phase. */
     targetTotals: Map<string, number>;
+    /** "analyzing" = counting messages, "deleting" = purging them. */
+    phase: "analyzing" | "deleting";
+    analysis: { targetIndex: number; targetCount: number; targetName: string; messages: number; };
+    /** When the deletion phase actually started (used for the measured speed). */
+    deletionStartedAt: number;
     skippedLog: number;
     lastNotify: number;
     listeners: Set<() => void>;
@@ -158,39 +163,76 @@ function notifyJob(job: PurgeJob, force = false) {
     for (const listener of job.listeners) listener();
 }
 
-function estimateRemaining(job: PurgeJob): number | null {
-    const elapsed = (job.finishedAt ?? Date.now()) - job.startedAt;
-    const deleted = job.stats.deleted;
+/** Conservative per-message delay used before we measured the real deletion speed. */
+const DEFAULT_DELETE_MS = 250;
 
-    if (elapsed <= 0 || deleted < 3) return null;
+function knownTotals(job: PurgeJob) {
+    let messages = 0;
+    let unknownTargets = 0;
+    let analyzedTargets = 0;
 
-    const speed = deleted / elapsed; // messages per millisecond
-    const currentIndex = job.progress.targetIndex;
-    const current = job.targets[currentIndex];
-    const currentTotal = current ? job.targetTotals.get(current.id) : undefined;
+    for (const target of job.targets) {
+        const total = job.targetTotals.get(target.id);
 
-    if (currentTotal != null) {
-        const currentDeleted = job.targetReports.get(current.id)?.deleted ?? 0;
-        const remainingInCurrent = Math.max(0, currentTotal - currentDeleted);
-        const remainingTargets = job.targets.length - currentIndex - 1;
-        const completedTargets = currentIndex;
-        const deletedBeforeCurrent = deleted - currentDeleted;
-        const averagePerCompletedTarget = completedTargets > 0
-            ? deletedBeforeCurrent / completedTargets
-            : deleted;
-
-        const remaining = remainingInCurrent + remainingTargets * Math.max(0, averagePerCompletedTarget);
-        if (remaining <= 0) return remainingInCurrent > 0 ? remainingInCurrent / speed : null;
-
-        return Math.max(0, remaining / speed);
+        if (total == null) {
+            unknownTargets++;
+        } else {
+            messages += total;
+            analyzedTargets++;
+        }
     }
 
-    // Fallback when the message total is unknown (DMs): estimate from finished targets.
-    const completed = job.progress.targetIndex;
-    const total = job.progress.targetCount;
-    if (completed < 1 || total <= completed) return null;
+    return { messages, unknownTargets, analyzedTargets };
+}
 
-    return Math.max(0, (elapsed / completed) * (total - completed));
+/**
+ * Returns the estimated time left until everything is deleted.
+ *
+ * During the analysis phase we only have a provisional value based on the messages
+ * already counted. During deletion, the real measured speed is used together with the
+ * exact number of messages found during the analysis.
+ */
+function estimateRemaining(job: PurgeJob): number | null {
+    const { messages, unknownTargets, analyzedTargets } = knownTotals(job);
+
+    if (analyzedTargets === 0) return null;
+
+    const average = messages / analyzedTargets;
+    const estimatedTotalMessages = messages + unknownTargets * average;
+
+    if (job.phase === "analyzing") {
+        return estimatedTotalMessages * DEFAULT_DELETE_MS;
+    }
+
+    let remainingMessages = 0;
+
+    for (const target of job.targets) {
+        const total = job.targetTotals.get(target.id);
+        const entry = job.targetReports.get(target.id);
+
+        // This target was skipped or aborted: nothing left to process for it.
+        if (entry && (entry.status === "forbidden" || entry.status === "gone" || entry.status === "error" || entry.status === "index"))
+            continue;
+
+        if (total == null) {
+            remainingMessages += average;
+            continue;
+        }
+
+        const processed = entry
+            ? entry.deleted + entry.missing + entry.forbidden + entry.errors
+            : 0;
+
+        remainingMessages += Math.max(0, total - processed);
+    }
+
+    const elapsedDeletion = Math.max(1, (job.finishedAt ?? Date.now()) - job.deletionStartedAt);
+    const processedTotal = job.stats.deleted + job.stats.missing + job.stats.forbidden + job.stats.errors;
+    const speed = processedTotal >= 3
+        ? processedTotal / elapsedDeletion
+        : 1 / DEFAULT_DELETE_MS;
+
+    return remainingMessages / speed;
 }
 
 function safe<T>(action: () => T, fallback: T): T {
@@ -699,10 +741,75 @@ async function purgeDm(target: Target, authorId: string, hooks: Hooks): Promise<
     return "ok";
 }
 
+async function countGuildMessages(target: Target, authorId: string, hooks: Hooks): Promise<number | null> {
+    try {
+        const body = await searchGuildPage(target.id, authorId, undefined, hooks);
+        const total = Number(body?.total_results);
+        return Number.isFinite(total) && total >= 0 ? total : null;
+    } catch (e) {
+        if (e instanceof CancelledError) throw e;
+
+        // Missing access or server gone: the deletion phase will report it properly.
+        logger.warn(`SupAll: could not analyse guild ${target.name}`, e);
+        return null;
+    }
+}
+
+async function countDmMessages(
+    target: Target,
+    authorId: string,
+    hooks: Hooks,
+    onPageFound?: (count: number) => void
+): Promise<number | null> {
+    let before: string | undefined;
+    let count = 0;
+
+    for (let page = 0; page < MAX_PAGES_PER_TARGET; page++) {
+        if (hooks.isCancelled()) throw new CancelledError();
+
+        let res: any;
+        try {
+            res = await restGet(`/channels/${target.id}/messages`, {
+                limit: PAGE_SIZE,
+                ...(before ? { before } : {})
+            }, hooks);
+        } catch (e) {
+            if (e instanceof CancelledError) throw e;
+
+            const status = Number((e as any)?.status);
+            if (status === 403 || status === 404) return null;
+
+            logger.warn(`SupAll: could not analyse conversation ${target.name}`, e);
+            return null;
+        }
+
+        const messages: Message[] = Array.isArray(res?.body) ? res.body : [];
+        if (messages.length === 0) break;
+
+        const found = messages.filter(message => message.author?.id === authorId).length;
+        if (found > 0) {
+            count += found;
+            onPageFound?.(found);
+        }
+
+        if (messages.length < PAGE_SIZE) break;
+
+        const nextBefore = messages[messages.length - 1]?.id;
+        if (!nextBefore || nextBefore === before) break;
+
+        before = nextBefore;
+    }
+
+    return count;
+}
+
 function formatDuration(ms: number) {
     const totalSeconds = Math.max(0, Math.round(ms / 1000));
-    const minutes = Math.floor(totalSeconds / 60);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
+
+    if (hours > 0) return `${hours} h ${minutes} min`;
     return minutes > 0 ? `${minutes} min ${seconds} s` : `${seconds} s`;
 }
 
@@ -761,6 +868,10 @@ function buildReport(job: PurgeJob) {
     lines.push(`Durée : ${formatDuration(elapsedMs)}`);
     lines.push(`Compte : ${job.me.globalName || job.me.username || "?"} (${job.me.username ?? "?"}) — ${job.me.id}`);
     lines.push(`Cibles sélectionnées : ${selections.total} (${selections.guilds} serveur(s), ${selections.friends} MP, ${selections.groups} groupe(s), ${selections.blocked} bloqué(s)/ignoré(s))`);
+
+    const { messages: analysedMessages, unknownTargets } = knownTotals(job);
+    lines.push(`Messages détectés lors de l'analyse : ${analysedMessages}${unknownTargets > 0 ? ` (+ ${unknownTargets} cible(s) non analysée(s))` : ""}`);
+
     lines.push("");
     lines.push("Résumé");
     lines.push(`- Messages supprimés : ${stats.deleted}`);
@@ -770,6 +881,9 @@ function buildReport(job: PurgeJob) {
     lines.push(`- Erreurs : ${stats.errors}`);
     lines.push(`- Cibles avec index de recherche indisponible : ${stats.index}`);
     lines.push(`- Arrêté par l'utilisateur : ${job.cancelRequested ? "oui" : "non"}`);
+
+    if (job.phase === "analyzing" && job.cancelRequested)
+        lines.push("- Analyse interrompue : aucun message supprimé");
 
     const rows = [...job.targetReports.values()]
         .filter(entry => entry.deleted || entry.missing || entry.forbidden || entry.errors || entry.note)
@@ -831,6 +945,9 @@ function startJob(targets: Target[], me: PurgeJob["me"], selections: JobSelectio
         failures: [],
         targetReports: new Map(),
         targetTotals: new Map(),
+        phase: "analyzing",
+        analysis: { targetIndex: 0, targetCount: targets.length, targetName: "", messages: 0 },
+        deletionStartedAt: 0,
         skippedLog: 0,
         lastNotify: 0,
         listeners: new Set()
@@ -840,6 +957,29 @@ function startJob(targets: Target[], me: PurgeJob["me"], selections: JobSelectio
     lastFinishedJob = null;
 
     return job;
+}
+
+function finishJob(job: PurgeJob) {
+    job.progress.targetIndex = job.targets.length;
+    job.progress.targetName = "";
+    job.finishedAt = Date.now();
+    job.running = false;
+    job.report = buildReport(job);
+
+    if (activeJob === job) activeJob = null;
+    lastFinishedJob = job;
+    notifyJob(job, true);
+
+    showToast({
+        text: job.phase === "analyzing"
+            ? "SupAll : analyse arrêtée, aucun message supprimé."
+            : `SupAll : ${job.stats.deleted} message(s) supprimé(s)`
+                + (job.stats.attachments ? `, ${job.stats.attachments} fichier(s)` : "")
+                + (job.stats.errors ? `, ${job.stats.errors} erreur(s)` : "")
+                + " — tape /supall pour le rapport.",
+        variant: job.stats.errors > 0 ? "critical" : job.phase === "analyzing" ? "default" : "success",
+        position: "bottom"
+    });
 }
 
 async function runJob(job: PurgeJob) {
@@ -895,10 +1035,62 @@ async function runJob(job: PurgeJob) {
             notifyJob(job);
         },
         onTargetTotal(target, total) {
-            job.targetTotals.set(target.id, total);
-            notifyJob(job, true);
+            // The analysis phase is authoritative: never overwrite its count with a
+            // decreasing total_results while messages are being deleted.
+            if (!job.targetTotals.has(target.id)) {
+                job.targetTotals.set(target.id, total);
+                notifyJob(job, true);
+            }
         }
     };
+
+    // ── Analysis ─────────────────────────────────────────────────────────────
+    // Count how many messages have to be deleted before touching anything, so the
+    // panel can show a real estimate of the total remaining time.
+    job.phase = "analyzing";
+    job.analysis.targetIndex = 0;
+    job.analysis.targetName = "";
+    job.analysis.messages = 0;
+
+    for (let index = 0; index < job.targets.length; index++) {
+        if (job.cancelRequested) break;
+
+        const target = job.targets[index];
+        job.analysis.targetName = target.name;
+        notifyJob(job, true);
+
+        try {
+            const total = target.kind === "guild"
+                ? await countGuildMessages(target, job.authorId, hooks)
+                : await countDmMessages(target, job.authorId, hooks, found => {
+                    job.analysis.messages += found;
+                    notifyJob(job, true);
+                });
+
+            if (total != null) {
+                job.targetTotals.set(target.id, total);
+                if (target.kind === "guild") job.analysis.messages += total;
+            }
+        } catch (e) {
+            if (e instanceof CancelledError) break;
+            logger.warn(`SupAll: analysis failed for ${target.name}`, e);
+        }
+
+        job.analysis.targetIndex = index + 1;
+        notifyJob(job, true);
+    }
+
+    if (job.cancelRequested) {
+        finishJob(job);
+        return;
+    }
+
+    // ── Deletion ─────────────────────────────────────────────────────────────
+    job.phase = "deleting";
+    job.deletionStartedAt = Date.now();
+    job.progress.targetIndex = 0;
+    job.progress.targetName = "";
+    notifyJob(job, true);
 
     for (let index = 0; index < job.targets.length; index++) {
         if (job.cancelRequested) break;
@@ -948,24 +1140,7 @@ async function runJob(job: PurgeJob) {
         notifyJob(job, true);
     }
 
-    job.progress.targetIndex = job.targets.length;
-    job.progress.targetName = "";
-    job.finishedAt = Date.now();
-    job.running = false;
-    job.report = buildReport(job);
-
-    if (activeJob === job) activeJob = null;
-    lastFinishedJob = job;
-    notifyJob(job, true);
-
-    showToast({
-        text: `SupAll : ${job.stats.deleted} message(s) supprimé(s)`
-            + (job.stats.attachments ? `, ${job.stats.attachments} fichier(s)` : "")
-            + (job.stats.errors ? `, ${job.stats.errors} erreur(s)` : "")
-            + " — tape /supall pour le rapport.",
-        variant: job.stats.errors > 0 ? "critical" : "success",
-        position: "bottom"
-    });
+    finishJob(job);
 }
 
 function TargetIcon({ target }: { target: Target; }) {
@@ -1204,7 +1379,9 @@ function SupAllModal(props: RenderModalProps) {
     function closeModal() {
         if (job?.running) {
             showToast({
-                text: "Suppression en arrière-plan. Tape /supall pour revoir la progression ou le rapport.",
+                text: job.phase === "analyzing"
+                    ? "Analyse en arrière-plan. Tape /supall pour revoir la progression."
+                    : "Suppression en arrière-plan. Tape /supall pour revoir la progression ou le rapport.",
                 position: "bottom"
             });
         } else if (job && lastFinishedJob === job) {
@@ -1244,37 +1421,55 @@ function SupAllModal(props: RenderModalProps) {
     let title = "SupAll — supprimer mes messages";
 
     if (phase === "running" && job) {
-        title = "SupAll — suppression en cours";
+        const isAnalyzing = job.phase === "analyzing";
+        title = isAnalyzing ? "SupAll — analyse des messages" : "SupAll — suppression en cours";
 
-        const elapsedMs = (job.finishedAt ?? Date.now()) - job.startedAt;
-        const percent = job.progress.targetCount
-            ? Math.round((job.progress.targetIndex / job.progress.targetCount) * 100)
-            : 0;
+        const targetIndex = isAnalyzing ? job.analysis.targetIndex : job.progress.targetIndex;
+        const targetCount = isAnalyzing ? job.analysis.targetCount : job.progress.targetCount;
+        const currentName = isAnalyzing ? job.analysis.targetName : job.progress.targetName;
+        const percent = targetCount ? Math.round((targetIndex / targetCount) * 100) : 0;
         const remaining = estimateRemaining(job);
-        const elapsedSeconds = Math.max(1, elapsedMs / 1000);
-        const speed = job.stats.deleted / elapsedSeconds;
+        const deletionSeconds = Math.max(1, ((job.finishedAt ?? Date.now()) - job.deletionStartedAt) / 1000);
+        const processedTotal = job.stats.deleted + job.stats.missing + job.stats.forbidden + job.stats.errors;
+        const speed = !isAnalyzing && job.deletionStartedAt > 0 ? processedTotal / deletionSeconds : 0;
 
         content = (
             <>
-                <Paragraph>Suppression en cours. Tu peux laisser tourner en arrière-plan.</Paragraph>
+                <Paragraph>
+                    {isAnalyzing
+                        ? "Analyse de tes messages pour calculer le temps que la suppression va prendre. Rien n'est encore supprimé."
+                        : "Suppression en cours. Tu peux laisser tourner en arrière-plan."}
+                </Paragraph>
                 <div style={{ height: 8 }} />
                 <Paragraph>
-                    <strong>{job.progress.targetName || "Préparation..."}</strong>
+                    <strong>{currentName || "Préparation..."}</strong>
                 </Paragraph>
+                {isAnalyzing ? (
+                    <Paragraph>
+                        {job.analysis.targetIndex} / {job.analysis.targetCount} conversation(s) analysée(s)
+                        {" · "}
+                        {job.analysis.messages} message(s) à supprimer détecté(s)
+                    </Paragraph>
+                ) : (
+                    <Paragraph>
+                        {job.progress.targetIndex} / {job.progress.targetCount} cible(s) — {job.stats.deleted} message(s) supprimé(s)
+                        {job.stats.attachments > 0 ? `, ${job.stats.attachments} fichier(s)` : ""}
+                        {job.stats.forbidden > 0 ? ` — ${job.stats.forbidden} non autorisé(s)` : ""}
+                        {job.stats.errors > 0 ? ` — ${job.stats.errors} erreur(s)` : ""}
+                    </Paragraph>
+                )}
                 <Paragraph>
-                    {job.progress.targetIndex} / {job.progress.targetCount} cible(s) — {job.stats.deleted} message(s) supprimé(s)
-                    {job.stats.attachments > 0 ? `, ${job.stats.attachments} fichier(s)` : ""}
-                    {job.stats.forbidden > 0 ? ` — ${job.stats.forbidden} non autorisé(s)` : ""}
-                    {job.stats.errors > 0 ? ` — ${job.stats.errors} erreur(s)` : ""}
+                    <strong>
+                        {isAnalyzing ? "Temps de suppression estimé : " : "Temps restant estimé : "}
+                        {remaining == null ? "calcul en cours…" : `~${formatDuration(remaining)}`}
+                    </strong>
                 </Paragraph>
-                <Paragraph>
-                    Temps écoulé : {formatDuration(elapsedMs)}
-                    {" · "}
-                    Temps restant estimé : {remaining == null ? "calcul en cours…" : `~${formatDuration(remaining)}`}
-                </Paragraph>
-                <Paragraph>
-                    Vitesse : {speed.toFixed(speed >= 10 ? 0 : 1)} message(s)/s
-                </Paragraph>
+                {!isAnalyzing && speed > 0 && (
+                    <Paragraph>
+                        Vitesse : {speed.toFixed(speed >= 10 ? 0 : 1)} message(s)/s
+                        {job.stats.deleted > 0 && job.stats.deleted < 3 ? " (estimation qui s'affine…)" : ""}
+                    </Paragraph>
+                )}
                 <div style={{ height: 8 }} />
                 <div style={{
                     height: 8,
@@ -1297,7 +1492,11 @@ function SupAllModal(props: RenderModalProps) {
         content = (
             <>
                 <Paragraph>
-                    {job.cancelRequested ? "Suppression arrêtée." : "Suppression terminée."}
+                    {job.phase === "analyzing" && job.cancelRequested
+                        ? "Analyse arrêtée : aucun message supprimé."
+                        : job.cancelRequested
+                            ? "Suppression arrêtée."
+                            : "Suppression terminée."}
                 </Paragraph>
                 <Paragraph>
                     <strong>{job.stats.deleted}</strong> message(s) supprimé(s)
