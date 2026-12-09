@@ -70,6 +70,8 @@ interface Hooks {
     onMissing(target: Target, meta: MessageMeta): void;
     onForbidden(target: Target, meta: MessageMeta): void;
     onError(target: Target, meta: MessageMeta | undefined, error: unknown): void;
+    /** Guild search reports how many messages match, used for the ETA. */
+    onTargetTotal?(target: Target, total: number): void;
 }
 
 interface TargetReport {
@@ -95,18 +97,43 @@ interface DeletedEntry {
     attachments: string[];
 }
 
-interface RunState {
-    targetIndex: number;
-    targetCount: number;
-    targetName: string;
+interface JobStats {
     deleted: number;
     attachments: number;
     missing: number;
     forbidden: number;
     errors: number;
     index: number;
-    cancelled: boolean;
-    elapsedMs: number;
+}
+
+interface JobSelections {
+    total: number;
+    guilds: number;
+    friends: number;
+    groups: number;
+    blocked: number;
+}
+
+interface PurgeJob {
+    startedAt: number;
+    finishedAt?: number;
+    running: boolean;
+    cancelRequested: boolean;
+    targets: Target[];
+    authorId: string;
+    me: { id: string; username?: string; globalName?: string; };
+    selections: JobSelections;
+    stats: JobStats;
+    progress: { targetIndex: number; targetCount: number; targetName: string; };
+    report: string;
+    deletedLog: DeletedEntry[];
+    failures: string[];
+    targetReports: Map<string, TargetReport>;
+    /** Known message totals reported by the guild search (target id -> total). */
+    targetTotals: Map<string, number>;
+    skippedLog: number;
+    lastNotify: number;
+    listeners: Set<() => void>;
 }
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -117,6 +144,54 @@ const ellipsis: CSSProperties = {
     whiteSpace: "nowrap",
     maxWidth: "100%"
 };
+
+/** Job kept alive outside React so the modal can be closed and reopened. */
+let activeJob: PurgeJob | null = null;
+let lastFinishedJob: PurgeJob | null = null;
+
+function notifyJob(job: PurgeJob, force = false) {
+    const now = Date.now();
+    if (!force && now - job.lastNotify < 250) return;
+
+    job.lastNotify = now;
+
+    for (const listener of job.listeners) listener();
+}
+
+function estimateRemaining(job: PurgeJob): number | null {
+    const elapsed = (job.finishedAt ?? Date.now()) - job.startedAt;
+    const deleted = job.stats.deleted;
+
+    if (elapsed <= 0 || deleted < 3) return null;
+
+    const speed = deleted / elapsed; // messages per millisecond
+    const currentIndex = job.progress.targetIndex;
+    const current = job.targets[currentIndex];
+    const currentTotal = current ? job.targetTotals.get(current.id) : undefined;
+
+    if (currentTotal != null) {
+        const currentDeleted = job.targetReports.get(current.id)?.deleted ?? 0;
+        const remainingInCurrent = Math.max(0, currentTotal - currentDeleted);
+        const remainingTargets = job.targets.length - currentIndex - 1;
+        const completedTargets = currentIndex;
+        const deletedBeforeCurrent = deleted - currentDeleted;
+        const averagePerCompletedTarget = completedTargets > 0
+            ? deletedBeforeCurrent / completedTargets
+            : deleted;
+
+        const remaining = remainingInCurrent + remainingTargets * Math.max(0, averagePerCompletedTarget);
+        if (remaining <= 0) return remainingInCurrent > 0 ? remainingInCurrent / speed : null;
+
+        return Math.max(0, remaining / speed);
+    }
+
+    // Fallback when the message total is unknown (DMs): estimate from finished targets.
+    const completed = job.progress.targetIndex;
+    const total = job.progress.targetCount;
+    if (completed < 1 || total <= completed) return null;
+
+    return Math.max(0, (elapsed / completed) * (total - completed));
+}
 
 function safe<T>(action: () => T, fallback: T): T {
     try {
@@ -553,6 +628,9 @@ async function purgeGuild(target: Target, authorId: string, hooks: Hooks): Promi
             throw e;
         }
 
+        const total = Number(body?.total_results);
+        if (Number.isFinite(total) && total >= 0) hooks.onTargetTotal?.(target, total);
+
         const messages = flattenSearchResults(body)
             .filter(message => message?.id && message?.author?.id === authorId && !seen.has(message.id))
             .sort((a, b) => compareSnowflakes(b.id, a.id));
@@ -619,6 +697,275 @@ async function purgeDm(target: Target, authorId: string, hooks: Hooks): Promise<
     }
 
     return "ok";
+}
+
+function formatDuration(ms: number) {
+    const totalSeconds = Math.max(0, Math.round(ms / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return minutes > 0 ? `${minutes} min ${seconds} s` : `${seconds} s`;
+}
+
+function formatTimestamp(value?: string) {
+    if (!value) return "date inconnue";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleString("fr-FR");
+}
+
+function snippet(text: string) {
+    const normalized = text.replace(/\s+/g, " ").trim();
+    return normalized.length > 140 ? `${normalized.slice(0, 140)}…` : normalized;
+}
+
+function channelName(channelId: string) {
+    return safe(() => ChannelStore.getChannel(channelId)?.name || undefined, undefined);
+}
+
+function kindLabel(kind: TargetKind) {
+    return kind === "guild" ? "Serveur" : kind === "group" ? "Groupe" : "MP";
+}
+
+function targetLabel(target: Target) {
+    return `${kindLabel(target.kind)} « ${target.name} » (${target.id})`;
+}
+
+function ensureTargetReport(job: PurgeJob, target: Target) {
+    let entry = job.targetReports.get(target.id);
+
+    if (!entry) {
+        entry = {
+            targetId: target.id,
+            kind: target.kind,
+            name: target.name,
+            status: "ok",
+            deleted: 0,
+            attachments: 0,
+            missing: 0,
+            forbidden: 0,
+            errors: 0
+        };
+        job.targetReports.set(target.id, entry);
+    }
+
+    return entry;
+}
+
+function buildReport(job: PurgeJob) {
+    const lines: string[] = [];
+    const elapsedMs = (job.finishedAt ?? Date.now()) - job.startedAt;
+    const { selections, stats } = job;
+
+    lines.push("Rapport SupAll");
+    lines.push(`Date : ${new Date(job.startedAt).toLocaleString("fr-FR")}`);
+    lines.push(`Durée : ${formatDuration(elapsedMs)}`);
+    lines.push(`Compte : ${job.me.globalName || job.me.username || "?"} (${job.me.username ?? "?"}) — ${job.me.id}`);
+    lines.push(`Cibles sélectionnées : ${selections.total} (${selections.guilds} serveur(s), ${selections.friends} MP, ${selections.groups} groupe(s), ${selections.blocked} bloqué(s)/ignoré(s))`);
+    lines.push("");
+    lines.push("Résumé");
+    lines.push(`- Messages supprimés : ${stats.deleted}`);
+    lines.push(`- Images / fichiers supprimés avec les messages : ${stats.attachments}`);
+    lines.push(`- Messages déjà absents (404) : ${stats.missing}`);
+    lines.push(`- Messages non autorisés (403) : ${stats.forbidden}`);
+    lines.push(`- Erreurs : ${stats.errors}`);
+    lines.push(`- Cibles avec index de recherche indisponible : ${stats.index}`);
+    lines.push(`- Arrêté par l'utilisateur : ${job.cancelRequested ? "oui" : "non"}`);
+
+    const rows = [...job.targetReports.values()]
+        .filter(entry => entry.deleted || entry.missing || entry.forbidden || entry.errors || entry.note)
+        .sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name, "fr"));
+
+    if (rows.length > 0) {
+        lines.push("");
+        lines.push("Détail par cible");
+
+        for (const entry of rows) {
+            const parts = [`${entry.deleted} supprimé(s)`];
+            if (entry.attachments) parts.push(`${entry.attachments} fichier(s)`);
+            if (entry.missing) parts.push(`${entry.missing} déjà absent(s)`);
+            if (entry.forbidden) parts.push(`${entry.forbidden} non autorisé(s)`);
+            if (entry.errors) parts.push(`${entry.errors} erreur(s)`);
+            if (entry.note) parts.push(entry.note);
+
+            lines.push(`[${kindLabel(entry.kind)}] ${entry.name} (${entry.targetId}) : ${parts.join(", ")}`);
+        }
+    }
+
+    if (job.deletedLog.length > 0) {
+        lines.push("");
+        lines.push(`Messages supprimés (${job.deletedLog.length}${job.skippedLog > 0 ? ` sur ${stats.deleted}, rapport limité aux ${MAX_LOG_ENTRIES} premiers` : ""})`);
+
+        for (const entry of job.deletedLog) {
+            const where = entry.channelName ? `${entry.targetName} > #${entry.channelName}` : entry.targetName;
+            const files = entry.attachments.length > 0
+                ? ` [${entry.attachments.length} fichier(s) : ${entry.attachments.join(", ")}]`
+                : "";
+            const content = entry.content ? `« ${entry.content} »` : "(sans texte)";
+
+            lines.push(`${formatTimestamp(entry.timestamp)} | ${kindLabel(entry.kind)} ${where} | ${entry.messageId} | ${content}${files}`);
+        }
+    }
+
+    if (job.failures.length > 0) {
+        lines.push("");
+        lines.push("Problèmes rencontrés");
+        lines.push(...job.failures);
+    }
+
+    return lines.join("\n");
+}
+
+function startJob(targets: Target[], me: PurgeJob["me"], selections: JobSelections) {
+    const job: PurgeJob = {
+        startedAt: Date.now(),
+        running: true,
+        cancelRequested: false,
+        targets,
+        authorId: me.id,
+        me,
+        selections,
+        stats: { deleted: 0, attachments: 0, missing: 0, forbidden: 0, errors: 0, index: 0 },
+        progress: { targetIndex: 0, targetCount: targets.length, targetName: "" },
+        report: "",
+        deletedLog: [],
+        failures: [],
+        targetReports: new Map(),
+        targetTotals: new Map(),
+        skippedLog: 0,
+        lastNotify: 0,
+        listeners: new Set()
+    };
+
+    activeJob = job;
+    lastFinishedJob = null;
+
+    return job;
+}
+
+async function runJob(job: PurgeJob) {
+    const pushFailure = (line: string) => {
+        if (job.failures.length < MAX_LOG_ENTRIES) job.failures.push(line);
+    };
+
+    const hooks: Hooks = {
+        isCancelled: () => job.cancelRequested,
+        onDeleted(target, meta) {
+            job.stats.deleted++;
+            job.stats.attachments += meta.attachments.length;
+
+            const entry = ensureTargetReport(job, target);
+            entry.deleted++;
+            entry.attachments += meta.attachments.length;
+
+            if (job.deletedLog.length < MAX_LOG_ENTRIES) {
+                job.deletedLog.push({
+                    kind: target.kind,
+                    targetName: target.name,
+                    channelName: target.kind === "guild" ? channelName(meta.channelId) : undefined,
+                    messageId: meta.id,
+                    timestamp: meta.timestamp,
+                    content: snippet(meta.content),
+                    attachments: meta.attachments
+                });
+            } else {
+                job.skippedLog++;
+            }
+
+            notifyJob(job);
+        },
+        onMissing(target) {
+            job.stats.missing++;
+            ensureTargetReport(job, target).missing++;
+            notifyJob(job);
+        },
+        onForbidden(target, meta) {
+            job.stats.forbidden++;
+
+            const entry = ensureTargetReport(job, target);
+            entry.forbidden++;
+            pushFailure(`[non autorisé] ${targetLabel(target)} · message ${meta.id}${meta.content ? ` — ${snippet(meta.content)}` : ""}`);
+            notifyJob(job);
+        },
+        onError(target, meta, error) {
+            job.stats.errors++;
+
+            const entry = ensureTargetReport(job, target);
+            entry.errors++;
+            pushFailure(`[erreur] ${targetLabel(target)} · message ${meta?.id ?? "?"} — ${errorMessage(error)}`);
+            notifyJob(job);
+        },
+        onTargetTotal(target, total) {
+            job.targetTotals.set(target.id, total);
+            notifyJob(job, true);
+        }
+    };
+
+    for (let index = 0; index < job.targets.length; index++) {
+        if (job.cancelRequested) break;
+
+        const target = job.targets[index];
+        job.progress.targetIndex = index;
+        job.progress.targetName = target.name;
+        notifyJob(job, true);
+
+        const entry = ensureTargetReport(job, target);
+
+        try {
+            const status = target.kind === "guild"
+                ? await purgeGuild(target, job.authorId, hooks)
+                : await purgeDm(target, job.authorId, hooks);
+
+            if (status === "cancelled") {
+                entry.status = "cancelled";
+                break;
+            }
+
+            if (status === "index") {
+                job.stats.index++;
+                entry.status = "index";
+                entry.note = "Index de recherche pas encore prêt";
+            } else if (status === "forbidden") {
+                entry.status = "forbidden";
+                entry.note = "Accès refusé";
+            } else if (status === "gone") {
+                entry.status = "gone";
+                entry.note = "Conversation introuvable";
+            } else {
+                entry.status = "ok";
+            }
+        } catch (e) {
+            if (job.cancelRequested) {
+                entry.status = "cancelled";
+                break;
+            }
+
+            job.stats.errors++;
+            entry.status = "error";
+            entry.note = errorMessage(e);
+            pushFailure(`[erreur cible] ${targetLabel(target)} — ${errorMessage(e)}`);
+        }
+
+        notifyJob(job, true);
+    }
+
+    job.progress.targetIndex = job.targets.length;
+    job.progress.targetName = "";
+    job.finishedAt = Date.now();
+    job.running = false;
+    job.report = buildReport(job);
+
+    if (activeJob === job) activeJob = null;
+    lastFinishedJob = job;
+    notifyJob(job, true);
+
+    showToast({
+        text: `SupAll : ${job.stats.deleted} message(s) supprimé(s)`
+            + (job.stats.attachments ? `, ${job.stats.attachments} fichier(s)` : "")
+            + (job.stats.errors ? `, ${job.stats.errors} erreur(s)` : "")
+            + " — tape /supall pour le rapport.",
+        variant: job.stats.errors > 0 ? "critical" : "success",
+        position: "bottom"
+    });
 }
 
 function TargetIcon({ target }: { target: Target; }) {
@@ -704,37 +1051,6 @@ function TargetRow({ target, checked, onToggle }: {
     );
 }
 
-function formatDuration(ms: number) {
-    const totalSeconds = Math.max(0, Math.round(ms / 1000));
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-    return minutes > 0 ? `${minutes} min ${seconds} s` : `${seconds} s`;
-}
-
-function formatTimestamp(value?: string) {
-    if (!value) return "date inconnue";
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return value;
-    return date.toLocaleString("fr-FR");
-}
-
-function snippet(text: string) {
-    const normalized = text.replace(/\s+/g, " ").trim();
-    return normalized.length > 140 ? `${normalized.slice(0, 140)}…` : normalized;
-}
-
-function channelName(channelId: string) {
-    return safe(() => ChannelStore.getChannel(channelId)?.name || undefined, undefined);
-}
-
-function kindLabel(kind: TargetKind) {
-    return kind === "guild" ? "Serveur" : kind === "group" ? "Groupe" : "MP";
-}
-
-function targetLabel(target: Target) {
-    return `${kindLabel(target.kind)} « ${target.name} » (${target.id})`;
-}
-
 function SupAllModal(props: RenderModalProps) {
     const [selectedGuilds, setSelectedGuilds] = React.useState(() => new Set<string>());
     const [selectedFriends, setSelectedFriends] = React.useState(() => new Set<string>());
@@ -742,29 +1058,37 @@ function SupAllModal(props: RenderModalProps) {
     const [selectedBlocked, setSelectedBlocked] = React.useState(() => new Set<string>());
     const [filter, setFilter] = React.useState("");
     const [activeCategory, setActiveCategory] = React.useState<CategoryKey>("guilds");
-    const [phase, setPhase] = React.useState<"select" | "confirm" | "running" | "done">("select");
-    const [report, setReport] = React.useState("");
-    const [run, setRun] = React.useState<RunState>({
-        targetIndex: 0,
-        targetCount: 0,
-        targetName: "",
-        deleted: 0,
-        attachments: 0,
-        missing: 0,
-        forbidden: 0,
-        errors: 0,
-        index: 0,
-        cancelled: false,
-        elapsedMs: 0
+    const [job, setJob] = React.useState<PurgeJob | null>(() => activeJob ?? lastFinishedJob);
+    const [phase, setPhase] = React.useState<"select" | "confirm" | "running" | "done">(() => {
+        if (activeJob) return "running";
+        if (lastFinishedJob) return "done";
+        return "select";
     });
-    const cancelRef = React.useRef(false);
-    const mountedRef = React.useRef(true);
-
-    React.useEffect(() => () => {
-        mountedRef.current = false;
-    }, []);
+    const [, forceRender] = React.useReducer((value: number) => value + 1, 0);
 
     const { guilds, friends, blocked, groups } = React.useMemo(() => buildTargetLists(), []);
+
+    React.useEffect(() => {
+        if (!job) return;
+
+        const listener = () => forceRender();
+        job.listeners.add(listener);
+
+        return () => {
+            job.listeners.delete(listener);
+        };
+    }, [job]);
+
+    React.useEffect(() => {
+        if (!job?.running) return;
+
+        const timer = setInterval(() => forceRender(), 1000);
+        return () => clearInterval(timer);
+    }, [job]);
+
+    React.useEffect(() => {
+        if (phase === "running" && job && !job.running) setPhase("done");
+    }, [job, phase]);
 
     const targets = [
         ...guilds.filter(target => selectedGuilds.has(target.id)),
@@ -865,276 +1189,166 @@ function SupAllModal(props: RenderModalProps) {
     }
 
     function saveReport() {
-        if (!report) return;
+        if (!job?.report) return;
 
         const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-        saveFile(new File([report], `supall-rapport-${stamp}.txt`, { type: "text/plain;charset=utf-8" }));
+        saveFile(new File([job.report], `supall-rapport-${stamp}.txt`, { type: "text/plain;charset=utf-8" }));
         showToast({ text: "Rapport SupAll enregistré.", variant: "success" });
     }
 
     function copyReport() {
-        if (!report) return;
-        void copyWithToast(report, "Rapport SupAll copié dans le presse-papiers !");
+        if (!job?.report) return;
+        void copyWithToast(job.report, "Rapport SupAll copié dans le presse-papiers !");
     }
 
-    async function startPurge() {
+    function closeModal() {
+        if (job?.running) {
+            showToast({
+                text: "Suppression en arrière-plan. Tape /supall pour revoir la progression ou le rapport.",
+                position: "bottom"
+            });
+        } else if (job && lastFinishedJob === job) {
+            lastFinishedJob = null;
+        }
+
+        props.onClose();
+    }
+
+    function startPurge() {
         const currentUser = UserStore.getCurrentUser();
         if (!currentUser) {
             showToast({ text: "SupAll : impossible de trouver ton compte.", variant: "critical" });
             return;
         }
 
-        cancelRef.current = false;
-        setPhase("running");
-        setRun({
-            targetIndex: 0,
-            targetCount: targets.length,
-            targetName: "",
-            deleted: 0,
-            attachments: 0,
-            missing: 0,
-            forbidden: 0,
-            errors: 0,
-            index: 0,
-            cancelled: false,
-            elapsedMs: 0
-        });
-
-        const startedAt = Date.now();
-        const stats = { deleted: 0, attachments: 0, missing: 0, forbidden: 0, errors: 0, index: 0 };
-        const progress = { targetIndex: 0, targetCount: targets.length, targetName: "" };
-        const deletedLog: DeletedEntry[] = [];
-        const failures: string[] = [];
-        const targetReports = new Map<string, TargetReport>();
-        let skippedLog = 0;
-        let lastRefresh = 0;
-
-        function ensureReport(target: Target) {
-            let entry = targetReports.get(target.id);
-
-            if (!entry) {
-                entry = {
-                    targetId: target.id,
-                    kind: target.kind,
-                    name: target.name,
-                    status: "ok",
-                    deleted: 0,
-                    attachments: 0,
-                    missing: 0,
-                    forbidden: 0,
-                    errors: 0
-                };
-                targetReports.set(target.id, entry);
-            }
-
-            return entry;
-        }
-
-        function refresh(force = false) {
-            const now = Date.now();
-            if (!force && now - lastRefresh < 250) return;
-            lastRefresh = now;
-
-            if (!mountedRef.current) return;
-            setRun({
-                ...stats,
-                ...progress,
-                cancelled: cancelRef.current,
-                elapsedMs: now - startedAt
-            });
-        }
-
-        function pushFailure(line: string) {
-            if (failures.length < MAX_LOG_ENTRIES) failures.push(line);
-        }
-
-        const hooks: Hooks = {
-            isCancelled: () => cancelRef.current,
-            onDeleted(target, meta) {
-                stats.deleted++;
-                stats.attachments += meta.attachments.length;
-
-                const entry = ensureReport(target);
-                entry.deleted++;
-                entry.attachments += meta.attachments.length;
-
-                if (deletedLog.length < MAX_LOG_ENTRIES) {
-                    deletedLog.push({
-                        kind: target.kind,
-                        targetName: target.name,
-                        channelName: target.kind === "guild" ? channelName(meta.channelId) : undefined,
-                        messageId: meta.id,
-                        timestamp: meta.timestamp,
-                        content: snippet(meta.content),
-                        attachments: meta.attachments
-                    });
-                } else {
-                    skippedLog++;
-                }
-
-                refresh();
-            },
-            onMissing(target, meta) {
-                stats.missing++;
-                ensureReport(target).missing++;
-                refresh();
-            },
-            onForbidden(target, meta) {
-                stats.forbidden++;
-
-                const entry = ensureReport(target);
-                entry.forbidden++;
-                pushFailure(`[non autorisé] ${targetLabel(target)} · message ${meta.id}${meta.content ? ` — ${snippet(meta.content)}` : ""}`);
-                refresh();
-            },
-            onError(target, meta, error) {
-                stats.errors++;
-
-                const entry = ensureReport(target);
-                entry.errors++;
-                pushFailure(`[erreur] ${targetLabel(target)} · message ${meta?.id ?? "?"} — ${errorMessage(error)}`);
-                refresh();
-            }
+        const selections: JobSelections = {
+            total: totalSelected,
+            guilds: guilds.filter(target => selectedGuilds.has(target.id)).length,
+            friends: friends.filter(target => selectedFriends.has(target.id)).length,
+            groups: groups.filter(target => selectedGroups.has(target.id)).length,
+            blocked: blocked.filter(target => selectedBlocked.has(target.id)).length
         };
 
-        for (let index = 0; index < targets.length; index++) {
-            if (cancelRef.current) break;
+        const created = startJob(targets, {
+            id: currentUser.id,
+            username: currentUser.username,
+            globalName: currentUser.globalName
+        }, selections);
 
-            const target = targets[index];
-            progress.targetIndex = index;
-            progress.targetName = target.name;
-            refresh(true);
-
-            const entry = ensureReport(target);
-
-            try {
-                const status = target.kind === "guild"
-                    ? await purgeGuild(target, currentUser.id, hooks)
-                    : await purgeDm(target, currentUser.id, hooks);
-
-                if (status === "cancelled") {
-                    entry.status = "cancelled";
-                    break;
-                }
-
-                if (status === "index") {
-                    stats.index++;
-                    entry.status = "index";
-                    entry.note = "Index de recherche pas encore prêt";
-                } else if (status === "forbidden") {
-                    entry.status = "forbidden";
-                    entry.note = "Accès refusé";
-                } else if (status === "gone") {
-                    entry.status = "gone";
-                    entry.note = "Conversation introuvable";
-                } else {
-                    entry.status = "ok";
-                }
-            } catch (e) {
-                if (cancelRef.current) {
-                    entry.status = "cancelled";
-                    break;
-                }
-
-                stats.errors++;
-                entry.status = "error";
-                entry.note = errorMessage(e);
-                pushFailure(`[erreur cible] ${targetLabel(target)} — ${errorMessage(e)}`);
-            }
-
-            refresh(true);
-        }
-
-        progress.targetIndex = targets.length;
-        progress.targetName = "";
-        const cancelled = cancelRef.current;
-        const elapsedMs = Date.now() - startedAt;
-
-        if (mountedRef.current) {
-            setRun({
-                ...stats,
-                ...progress,
-                cancelled,
-                elapsedMs
-            });
-            setPhase("done");
-        }
-
-        const lines: string[] = [];
-        const me = UserStore.getCurrentUser();
-
-        lines.push("Rapport SupAll");
-        lines.push(`Date : ${new Date(startedAt).toLocaleString("fr-FR")}`);
-        lines.push(`Durée : ${formatDuration(elapsedMs)}`);
-        lines.push(`Compte : ${me?.globalName || me?.username || "?"} (${me?.username ?? "?"}) — ${me?.id ?? "?"}`);
-        lines.push(`Cibles sélectionnées : ${targets.length} (${guilds.filter(t => selectedGuilds.has(t.id)).length} serveur(s), ${friends.filter(t => selectedFriends.has(t.id)).length} MP, ${groups.filter(t => selectedGroups.has(t.id)).length} groupe(s), ${blocked.filter(t => selectedBlocked.has(t.id)).length} bloqué(s)/ignoré(s))`);
-        lines.push("");
-        lines.push("Résumé");
-        lines.push(`- Messages supprimés : ${stats.deleted}`);
-        lines.push(`- Images / fichiers supprimés avec les messages : ${stats.attachments}`);
-        lines.push(`- Messages déjà absents (404) : ${stats.missing}`);
-        lines.push(`- Messages non autorisés (403) : ${stats.forbidden}`);
-        lines.push(`- Erreurs : ${stats.errors}`);
-        lines.push(`- Cibles avec index de recherche indisponible : ${stats.index}`);
-        lines.push(`- Arrêté par l'utilisateur : ${cancelled ? "oui" : "non"}`);
-
-        const rows = [...targetReports.values()]
-            .filter(entry => entry.deleted || entry.missing || entry.forbidden || entry.errors || entry.note)
-            .sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name, "fr"));
-
-        if (rows.length > 0) {
-            lines.push("");
-            lines.push("Détail par cible");
-
-            for (const entry of rows) {
-                const parts = [`${entry.deleted} supprimé(s)`];
-                if (entry.attachments) parts.push(`${entry.attachments} fichier(s)`);
-                if (entry.missing) parts.push(`${entry.missing} déjà absent(s)`);
-                if (entry.forbidden) parts.push(`${entry.forbidden} non autorisé(s)`);
-                if (entry.errors) parts.push(`${entry.errors} erreur(s)`);
-                if (entry.note) parts.push(entry.note);
-
-                lines.push(`[${kindLabel(entry.kind)}] ${entry.name} (${entry.targetId}) : ${parts.join(", ")}`);
-            }
-        }
-
-        if (deletedLog.length > 0) {
-            lines.push("");
-            lines.push(`Messages supprimés (${deletedLog.length}${skippedLog > 0 ? ` sur ${stats.deleted}, rapport limité aux ${MAX_LOG_ENTRIES} premiers` : ""})`);
-
-            for (const entry of deletedLog) {
-                const where = entry.channelName ? `${entry.targetName} > #${entry.channelName}` : entry.targetName;
-                const files = entry.attachments.length > 0
-                    ? ` [${entry.attachments.length} fichier(s) : ${entry.attachments.join(", ")}]`
-                    : "";
-                const content = entry.content ? `« ${entry.content} »` : "(sans texte)";
-
-                lines.push(`${formatTimestamp(entry.timestamp)} | ${kindLabel(entry.kind)} ${where} | ${entry.messageId} | ${content}${files}`);
-            }
-        }
-
-        if (failures.length > 0) {
-            lines.push("");
-            lines.push("Problèmes rencontrés");
-            lines.push(...failures);
-        }
-
-        if (mountedRef.current) setReport(lines.join("\n"));
-
-        const hasProblems = stats.errors > 0;
-        showToast({
-            text: `SupAll : ${stats.deleted} message(s) supprimé(s)`
-                + (stats.attachments ? `, ${stats.attachments} fichier(s)` : "")
-                + (stats.errors ? `, ${stats.errors} erreur(s)` : ""),
-            variant: hasProblems ? "critical" : "success",
-            position: "bottom"
-        });
+        setJob(created);
+        setPhase("running");
+        void runJob(created);
     }
 
     let content: ReactNode;
     let title = "SupAll — supprimer mes messages";
 
-    if (phase === "select") {
+    if (phase === "running" && job) {
+        title = "SupAll — suppression en cours";
+
+        const elapsedMs = (job.finishedAt ?? Date.now()) - job.startedAt;
+        const percent = job.progress.targetCount
+            ? Math.round((job.progress.targetIndex / job.progress.targetCount) * 100)
+            : 0;
+        const remaining = estimateRemaining(job);
+        const elapsedSeconds = Math.max(1, elapsedMs / 1000);
+        const speed = job.stats.deleted / elapsedSeconds;
+
+        content = (
+            <>
+                <Paragraph>Suppression en cours. Tu peux laisser tourner en arrière-plan.</Paragraph>
+                <div style={{ height: 8 }} />
+                <Paragraph>
+                    <strong>{job.progress.targetName || "Préparation..."}</strong>
+                </Paragraph>
+                <Paragraph>
+                    {job.progress.targetIndex} / {job.progress.targetCount} cible(s) — {job.stats.deleted} message(s) supprimé(s)
+                    {job.stats.attachments > 0 ? `, ${job.stats.attachments} fichier(s)` : ""}
+                    {job.stats.forbidden > 0 ? ` — ${job.stats.forbidden} non autorisé(s)` : ""}
+                    {job.stats.errors > 0 ? ` — ${job.stats.errors} erreur(s)` : ""}
+                </Paragraph>
+                <Paragraph>
+                    Temps écoulé : {formatDuration(elapsedMs)}
+                    {" · "}
+                    Temps restant estimé : {remaining == null ? "calcul en cours…" : `~${formatDuration(remaining)}`}
+                </Paragraph>
+                <Paragraph>
+                    Vitesse : {speed.toFixed(speed >= 10 ? 0 : 1)} message(s)/s
+                </Paragraph>
+                <div style={{ height: 8 }} />
+                <div style={{
+                    height: 8,
+                    background: "var(--background-modifier-accent)",
+                    borderRadius: 4,
+                    overflow: "hidden"
+                }}>
+                    <div style={{
+                        height: "100%",
+                        width: `${percent}%`,
+                        background: "var(--brand-500)",
+                        transition: "width 150ms linear"
+                    }} />
+                </div>
+            </>
+        );
+    } else if (phase === "done" && job) {
+        title = "SupAll — terminé";
+
+        content = (
+            <>
+                <Paragraph>
+                    {job.cancelRequested ? "Suppression arrêtée." : "Suppression terminée."}
+                </Paragraph>
+                <Paragraph>
+                    <strong>{job.stats.deleted}</strong> message(s) supprimé(s)
+                    {job.stats.attachments > 0 ? `, avec ${job.stats.attachments} image(s)/fichier(s)` : ""}.
+                </Paragraph>
+                <Paragraph>
+                    {job.stats.missing} message(s) déjà absent(s)
+                    {job.stats.forbidden > 0 ? ` · ${job.stats.forbidden} non autorisé(s)` : ""}
+                    {job.stats.errors > 0 ? ` · ${job.stats.errors} erreur(s)` : ""}
+                    {job.stats.index > 0 ? ` · ${job.stats.index} cible(s) avec index de recherche indisponible` : ""}
+                    {` · ${formatDuration((job.finishedAt ?? Date.now()) - job.startedAt)}`}.
+                </Paragraph>
+                <Paragraph>
+                    Le <strong>rapport détaillé</strong> contient chaque message supprimé, son salon,
+                    son contenu et les images/fichiers concernés. Enregistre-le ou copie-le ci-dessous.
+                </Paragraph>
+                {job.stats.errors > 0 && (
+                    <Paragraph>
+                        Certaines cibles n'ont pas pu être traitées (index de recherche indisponible,
+                        permissions manquantes ou limite Discord). Tu peux relancer /supall plus tard
+                        pour réessayer.
+                    </Paragraph>
+                )}
+            </>
+        );
+    } else if (phase === "confirm") {
+        title = "SupAll — confirmation";
+        content = (
+            <>
+                <Paragraph>
+                    Tu vas supprimer <strong>tous tes messages</strong> dans :
+                </Paragraph>
+                <ul>
+                    <li>{selectedGuilds.size} serveur(s)</li>
+                    <li>{selectedFriends.size} MP</li>
+                    <li>{selectedGroups.size} groupe(s)</li>
+                    {blocked.length > 0 && <li>{selectedBlocked.size} conversation(s) avec des personnes bloquées/ignorées</li>}
+                </ul>
+                <Paragraph>
+                    Cette action est <strong>irréversible</strong>.
+                    Les images et fichiers attachés à tes messages seront supprimés en même temps.
+                    Les salons, MP et groupes eux-mêmes ne sont pas supprimés.
+                </Paragraph>
+                <Paragraph>
+                    Discord limite la vitesse de suppression. Si tu as beaucoup de messages,
+                    cela peut prendre du temps. Tu pourras arrêter ou mettre en arrière-plan
+                    à tout moment.
+                </Paragraph>
+            </>
+        );
+    } else {
         content = (
             <>
                 <Paragraph>
@@ -1180,103 +1394,12 @@ function SupAllModal(props: RenderModalProps) {
                 </Paragraph>
             </>
         );
-    } else if (phase === "confirm") {
-        title = "SupAll — confirmation";
-        content = (
-            <>
-                <Paragraph>
-                    Tu vas supprimer <strong>tous tes messages</strong> dans :
-                </Paragraph>
-                <ul>
-                    <li>{selectedGuilds.size} serveur(s)</li>
-                    <li>{selectedFriends.size} MP</li>
-                    <li>{selectedGroups.size} groupe(s)</li>
-                    {blocked.length > 0 && <li>{selectedBlocked.size} conversation(s) avec des personnes bloquées/ignorées</li>}
-                </ul>
-                <Paragraph>
-                    Cette action est <strong>irréversible</strong>.
-                    Les images et fichiers attachés à tes messages seront supprimés en même temps.
-                    Les salons, MP et groupes eux-mêmes ne sont pas supprimés.
-                </Paragraph>
-                <Paragraph>
-                    Discord limite la vitesse de suppression. Si tu as beaucoup de messages,
-                    cela peut prendre du temps. Tu pourras arrêter à tout moment.
-                </Paragraph>
-            </>
-        );
-    } else if (phase === "running") {
-        title = "SupAll — suppression en cours";
-        const percent = run.targetCount ? Math.round((run.targetIndex / run.targetCount) * 100) : 0;
-
-        content = (
-            <>
-                <Paragraph>Suppression en cours, ne ferme pas Discord.</Paragraph>
-                <div style={{ height: 8 }} />
-                <Paragraph>
-                    <strong>{run.targetName || "Préparation..."}</strong>
-                </Paragraph>
-                <Paragraph>
-                    {run.targetIndex} / {run.targetCount} cible(s) — {run.deleted} message(s) supprimé(s)
-                    {run.attachments > 0 ? `, ${run.attachments} fichier(s)` : ""}
-                    {run.forbidden > 0 ? ` — ${run.forbidden} non autorisé(s)` : ""}
-                    {run.errors > 0 ? ` — ${run.errors} erreur(s)` : ""}
-                </Paragraph>
-                <Paragraph>
-                    Temps écoulé : {formatDuration(run.elapsedMs)}
-                </Paragraph>
-                <div style={{ height: 8 }} />
-                <div style={{
-                    height: 8,
-                    background: "var(--background-modifier-accent)",
-                    borderRadius: 4,
-                    overflow: "hidden"
-                }}>
-                    <div style={{
-                        height: "100%",
-                        width: `${percent}%`,
-                        background: "var(--brand-500)",
-                        transition: "width 150ms linear"
-                    }} />
-                </div>
-            </>
-        );
-    } else {
-        title = "SupAll — terminé";
-        content = (
-            <>
-                <Paragraph>
-                    {run.cancelled ? "Suppression arrêtée." : "Suppression terminée."}
-                </Paragraph>
-                <Paragraph>
-                    <strong>{run.deleted}</strong> message(s) supprimé(s)
-                    {run.attachments > 0 ? `, avec ${run.attachments} image(s)/fichier(s)` : ""}.
-                </Paragraph>
-                <Paragraph>
-                    {run.missing} message(s) déjà absent(s)
-                    {run.forbidden > 0 ? ` · ${run.forbidden} non autorisé(s)` : ""}
-                    {run.errors > 0 ? ` · ${run.errors} erreur(s)` : ""}
-                    {run.index > 0 ? ` · ${run.index} cible(s) avec index de recherche indisponible` : ""}
-                    {` · ${formatDuration(run.elapsedMs)}`}.
-                </Paragraph>
-                <Paragraph>
-                    Le <strong>rapport détaillé</strong> contient chaque message supprimé, son salon,
-                    son contenu et les images/fichiers concernés. Enregistre-le ou copie-le ci-dessous.
-                </Paragraph>
-                {run.errors > 0 && (
-                    <Paragraph>
-                        Certaines cibles n'ont pas pu être traitées (index de recherche indisponible,
-                        permissions manquantes ou limite Discord). Tu peux relancer /supall plus tard
-                        pour réessayer.
-                    </Paragraph>
-                )}
-            </>
-        );
     }
 
     const actions: ModalAction[] = [];
 
     if (phase === "select") {
-        actions.push({ text: "Annuler", variant: "secondary", onClick: props.onClose });
+        actions.push({ text: "Annuler", variant: "secondary", onClick: closeModal });
         actions.push({
             text: "Continuer",
             variant: "primary",
@@ -1288,31 +1411,38 @@ function SupAllModal(props: RenderModalProps) {
         actions.push({
             text: "Supprimer définitivement",
             variant: "critical-primary",
-            onClick: () => void startPurge()
+            onClick: startPurge
         });
     } else if (phase === "running") {
         actions.push({
             text: "Arrêter",
             variant: "critical-primary",
             onClick: () => {
-                cancelRef.current = true;
+                if (!job) return;
+                job.cancelRequested = true;
+                notifyJob(job, true);
                 showToast({ text: "SupAll : arrêt demandé, fin du message en cours...", position: "bottom" });
             }
+        });
+        actions.push({
+            text: "Mettre en arrière-plan",
+            variant: "secondary",
+            onClick: closeModal
         });
     } else {
         actions.push({
             text: "Enregistrer le rapport",
             variant: "primary",
-            disabled: !report,
+            disabled: !job?.report,
             onClick: saveReport
         });
         actions.push({
             text: "Copier le rapport",
             variant: "secondary",
-            disabled: !report,
+            disabled: !job?.report,
             onClick: copyReport
         });
-        actions.push({ text: "Fermer", variant: "secondary", onClick: props.onClose });
+        actions.push({ text: "Fermer", variant: "secondary", onClick: closeModal });
     }
 
     return (
@@ -1322,10 +1452,7 @@ function SupAllModal(props: RenderModalProps) {
             title={title}
             subtitle={phase === "select" ? "Les conversations et les serveurs restent intacts." : undefined}
             actions={actions}
-            onClose={() => {
-                cancelRef.current = true;
-                props.onClose();
-            }}
+            onClose={closeModal}
         >
             {content}
         </Modal>
@@ -1334,7 +1461,7 @@ function SupAllModal(props: RenderModalProps) {
 
 export default definePlugin({
     name: "SupAll",
-    description: "Ajoute la commande /supall pour supprimer tes propres messages (et leurs images/fichiers) dans les serveurs, MP et groupes choisis, y compris les conversations avec des personnes bloquées ou ignorées, avec un rapport détaillé",
+    description: "Ajoute la commande /supall pour supprimer tes propres messages (et leurs images/fichiers) dans les serveurs, MP et groupes choisis, y compris les conversations avec des personnes bloquées ou ignorées, avec estimation du temps et rapport détaillé",
     authors: [Devs.aznoham],
     tags: ["Commands", "Privacy", "Utility"],
     enabledByDefault: true,
