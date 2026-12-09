@@ -113,16 +113,16 @@ export default definePlugin({
     settings,
 
     flux: {
-        CHANNEL_CREATE(event: any) {
-            const channel: Partial<Channel> | undefined = event?.channel ?? event;
+        CHANNEL_CREATE(payload: any) {
+            const channel: Partial<Channel> | undefined = payload?.channel ?? payload;
             maybeLeave(channel?.id, channel);
         },
-        CHANNEL_RECIPIENT_ADD(event: any) {
-            const userId: string | undefined = event?.user?.id ?? event?.userId ?? event?.user_id;
+        CHANNEL_RECIPIENT_ADD(payload: any) {
+            const userId: string | undefined = payload?.user?.id ?? payload?.userId ?? payload?.user_id;
             if (userId !== currentUserId()) return;
 
-            const channelId: string | undefined = event?.channelId ?? event?.channel_id ?? event?.channel?.id;
-            maybeLeave(channelId, event?.channel);
+            const channelId: string | undefined = payload?.channelId ?? payload?.channel_id ?? payload?.channel?.id;
+            maybeLeave(channelId, payload?.channel);
         }
     },
 
