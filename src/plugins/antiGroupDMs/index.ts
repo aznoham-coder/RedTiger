@@ -96,11 +96,12 @@ function maybeLeave(channelId: string | undefined, payloadChannel?: Partial<Chan
     const channel = ChannelStore.getChannel(channelId) ?? (payloadChannel as Channel | undefined);
     if (!channel || channel.type !== ChannelType.GROUP_DM) return;
 
+    // channel.recipients does not include the current user, so only check the owner
     const me = currentUserId();
-    if (!me || !channel.recipients?.includes(me)) return;
+    const ownerId = channel.ownerId ?? (channel as any).owner_id;
 
     // We are the owner, so this is a group we created ourselves
-    if (settings.store.keepOwnGroups && channel.ownerId === me) return;
+    if (settings.store.keepOwnGroups && me && ownerId === me) return;
 
     void leaveGroup(channelId);
 }
