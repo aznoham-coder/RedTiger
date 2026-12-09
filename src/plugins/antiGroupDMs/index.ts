@@ -17,11 +17,11 @@
 */
 
 import { definePluginSettings } from "@api/Settings";
+import type { Channel } from "@redtiger/discord-types";
+import { ChannelType } from "@redtiger/discord-types/enums";
 import { Devs } from "@utils/constants";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType } from "@utils/types";
-import { Channel } from "@redtiger/discord-types";
-import { ChannelType } from "@redtiger/discord-types/enums";
 import { ChannelStore, Constants, RestAPI, UserStore } from "@webpack/common";
 
 const logger = new Logger("AntiGroupDMs");
@@ -39,14 +39,15 @@ const settings = definePluginSettings({
     }
 });
 
-// Group DMs that already existed when the plugin started must never be left automatically
+// Group DMs that already existed when the plugin started must never be left.
 const knownGroups = new Set<string>();
-// Leave requests currently in flight
+// Leave requests currently in flight.
 const leaving = new Set<string>();
-// Group DMs we already left, to ignore duplicate events for a short while
+// Recently left groups, used to ignore duplicated gateway events.
 const leftAt = new Map<string, number>();
-
+// Never leave anything until we managed to snapshot the existing groups.
 let ready = false;
+let snapshotOk = false;
 
 const currentUserId = () => UserStore.getCurrentUser()?.id;
 
@@ -56,8 +57,9 @@ function snapshotGroups() {
             if (channel.type === ChannelType.GROUP_DM)
                 knownGroups.add(channel.id);
         }
+        snapshotOk = true;
     } catch (e) {
-        logger.error("Failed to snapshot existing group DMs", e);
+        logger.error("Failed to snapshot existing group DMs, automatic leaving stays disabled for safety", e);
     }
 }
 
@@ -73,6 +75,22 @@ function wasJustLeft(channelId: string) {
     return true;
 }
 
+function isOwnGroup(channel: Partial<Channel>) {
+    const me = currentUserId();
+    if (!me) return true;
+
+    const ownerId = channel.ownerId ?? (channel as any).owner_id;
+    return ownerId === me;
+}
+
+function safeToLeave(channelId: string) {
+    return ready
+        && snapshotOk
+        && !knownGroups.has(channelId)
+        && !wasJustLeft(channelId)
+        && !leaving.has(channelId);
+}
+
 async function leaveGroup(channelId: string) {
     if (leaving.has(channelId)) return;
     leaving.add(channelId);
@@ -82,27 +100,36 @@ async function leaveGroup(channelId: string) {
             url: Constants.Endpoints.CHANNEL(channelId),
             query: settings.store.silent ? { silent: true } : undefined
         });
-        leftAt.set(channelId, Date.now());
     } catch (e) {
         logger.error(`Failed to leave group DM ${channelId}`, e);
     } finally {
         leaving.delete(channelId);
+        // Remember it even on failure so a stream of duplicate events cannot spam the API.
+        leftAt.set(channelId, Date.now());
     }
 }
 
-function maybeLeave(channelId: string | undefined, payloadChannel?: Partial<Channel>) {
-    if (!ready || !channelId || knownGroups.has(channelId) || wasJustLeft(channelId)) return;
+function handleChannelCreate(payload: any) {
+    const channel: Partial<Channel> | undefined = payload?.channel ?? payload;
+    if (!channel?.id || channel.type !== ChannelType.GROUP_DM) return;
+    if (!safeToLeave(channel.id)) return;
+    if (settings.store.keepOwnGroups && isOwnGroup(channel)) return;
 
-    const channel = ChannelStore.getChannel(channelId) ?? (payloadChannel as Channel | undefined);
-    if (!channel || channel.type !== ChannelType.GROUP_DM) return;
+    void leaveGroup(channel.id);
+}
 
-    // channel.recipients does not include the current user, so only check the owner
-    const me = currentUserId();
-    const ownerId = channel.ownerId ?? (channel as any).owner_id;
+function handleRecipientAdd(payload: any) {
+    const userId: string | undefined = payload?.user?.id ?? payload?.userId ?? payload?.user_id;
+    // Only react when *we* are the user who was added.
+    if (userId !== currentUserId()) return;
 
-    // We are the owner, so this is a group we created ourselves
-    if (settings.store.keepOwnGroups && me && ownerId === me) return;
+    const channelId: string | undefined = payload?.channelId ?? payload?.channel_id ?? payload?.channel?.id;
+    if (!channelId || !safeToLeave(channelId)) return;
 
+    const channel: Partial<Channel> | undefined = payload?.channel ?? ChannelStore.getChannel(channelId);
+    if (channel && channel.type !== ChannelType.GROUP_DM) return;
+
+    // Someone else added us, so we cannot be the owner of this group.
     void leaveGroup(channelId);
 }
 
@@ -111,29 +138,27 @@ export default definePlugin({
     description: "Automatically leaves group DMs you get added to, without sending the \"left the group\" message",
     tags: ["Friends", "Utility"],
     authors: [Devs.aznoham],
+    enabledByDefault: true,
     settings,
 
     flux: {
-        CHANNEL_CREATE(payload: any) {
-            const channel: Partial<Channel> | undefined = payload?.channel ?? payload;
-            maybeLeave(channel?.id, channel);
-        },
-        CHANNEL_RECIPIENT_ADD(payload: any) {
-            const userId: string | undefined = payload?.user?.id ?? payload?.userId ?? payload?.user_id;
-            if (userId !== currentUserId()) return;
-
-            const channelId: string | undefined = payload?.channelId ?? payload?.channel_id ?? payload?.channel?.id;
-            maybeLeave(channelId, payload?.channel);
+        CHANNEL_CREATE: handleChannelCreate,
+        CHANNEL_RECIPIENT_ADD: handleRecipientAdd,
+        CONNECTION_OPEN() {
+            // Channels are fully loaded at this point: treat every group we are in as existing.
+            snapshotGroups();
+            ready = true;
         }
     },
 
     start() {
         snapshotGroups();
 
-        // Give Discord a moment to restore cached private channels before trusting the snapshot
+        // Fallback in case CONNECTION_OPEN already fired before the plugin started.
         setTimeout(() => {
             snapshotGroups();
             ready = true;
-        }, 3000);
+            logger.info(`Watching for new group DMs (${knownGroups.size} existing group(s) ignored)`);
+        }, 5000);
     }
 });
