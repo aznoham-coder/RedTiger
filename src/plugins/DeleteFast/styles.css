@@ -1,0 +1,266 @@
+/*
+ * Vencord, a Discord client mod
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.vc-df-host {
+    display: flex;
+    align-items: center;
+    -webkit-app-region: no-drag;
+}
+
+.vc-df-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* LOGO = 5 mm x 5 mm, même espace de chaque côté pour tous les boutons */
+    width: 5mm;
+    height: 5mm;
+    padding: 0 1.5mm;
+    box-sizing: content-box;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--interactive-icon-default, #b5bac1);
+    -webkit-app-region: no-drag;
+}
+
+.vc-df-top svg {
+    width: 5mm;
+    height: 5mm;
+    flex: none;
+}
+
+.vc-df-top:hover {
+    color: var(--interactive-icon-hover, #dbdee1);
+}
+
+/* ── Panneau ── */
+.vc-df-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 100%;
+    height: min(72vh, 680px);
+    padding: 4px 4px 12px;
+}
+
+.vc-df-tabs {
+    display: flex;
+    gap: 6px;
+}
+
+.vc-df-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--background-secondary, #2b2d31);
+    color: var(--text-muted, #949ba4);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.vc-df-tab:hover:not(:disabled) {
+    background: var(--background-modifier-hover, #35373c);
+}
+
+.vc-df-tab-on {
+    background: var(--brand-500, #5865f2);
+    color: #fff;
+}
+
+.vc-df-tab:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.vc-df-badge {
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--status-danger, #f23f43);
+    color: #fff;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.vc-df-hint {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted, #949ba4);
+}
+
+.vc-df-toolbar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.vc-df-search {
+    flex: 1;
+    min-width: 0;
+}
+
+/* ── Boutons ── */
+.vc-df-btn {
+    flex: none;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--background-modifier-accent, #4e5058);
+    color: var(--text-default, var(--text-normal, #dbdee1));
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.vc-df-btn:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
+
+.vc-df-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.vc-df-btn-danger {
+    background: var(--status-danger, #da373c);
+    color: #fff;
+}
+
+.vc-df-btn-danger-soft {
+    color: var(--status-danger, #f23f43);
+}
+
+/* ── Liste ── */
+.vc-df-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 4px;
+}
+
+.vc-df-empty {
+    margin: 24px 0;
+    text-align: center;
+    color: var(--text-muted, #949ba4);
+}
+
+.vc-df-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--background-secondary, #2b2d31);
+    border: 1px solid transparent;
+}
+
+.vc-df-row-del {
+    border-color: var(--status-danger, #f23f43);
+    background: color-mix(in srgb, var(--status-danger, #f23f43) 10%, var(--background-secondary, #2b2d31));
+}
+
+.vc-df-avatar {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.vc-df-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--background-modifier-accent, #4e5058);
+    color: var(--text-default, #dbdee1);
+    font-weight: 700;
+}
+
+.vc-df-row-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.vc-df-row-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--text-default, var(--text-normal, #dbdee1));
+}
+
+.vc-df-row-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--text-muted, #949ba4);
+}
+
+.vc-df-locked {
+    flex: none;
+    padding: 0 8px;
+}
+
+/* ── Garder / Supprimer ── */
+.vc-df-seg {
+    display: flex;
+    flex: none;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--background-modifier-accent, #4e5058);
+}
+
+.vc-df-seg-btn {
+    padding: 6px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted, #b5bac1);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.vc-df-seg-btn:hover {
+    color: var(--text-default, #fff);
+}
+
+.vc-df-seg-btn.vc-df-keep-on {
+    background: var(--status-positive, #23a55a);
+    color: #fff;
+}
+
+.vc-df-seg-btn.vc-df-del-on {
+    background: var(--status-danger, #da373c);
+    color: #fff;
+}
+
+/* ── Pied ── */
+.vc-df-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.vc-df-summary {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--text-muted, #949ba4);
+}
+
+.vc-df-warn {
+    color: var(--status-danger, #f23f43);
+    font-weight: 600;
+}

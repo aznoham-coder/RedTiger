@@ -1,0 +1,18 @@
+/*
+ * Vencord, a Discord client mod
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* Juste à droite du bouton FakeDeafen (order 20) : même cellule, logo 5 mm */
+.vc-anti-disconnect-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    order: 21;
+    margin: 0 1mm;
+}
+
+.vc-anti-disconnect-slot svg {
+    width: 5mm;
+    height: 5mm;
+}

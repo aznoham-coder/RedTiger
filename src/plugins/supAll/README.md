@@ -15,10 +15,14 @@ Ajoute la commande slash **`/supall`** qui supprime **tes propres messages** (et
    - boutons **Tout** / **Rien** dans chaque onglet ;
    - boutons **Tout sélectionner** / **Tout désélectionner** pour tous les onglets d'un coup ;
    - champ de **filtre** pour retrouver une entrée par nom, pseudo ou identifiant.
-4. Clique sur **Continuer**, puis **Supprimer définitivement**.
-5. Le plugin **analyse d'abord tes messages** (nombre de messages à supprimer par serveur / MP / groupe) sans rien supprimer, puis affiche une **estimation du temps restant** avant et pendant toute la suppression. L'estimation se met à jour en continu à partir de la vitesse réelle de suppression.
-6. Une barre de progression affiche l'avancement, le nombre de messages supprimés, les fichiers concernés et la vitesse. Le bouton **Arrêter** interrompt proprement le nettoyage.
-7. Le bouton **Mettre en arrière-plan** ferme le panneau : l'analyse et la suppression continuent pendant que tu utilises Discord. Tape à nouveau `/supall` pour revoir la progression, arrêter ou consulter le rapport.
+4. Protège les conversations à ne **jamais** toucher (facultatif) :
+   - clique sur **Protéger** à droite d'une conversation ;
+   - elle reçoit un badge **Protégé**, sa case est désactivée et elle est exclue de « Tout », de « Tout sélectionner » et de la suppression, même si elle est cochée par erreur ;
+   - le choix est mémorisé (DataStore) et survit aux redémarrages de Discord ; **Déprotéger** le retire.
+5. Clique sur **Continuer**, puis **Supprimer définitivement**.
+6. Le plugin **analyse d'abord tes messages** (nombre de messages à supprimer par serveur / MP / groupe) sans rien supprimer, puis affiche une **estimation du temps restant** avant et pendant toute la suppression. L'estimation se met à jour en continu à partir de la vitesse réelle de suppression.
+7. Une barre de progression affiche l'avancement, le nombre de messages supprimés, les fichiers concernés et la vitesse. Le bouton **Arrêter** interrompt proprement le nettoyage.
+8. Le bouton **Mettre en arrière-plan** ferme le panneau : l'analyse et la suppression continuent pendant que tu utilises Discord. Tape à nouveau `/supall` pour revoir la progression, arrêter ou consulter le rapport.
 
 ## Ce que le plugin fait
 
@@ -61,7 +65,8 @@ Le rapport contient :
 
 ## Sécurité
 
-- Aucune suppression n'est lancée sans passer par l'écran de confirmation.
+- Aucune suppression n'est lancée sans passer par l'écran de confirmation, qui rappelle la liste des conversations visées et le nombre de messages connus.
+- Les conversations marquées **Protégé** ne sont jamais supprimées : elles sont exclues de la sélection globale et filtrées une dernière fois au démarrage du job.
 - Les messages des autres utilisateurs ne sont jamais touchés, même dans les conversations bloquées/ignorées.
 - Fermer le panneau ne stoppe pas la suppression : elle continue en arrière-plan (utilise **Arrêter** pour l'interrompre).
 

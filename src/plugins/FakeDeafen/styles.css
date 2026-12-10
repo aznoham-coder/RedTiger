@@ -1,0 +1,44 @@
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* Même cellule que AntiDisconnect : même espace de chaque côté */
+.vc-fake-deafen-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    order: 20;
+    margin: 0 1mm;
+}
+
+.vc-fake-deafen-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--interactive-normal, #b5bac1);
+    cursor: pointer;
+    transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+.vc-fake-deafen-btn:hover {
+    background: var(--background-modifier-hover, rgba(79, 84, 92, 0.32));
+    color: var(--interactive-hover, #dbdee1);
+}
+
+.vc-fake-deafen-btn.vc-fake-deafen-active {
+    color: var(--status-danger, #f23f43);
+}
+
+.vc-fake-deafen-btn svg {
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+}

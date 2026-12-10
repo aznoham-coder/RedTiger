@@ -17,6 +17,7 @@
  */
 
 import { ApplicationCommandInputType } from "@api/Commands";
+import * as DataStore from "@api/DataStore";
 import { TextButton } from "@components/Button";
 import { Paragraph } from "@components/Paragraph";
 import type { Channel, Message, ModalAction, RenderModalProps } from "@redtiger/discord-types";
@@ -189,6 +190,38 @@ async function countTargetMessages(target: Target, authorId: string, isCancelled
     if (total != null) countCache.set(target.id, total);
 
     return total;
+}
+
+/**
+ * Conversations the user never wants SupAll to touch. They stay selected-out even
+ * when "Tout sélectionner" is used, and are skipped defensively when a job starts.
+ */
+const PROTECTED_KEY = "RedTiger_supAllProtectedTargets";
+let protectedTargetIds = new Set<string>();
+let protectedLoaded = false;
+
+async function loadProtectedTargets() {
+    if (protectedLoaded) return protectedTargetIds;
+
+    try {
+        const stored = await DataStore.get<string[]>(PROTECTED_KEY);
+        if (Array.isArray(stored)) protectedTargetIds = new Set(stored.filter(id => typeof id === "string"));
+    } catch (e) {
+        logger.warn("SupAll: could not load protected conversations", e);
+    }
+
+    protectedLoaded = true;
+    return protectedTargetIds;
+}
+
+async function saveProtectedTargets(ids: Set<string>) {
+    protectedTargetIds = ids;
+
+    try {
+        await DataStore.set(PROTECTED_KEY, [...ids]);
+    } catch (e) {
+        logger.warn("SupAll: could not save protected conversations", e);
+    }
 }
 
 function notifyJob(job: PurgeJob, force = false) {
@@ -906,6 +939,11 @@ function buildReport(job: PurgeJob) {
     lines.push(`Compte : ${job.me.globalName || job.me.username || "?"} (${job.me.username ?? "?"}) — ${job.me.id}`);
     lines.push(`Cibles sélectionnées : ${selections.total} (${selections.guilds} serveur(s), ${selections.friends} MP, ${selections.groups} groupe(s), ${selections.blocked} bloqué(s)/ignoré(s))`);
 
+    if (job.targets.length > 0) {
+        lines.push("Liste des cibles :");
+        for (const target of job.targets) lines.push(`- ${targetLabel(target)}`);
+    }
+
     const { messages: analysedMessages, unknownTargets } = knownTotals(job);
     lines.push(`Messages détectés lors de l'analyse : ${analysedMessages}${unknownTargets > 0 ? ` (+ ${unknownTargets} cible(s) non analysée(s))` : ""}`);
 
@@ -967,23 +1005,32 @@ function buildReport(job: PurgeJob) {
 }
 
 function startJob(targets: Target[], me: PurgeJob["me"], selections: JobSelections) {
+    // Defensive guard: a protected conversation must never be purged, even if it
+    // was somehow still part of the selection.
+    const safeTargets = targets.filter(target => !protectedTargetIds.has(target.id));
+
+    if (safeTargets.length !== targets.length) {
+        logger.warn(`SupAll: skipped ${targets.length - safeTargets.length} protected conversation(s)`);
+        selections = { ...selections, total: safeTargets.length };
+    }
+
     const job: PurgeJob = {
         startedAt: Date.now(),
         running: true,
         cancelRequested: false,
-        targets,
+        targets: safeTargets,
         authorId: me.id,
         me,
         selections,
         stats: { deleted: 0, attachments: 0, missing: 0, forbidden: 0, errors: 0, index: 0 },
-        progress: { targetIndex: 0, targetCount: targets.length, targetName: "" },
+        progress: { targetIndex: 0, targetCount: safeTargets.length, targetName: "" },
         report: "",
         deletedLog: [],
         failures: [],
         targetReports: new Map(),
         targetTotals: new Map(),
         phase: "analyzing",
-        analysis: { targetIndex: 0, targetCount: targets.length, targetName: "", messages: 0 },
+        analysis: { targetIndex: 0, targetCount: safeTargets.length, targetName: "", messages: 0 },
         deletionStartedAt: 0,
         skippedLog: 0,
         lastNotify: 0,
@@ -1222,85 +1269,121 @@ function TargetIcon({ target }: { target: Target; }) {
     );
 }
 
-function TargetRow({ target, checked, onToggle, count, counting }: {
+function TargetRow({ target, checked, onToggle, count, counting, locked, onToggleLock }: {
     target: Target;
     checked: boolean;
     onToggle(checked: boolean): void;
     count?: number | "error";
     counting: boolean;
+    locked: boolean;
+    onToggleLock(): void;
 }) {
     return (
-        <Checkbox
-            value={checked}
-            onChange={(_, value) => onToggle(value)}
-            size={20}
-        >
-            <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, padding: "1px 0" }}>
-                <TargetIcon target={target} />
-                <div style={{ minWidth: 0, lineHeight: 1.25, flex: 1 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-                        <span style={{ ...ellipsis, fontWeight: 500 }}>{target.name}</span>
-                        {target.badge && (
-                            <span style={{
-                                flex: "0 0 auto",
-                                padding: "0 5px",
-                                borderRadius: 6,
-                                fontSize: 10,
-                                fontWeight: 700,
-                                lineHeight: "16px",
-                                color: target.badge === "Ignoré" ? "var(--text-muted)" : "var(--status-danger)",
-                                background: target.badge === "Ignoré"
-                                    ? "var(--background-modifier-accent)"
-                                    : "color-mix(in srgb, var(--status-danger) 18%, transparent)"
-                            }}>
-                                {target.badge}
-                            </span>
-                        )}
-                        <span style={{ flex: 1 }} />
-                        {counting ? (
-                            <span style={{
-                                flex: "0 0 auto",
-                                fontSize: 11,
-                                color: "var(--text-muted)",
-                                fontStyle: "italic"
-                            }}>
-                                comptage…
-                            </span>
-                        ) : typeof count === "number" ? (
-                            <span
-                                title={`${count.toLocaleString("fr-FR")} de tes messages dans cette cible`}
-                                style={{
-                                    flex: "0 0 auto",
-                                    padding: "0 6px",
-                                    borderRadius: 6,
-                                    fontSize: 11,
-                                    fontWeight: 600,
-                                    lineHeight: "16px",
-                                    color: count > 0 ? "var(--text-normal)" : "var(--text-muted)",
-                                    background: count > 0
-                                        ? "color-mix(in srgb, var(--brand-500) 18%, transparent)"
-                                        : "var(--background-modifier-accent)"
-                                }}
-                            >
-                                {count.toLocaleString("fr-FR")} msg
-                            </span>
-                        ) : count === "error" ? (
-                            <span
-                                title="Nombre de messages indisponible"
-                                style={{ flex: "0 0 auto", fontSize: 11, color: "var(--text-muted)" }}
-                            >
-                                ?
-                            </span>
-                        ) : null}
-                    </div>
-                    {target.subtitle && (
-                        <div style={{ ...ellipsis, fontSize: 12, fontWeight: 400, color: "var(--text-muted)" }}>
-                            {target.subtitle}
+        <div style={{ display: "flex", alignItems: "center", gap: 4, minWidth: 0 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+                <Checkbox
+                    value={checked}
+                    onChange={(_, value) => onToggle(value)}
+                    size={20}
+                    disabled={locked}
+                >
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, padding: "1px 0", opacity: locked ? 0.7 : 1 }}>
+                        <TargetIcon target={target} />
+                        <div style={{ minWidth: 0, lineHeight: 1.25, flex: 1 }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+                                <span style={{ ...ellipsis, fontWeight: 500 }}>{target.name}</span>
+                                {target.badge && (
+                                    <span style={{
+                                        flex: "0 0 auto",
+                                        padding: "0 5px",
+                                        borderRadius: 6,
+                                        fontSize: 10,
+                                        fontWeight: 700,
+                                        lineHeight: "16px",
+                                        color: target.badge === "Ignoré" ? "var(--text-muted)" : "var(--status-danger)",
+                                        background: target.badge === "Ignoré"
+                                            ? "var(--background-modifier-accent)"
+                                            : "color-mix(in srgb, var(--status-danger) 18%, transparent)"
+                                    }}>
+                                        {target.badge}
+                                    </span>
+                                )}
+                                {locked && (
+                                    <span style={{
+                                        flex: "0 0 auto",
+                                        padding: "0 5px",
+                                        borderRadius: 6,
+                                        fontSize: 10,
+                                        fontWeight: 700,
+                                        lineHeight: "16px",
+                                        color: "var(--status-warning)",
+                                        background: "color-mix(in srgb, var(--status-warning) 18%, transparent)"
+                                    }}>
+                                        Protégé
+                                    </span>
+                                )}
+                                <span style={{ flex: 1 }} />
+                                {counting ? (
+                                    <span style={{
+                                        flex: "0 0 auto",
+                                        fontSize: 11,
+                                        color: "var(--text-muted)",
+                                        fontStyle: "italic"
+                                    }}>
+                                        comptage…
+                                    </span>
+                                ) : typeof count === "number" ? (
+                                    <span
+                                        title={`${count.toLocaleString("fr-FR")} de tes messages dans cette cible`}
+                                        style={{
+                                            flex: "0 0 auto",
+                                            padding: "0 6px",
+                                            borderRadius: 6,
+                                            fontSize: 11,
+                                            fontWeight: 600,
+                                            lineHeight: "16px",
+                                            color: count > 0 ? "var(--text-normal)" : "var(--text-muted)",
+                                            background: count > 0
+                                                ? "color-mix(in srgb, var(--brand-500) 18%, transparent)"
+                                                : "var(--background-modifier-accent)"
+                                        }}
+                                    >
+                                        {count.toLocaleString("fr-FR")} msg
+                                    </span>
+                                ) : count === "error" ? (
+                                    <span
+                                        title="Nombre de messages indisponible"
+                                        style={{ flex: "0 0 auto", fontSize: 11, color: "var(--text-muted)" }}
+                                    >
+                                        ?
+                                    </span>
+                                ) : null}
+                            </div>
+                            {target.subtitle && (
+                                <div style={{ ...ellipsis, fontSize: 12, fontWeight: 400, color: "var(--text-muted)" }}>
+                                    {target.subtitle}
+                                </div>
+                            )}
                         </div>
-                    )}
-                </div>
+                    </div>
+                </Checkbox>
             </div>
-        </Checkbox>
+            <TextButton
+                variant="link"
+                onClick={onToggleLock}
+                title={locked
+                    ? "Retirer la protection : cette conversation pourra à nouveau être sélectionnée"
+                    : "Protéger : ne jamais supprimer les messages de cette conversation"}
+                style={{
+                    flex: "0 0 auto",
+                    fontSize: 11,
+                    padding: "2px 4px",
+                    color: locked ? "var(--status-warning)" : "var(--text-muted)"
+                }}
+            >
+                {locked ? "Déprotéger" : "Protéger"}
+            </TextButton>
+        </div>
     );
 }
 
@@ -1326,6 +1409,18 @@ function SupAllModal(props: RenderModalProps) {
         return initial;
     });
     const [countingIds, setCountingIds] = React.useState<Set<string>>(() => new Set());
+    /** Conversations the user protected: never selected, never purged. */
+    const [lockedIds, setLockedIds] = React.useState<Set<string>>(() => new Set(protectedTargetIds));
+
+    React.useEffect(() => {
+        let alive = true;
+
+        void loadProtectedTargets().then(ids => {
+            if (alive) setLockedIds(new Set(ids));
+        });
+
+        return () => { alive = false; };
+    }, []);
 
     const { guilds, friends, blocked, groups } = React.useMemo(() => buildTargetLists(), []);
 
@@ -1356,15 +1451,15 @@ function SupAllModal(props: RenderModalProps) {
         ...friends.filter(target => selectedFriends.has(target.id)),
         ...groups.filter(target => selectedGroups.has(target.id)),
         ...blocked.filter(target => selectedBlocked.has(target.id))
-    ];
+    ].filter(target => !lockedIds.has(target.id));
 
     const totalSelected = targets.length;
 
     function selectAll() {
-        setSelectedGuilds(new Set(guilds.map(target => target.id)));
-        setSelectedFriends(new Set(friends.map(target => target.id)));
-        setSelectedGroups(new Set(groups.map(target => target.id)));
-        setSelectedBlocked(new Set(blocked.map(target => target.id)));
+        setSelectedGuilds(new Set(guilds.filter(target => !lockedIds.has(target.id)).map(target => target.id)));
+        setSelectedFriends(new Set(friends.filter(target => !lockedIds.has(target.id)).map(target => target.id)));
+        setSelectedGroups(new Set(groups.filter(target => !lockedIds.has(target.id)).map(target => target.id)));
+        setSelectedBlocked(new Set(blocked.filter(target => !lockedIds.has(target.id)).map(target => target.id)));
     }
 
     function clearAll() {
@@ -1372,6 +1467,33 @@ function SupAllModal(props: RenderModalProps) {
         setSelectedFriends(new Set());
         setSelectedGroups(new Set());
         setSelectedBlocked(new Set());
+    }
+
+    function toggleLock(id: string) {
+        const next = new Set(lockedIds);
+
+        if (next.has(id)) {
+            next.delete(id);
+        } else {
+            next.add(id);
+
+            // Protecting a conversation immediately removes it from the selection.
+            const remove = (previous: Set<string>) => {
+                if (!previous.has(id)) return previous;
+                const updated = new Set(previous);
+                updated.delete(id);
+                return updated;
+            };
+
+            setSelectedGuilds(remove);
+            setSelectedFriends(remove);
+            setSelectedGroups(remove);
+            setSelectedBlocked(remove);
+        }
+
+        setLockedIds(next);
+        protectedTargetIds = next;
+        void saveProtectedTargets(next);
     }
 
     const categories = [
@@ -1490,7 +1612,9 @@ function SupAllModal(props: RenderModalProps) {
                         variant="secondary"
                         onClick={() => active.setSelected(previous => {
                             const next = new Set(previous);
-                            visible.forEach(target => next.add(target.id));
+                            visible.forEach(target => {
+                                if (!lockedIds.has(target.id)) next.add(target.id);
+                            });
                             return next;
                         })}
                     >
@@ -1533,6 +1657,8 @@ function SupAllModal(props: RenderModalProps) {
                                 checked={active.selected.has(target.id)}
                                 count={counts.get(target.id)}
                                 counting={countingIds.has(target.id)}
+                                locked={lockedIds.has(target.id)}
+                                onToggleLock={() => toggleLock(target.id)}
                                 onToggle={checked => active.setSelected(previous => {
                                     const next = new Set(previous);
                                     if (checked) next.add(target.id);
@@ -1707,6 +1833,7 @@ function SupAllModal(props: RenderModalProps) {
         );
     } else if (phase === "confirm") {
         title = "SupAll — confirmation";
+        const preview = targets.slice(0, 15);
         content = (
             <>
                 <Paragraph>
@@ -1718,6 +1845,41 @@ function SupAllModal(props: RenderModalProps) {
                     <li>{selectedGroups.size} groupe(s)</li>
                     {blocked.length > 0 && <li>{selectedBlocked.size} conversation(s) avec des personnes bloquées/ignorées</li>}
                 </ul>
+                <div style={{
+                    maxHeight: 170,
+                    overflowY: "auto",
+                    border: "1px solid var(--background-modifier-accent)",
+                    borderRadius: 8,
+                    padding: "6px 8px",
+                    marginBottom: 10,
+                    fontSize: 13
+                }}>
+                    {preview.map(target => {
+                        const value = counts.get(target.id);
+                        return (
+                            <div key={target.id} style={{ padding: "2px 0" }}>
+                                {target.name}
+                                {target.subtitle ? <span style={{ color: "var(--text-muted)" }}> · {target.subtitle}</span> : null}
+                                <span style={{ color: "var(--text-muted)" }}>
+                                    {" — "}
+                                    {typeof value === "number" ? `${value.toLocaleString("fr-FR")} msg` : "?"}
+                                </span>
+                            </div>
+                        );
+                    })}
+                    {targets.length > preview.length && (
+                        <div style={{ color: "var(--text-muted)", paddingTop: 4 }}>
+                            … et {targets.length - preview.length} autre(s) conversation(s).
+                        </div>
+                    )}
+                </div>
+                {lockedIds.size > 0 && (
+                    <Paragraph>
+                        <strong>{lockedIds.size}</strong> conversation(s) <strong>protégée(s)</strong> ne sera/seront
+                        pas touchée(s), même si tu as coché « Tout sélectionner ». Tu peux les déprotéger
+                        depuis la liste avec le bouton « Déprotéger ».
+                    </Paragraph>
+                )}
                 <Paragraph>
                     Cette action est <strong>irréversible</strong>.
                     Les images et fichiers attachés à tes messages seront supprimés en même temps.
@@ -1773,6 +1935,9 @@ function SupAllModal(props: RenderModalProps) {
                 <Paragraph>
                     {totalSelected} cible(s) sélectionnée(s). Les conversations avec des personnes
                     bloquées ou ignorées apparaissent dans l'onglet dédié.
+                    {lockedIds.size > 0
+                        ? ` ${lockedIds.size} conversation(s) protégée(s) sont exclues de la sélection et de « Tout sélectionner ».`
+                        : " Utilise « Protéger » pour empêcher toute suppression dans une conversation."}
                 </Paragraph>
             </>
         );
