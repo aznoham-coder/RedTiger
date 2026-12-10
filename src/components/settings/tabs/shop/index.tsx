@@ -11,28 +11,41 @@ import { Button, LinkButton } from "@components/Button";
 import { Card } from "@components/Card";
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
-import { CloudDownloadIcon, PaintbrushIcon, SearchIcon } from "@components/Icons";
+import {
+    CloudDownloadIcon,
+    EyeIcon,
+    GithubIcon,
+    PaintbrushIcon,
+    SearchIcon,
+    StarFilled
+} from "@components/Icons";
 import { Link } from "@components/Link";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { classNameFactory } from "@utils/css";
-import { React, Select, showToast, TextInput, useMemo, useState } from "@webpack/common";
+import { ReactDOM, Select, showToast, TextInput, useEffect, useMemo, useState } from "@webpack/common";
 
-// The catalogue is bundled so the shop is usable even without a network connection.
-// The refresh button fetches a newer version from the repository when available.
-import bundledCatalog from "../../../../../themes/store.json";
+// Both catalogues are bundled so the shop keeps working without a network connection.
+// The refresh button fetches newer versions from the repository when available.
+import bundledBetterDiscordCatalog from "../../../../../themes/store.json";
+import bundledGithubCatalog from "../../../../../themes/github-store.json";
 
 const cl = classNameFactory("vc-shop-");
 
-const CATALOG_URLS = [
+const BETTERDISCORD_URL = "https://betterdiscord.app/themes";
+
+const BETTERDISCORD_CATALOG_URLS = [
     "https://raw.githubusercontent.com/aznoham-coder/RedTiger/main/themes/store.json",
     "https://cdn.jsdelivr.net/gh/aznoham-coder/RedTiger@main/themes/store.json"
 ];
 
-const BETTERDISCORD_URL = "https://betterdiscord.app/themes";
+const GITHUB_CATALOG_URLS = [
+    "https://raw.githubusercontent.com/aznoham-coder/RedTiger/main/themes/github-store.json",
+    "https://cdn.jsdelivr.net/gh/aznoham-coder/RedTiger@main/themes/github-store.json"
+];
 
-interface ShopTheme {
+interface BetterDiscordTheme {
     id: number;
     name: string;
     description: string;
@@ -47,28 +60,111 @@ interface ShopTheme {
     createdAt: number;
 }
 
-interface ShopCatalog {
+interface BetterDiscordCatalog {
     generatedAt: string;
     source: string;
     count: number;
-    themes: ShopTheme[];
+    themes: BetterDiscordTheme[];
 }
 
-type SortKey = "downloads" | "likes" | "name" | "recent";
+interface GithubTheme {
+    id: string;
+    name: string;
+    description: string;
+    author: string;
+    repository: string;
+    pageUrl: string;
+    installUrl: string;
+    cssPath: string;
+    branch: string;
+    stars: number;
+    forks: number;
+    watchers: number;
+    issues: number;
+    language: string;
+    license: string;
+    tags: string[];
+    thumbnail?: string;
+    images?: string[];
+    createdAt: number;
+    updatedAt: number;
+    archived: boolean;
+}
 
-const SORT_OPTIONS: Array<{ label: string; value: SortKey; default?: boolean; }> = [
-    { label: "Les plus téléchargés", value: "downloads", default: true },
+interface GithubCatalog {
+    generatedAt: string;
+    source: string;
+    count: number;
+    themes: GithubTheme[];
+}
+
+interface CatalogState {
+    betterdiscord: BetterDiscordCatalog;
+    github: GithubCatalog;
+}
+
+type ThemeSource = "betterdiscord" | "github";
+
+interface ShopTheme {
+    key: string;
+    kind: ThemeSource;
+    name: string;
+    description: string;
+    author: string;
+    tags: string[];
+    version?: string;
+    language?: string;
+    license?: string;
+    installUrl?: string;
+    pageUrl: string;
+    images: string[];
+    thumbnail?: string;
+    downloads?: number;
+    likes: number;
+    stars?: number;
+    forks?: number;
+    watchers?: number;
+    issues?: number;
+    createdAt: number;
+    updatedAt?: number;
+}
+
+type SortKey = "popular" | "likes" | "name" | "recent";
+
+interface SortOption {
+    label: string;
+    value: SortKey;
+    default?: boolean;
+}
+
+const BETTERDISCORD_SORT_OPTIONS: SortOption[] = [
+    { label: "Les plus téléchargés", value: "popular", default: true },
     { label: "Les plus aimés", value: "likes" },
     { label: "Nom (A → Z)", value: "name" },
     { label: "Les plus récents", value: "recent" }
 ];
 
-const LOCAL_CATALOG = bundledCatalog as unknown as ShopCatalog;
+const GITHUB_SORT_OPTIONS: SortOption[] = [
+    { label: "Les plus étoilés", value: "popular", default: true },
+    { label: "Les plus forké", value: "likes" },
+    { label: "Nom (A → Z)", value: "name" },
+    { label: "Mis à jour récemment", value: "recent" }
+];
 
-function isCatalog(value: unknown): value is ShopCatalog {
+const SOURCE_LABELS: Record<ThemeSource, string> = {
+    betterdiscord: "BetterDiscord",
+    github: "GitHub"
+};
+
+const LOCAL_CATALOG: CatalogState = {
+    betterdiscord: bundledBetterDiscordCatalog as unknown as BetterDiscordCatalog,
+    github: bundledGithubCatalog as unknown as GithubCatalog
+};
+
+function isBetterDiscordCatalog(value: unknown): value is BetterDiscordCatalog {
     if (!value || typeof value !== "object") return false;
 
-    const candidate = value as Partial<ShopCatalog>;
+    const candidate = value as Partial<BetterDiscordCatalog>;
     return Array.isArray(candidate.themes)
         && candidate.themes.length > 0
         && candidate.themes.every(theme =>
@@ -76,6 +172,20 @@ function isCatalog(value: unknown): value is ShopCatalog {
             && typeof theme.name === "string"
             && typeof theme.url === "string"
             && /^https:\/\/\S+\.css(?:\?\S*)?$/i.test(theme.url)
+        );
+}
+
+function isGithubCatalog(value: unknown): value is GithubCatalog {
+    if (!value || typeof value !== "object") return false;
+
+    const candidate = value as Partial<GithubCatalog>;
+    return Array.isArray(candidate.themes)
+        && candidate.themes.length > 0
+        && candidate.themes.every(theme =>
+            !!theme
+            && typeof theme.name === "string"
+            && typeof theme.pageUrl === "string"
+            && /^https:\/\/github\.com\/\S+$/i.test(theme.pageUrl)
         );
 }
 
@@ -94,6 +204,67 @@ function isThemeUrl(value: string) {
     }
 }
 
+function uniqueImages(images: Array<string | undefined>) {
+    const seen = new Set<string>();
+    const result: string[] = [];
+
+    for (const image of images) {
+        if (!image || !/^https?:\/\//i.test(image) || seen.has(image)) continue;
+        seen.add(image);
+        result.push(image);
+    }
+
+    return result;
+}
+
+function fromBetterDiscord(theme: BetterDiscordTheme): ShopTheme {
+    const images = uniqueImages([theme.thumbnail]);
+
+    return {
+        key: `betterdiscord:${theme.id}`,
+        kind: "betterdiscord",
+        name: theme.name,
+        description: theme.description,
+        author: theme.author,
+        tags: theme.tags ?? [],
+        version: theme.version,
+        installUrl: theme.url,
+        pageUrl: `${BETTERDISCORD_URL}/${encodeURIComponent(theme.name)}`,
+        images,
+        thumbnail: images[0],
+        downloads: theme.downloads,
+        likes: theme.likes,
+        createdAt: theme.createdAt
+    };
+}
+
+function fromGithub(theme: GithubTheme): ShopTheme {
+    const installUrl = theme.installUrl?.trim() || undefined;
+    const images = uniqueImages([theme.thumbnail, ...(theme.images ?? [])]);
+
+    return {
+        key: `github:${theme.repository}`,
+        kind: "github",
+        name: theme.name,
+        description: theme.description,
+        author: theme.author || theme.repository.split("/")[0],
+        tags: theme.tags ?? [],
+        language: theme.language,
+        license: theme.license,
+        installUrl,
+        pageUrl: theme.pageUrl,
+        images,
+        thumbnail: images[0],
+        likes: theme.stars ?? 0,
+        stars: theme.stars ?? 0,
+        forks: theme.forks ?? 0,
+        watchers: theme.watchers ?? 0,
+        issues: theme.issues ?? 0,
+        createdAt: theme.createdAt,
+        updatedAt: theme.updatedAt
+    };
+}
+
 const compactNumber = new Intl.NumberFormat("fr-FR", { notation: "compact", maximumFractionDigits: 1 });
 const fullNumber = new Intl.NumberFormat("fr-FR");
 
@@ -103,7 +274,13 @@ function formatCount(value: number) {
 
 function formatDate(value: string) {
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "date inconnue" : date.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+    return Number.isNaN(date.getTime())
+        ? "date inconnue"
+        : date.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+}
+
+function themeTimestamp(theme: ShopTheme) {
+    return theme.updatedAt ?? theme.createdAt;
 }
 
 interface ShopCardProps {
@@ -111,12 +288,22 @@ interface ShopCardProps {
     installed: boolean;
     onInstall: (theme: ShopTheme) => void;
     onUninstall: (theme: ShopTheme) => void;
+    onPreview: (theme: ShopTheme) => void;
 }
 
-function ShopCard({ theme, installed, onInstall, onUninstall }: ShopCardProps) {
+function ShopCard({ theme, installed, onInstall, onUninstall, onPreview }: ShopCardProps) {
+    const hasImages = theme.images.length > 0;
+    const isGithub = theme.kind === "github";
+
     return (
         <article className={cl("card", installed && "card-installed")}>
-            <div className={cl("thumb")}>
+            <button
+                type="button"
+                className={cl("thumb", !hasImages && "thumb-static")}
+                onClick={() => hasImages && onPreview(theme)}
+                aria-label={hasImages ? `Aperçu de ${theme.name}` : undefined}
+                tabIndex={hasImages ? 0 : -1}
+            >
                 <div className={cl("thumb-fallback")} aria-hidden>
                     <PaintbrushIcon width={32} height={32} />
                 </div>
@@ -132,23 +319,66 @@ function ShopCard({ theme, installed, onInstall, onUninstall }: ShopCardProps) {
                         }}
                     />
                 )}
+                {hasImages && (
+                    <span className={cl("thumb-hint")}>
+                        <EyeIcon width={16} height={16} />
+                        Aperçu
+                    </span>
+                )}
                 {installed && <span className={cl("badge", "badge-installed")}>Installé</span>}
-                <span className={cl("badge", "badge-downloads")} title={`${fullNumber.format(theme.downloads)} téléchargements`}>
-                    <CloudDownloadIcon width={14} height={14} />
-                    {formatCount(theme.downloads)}
+                <span className={cl("badge", "badge-source", `badge-source-${theme.kind}`)}>
+                    {isGithub && <GithubIcon width={13} height={13} />}
+                    {SOURCE_LABELS[theme.kind]}
                 </span>
-            </div>
+                <span
+                    className={cl("badge", "badge-metric")}
+                    title={isGithub
+                        ? `${fullNumber.format(theme.stars ?? 0)} étoiles GitHub`
+                        : `${fullNumber.format(theme.downloads ?? 0)} téléchargements`}
+                >
+                    {isGithub ? <StarFilled width={14} height={14} /> : <CloudDownloadIcon width={14} height={14} />}
+                    {formatCount(isGithub ? theme.stars ?? 0 : theme.downloads ?? 0)}
+                </span>
+                {theme.images.length > 1 && (
+                    <span className={cl("badge", "badge-preview")} title={`${theme.images.length} captures disponibles`}>
+                        <EyeIcon width={13} height={13} />
+                        {theme.images.length}
+                    </span>
+                )}
+            </button>
 
             <div className={cl("body")}>
                 <div className={cl("title-row")}>
                     <Heading tag="h3" className={cl("title")}>{theme.name}</Heading>
-                    {theme.version && <span className={cl("version")}>v{theme.version}</span>}
+                    {isGithub
+                        ? theme.language && <span className={cl("version")}>{theme.language}</span>
+                        : theme.version && <span className={cl("version")}>v{theme.version}</span>}
                 </div>
 
                 <div className={cl("author")}>
                     par <strong>{theme.author || "Inconnu"}</strong>
                     <span className={cl("dot")}>·</span>
-                    <span title={`${fullNumber.format(theme.likes)} mentions J'aime`}>{formatCount(theme.likes)} ♥</span>
+                    {isGithub
+                        ? (
+                            <>
+                                <span title={`${fullNumber.format(theme.stars ?? 0)} étoiles GitHub`}>
+                                    {formatCount(theme.stars ?? 0)} ★
+                                </span>
+                                {(theme.forks ?? 0) > 0 && (
+                                    <>
+                                        <span className={cl("dot")}>·</span>
+                                        <span title={`${fullNumber.format(theme.forks ?? 0)} forks`}>
+                                            {formatCount(theme.forks ?? 0)} forks
+                                        </span>
+                                    </>
+                                )}
+                            </>
+                        )
+                        : (
+                            <span title={`${fullNumber.format(theme.likes)} mentions J'aime`}>
+                                {formatCount(theme.likes)} ♥
+                            </span>
+                        )}
                 </div>
 
                 <Paragraph className={cl("description")}>{theme.description || "Aucune description fournie."}</Paragraph>
@@ -165,16 +395,25 @@ function ShopCard({ theme, installed, onInstall, onUninstall }: ShopCardProps) {
                     <Button
                         size="small"
                         variant={installed ? "dangerSecondary" : "primary"}
+                        disabled={!installed && !theme.installUrl}
+                        title={!installed && !theme.installUrl
+                            ? "Aucun fichier CSS installable n'a été trouvé dans ce dépôt."
+                            : undefined}
                         onClick={() => installed ? onUninstall(theme) : onInstall(theme)}
                     >
-                        {installed ? "Supprimer" : "Installer"}
+                        {installed ? "Supprimer" : theme.installUrl ? "Installer" : "Indisponible"}
                     </Button>
+                    {hasImages && (
+                        <Button size="small" variant="secondary" onClick={() => onPreview(theme)}>
+                            Aperçu
+                        </Button>
+                    )}
                     <LinkButton
                         size="small"
-                        href={`${BETTERDISCORD_URL}/${encodeURIComponent(theme.name)}`}
-                        title="Ouvrir la page du thème sur betterdiscord.app"
+                        href={theme.pageUrl}
+                        title={isGithub ? "Ouvrir le dépôt GitHub" : "Ouvrir la page du thème sur betterdiscord.app"}
                     >
-                        Détails
+                        {isGithub ? "GitHub" : "Détails"}
                     </LinkButton>
                 </div>
             </div>
@@ -182,24 +421,202 @@ function ShopCard({ theme, installed, onInstall, onUninstall }: ShopCardProps) {
     );
 }
 
+interface LightboxProps {
+    theme: ShopTheme;
+    index: number;
+    installed: boolean;
+    onIndex: (index: number) => void;
+    onClose: () => void;
+    onInstall: (theme: ShopTheme) => void;
+    onUninstall: (theme: ShopTheme) => void;
+}
+
+function Lightbox({ theme, index, installed, onIndex, onClose, onInstall, onUninstall }: LightboxProps) {
+    const { images } = theme;
+    const total = images.length;
+
+    useEffect(() => {
+        function onKeyDown(event: KeyboardEvent) {
+            if (event.key === "Escape") {
+                event.preventDefault();
+                onClose();
+            } else if (event.key === "ArrowRight" && total > 1) {
+                event.preventDefault();
+                onIndex((index + 1) % total);
+            } else if (event.key === "ArrowLeft" && total > 1) {
+                event.preventDefault();
+                onIndex((index - 1 + total) % total);
+            }
+        }
+
+        document.addEventListener("keydown", onKeyDown);
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+
+        return () => {
+            document.removeEventListener("keydown", onKeyDown);
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [index, total, onClose, onIndex]);
+
+    if (total === 0) return null;
+
+    const isGithub = theme.kind === "github";
+
+    return ReactDOM.createPortal(
+        <div
+            className={cl("lightbox")}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Aperçu de ${theme.name}`}
+            onMouseDown={event => {
+                if (event.target === event.currentTarget) onClose();
+            }}
+        >
+            <div className={cl("lightbox-panel")}>
+                <div className={cl("lightbox-head")}>
+                    <div className={cl("lightbox-heading")}>
+                        <Heading tag="h2" className={cl("lightbox-title")}>{theme.name}</Heading>
+                        <div className={cl("lightbox-sub")}>
+                            par {theme.author || "Inconnu"}
+                            <span className={cl("dot")}>·</span>
+                            {SOURCE_LABELS[theme.kind]}
+                            <span className={cl("dot")}>·</span>
+                            {index + 1} / {total}
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        className={cl("lightbox-close")}
+                        onClick={onClose}
+                        aria-label="Fermer l'aperçu"
+                        title="Fermer (Échap)"
+                    >
+                        ×
+                    </button>
+                </div>
+
+                <div className={cl("lightbox-stage")}>
+                    <div className={cl("lightbox-fallback")} aria-hidden>
+                        <PaintbrushIcon width={48} height={48} />
+                    </div>
+                    <img
+                        className={cl("lightbox-image")}
+                        src={images[index]}
+                        alt={`Aperçu ${index + 1} de ${theme.name}`}
+                        onError={event => {
+                            event.currentTarget.style.visibility = "hidden";
+                        }}
+                    />
+                    {total > 1 && (
+                        <button
+                            type="button"
+                            className={cl("lightbox-nav", "lightbox-prev")}
+                            onClick={() => onIndex((index - 1 + total) % total)}
+                            aria-label="Image précédente"
+                            title="Image précédente (←)"
+                        >
+                            ‹
+                        </button>
+                    )}
+                    {total > 1 && (
+                        <button
+                            type="button"
+                            className={cl("lightbox-nav", "lightbox-next")}
+                            onClick={() => onIndex((index + 1) % total)}
+                            aria-label="Image suivante"
+                            title="Image suivante (→)"
+                        >
+                            ›
+                        </button>
+                    )}
+                </div>
+
+                {total > 1 && (
+                    <div className={cl("lightbox-thumbs")}>
+                        {images.map((image, imageIndex) => (
+                            <button
+                                key={`${image}-${imageIndex}`}
+                                type="button"
+                                className={cl("lightbox-thumb", imageIndex === index && "lightbox-thumb-active")}
+                                onClick={() => onIndex(imageIndex)}
+                                aria-label={`Image ${imageIndex + 1}`}
+                                aria-current={imageIndex === index}
+                            >
+                                <img src={image} alt="" loading="lazy" decoding="async" />
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                <div className={cl("lightbox-foot")}>
+                    <span className={cl("lightbox-hint")}>
+                        {total > 1 ? "← → pour naviguer · Échap pour fermer" : "Échap pour fermer"}
+                    </span>
+                    <div className={cl("lightbox-actions")}>
+                        {theme.installUrl
+                            ? (
+                                <Button
+                                    size="small"
+                                    variant={installed ? "dangerSecondary" : "primary"}
+                                    onClick={() => installed ? onUninstall(theme) : onInstall(theme)}
+                                >
+                                    {installed ? "Supprimer" : "Installer"}
+                                </Button>
+                            )
+                            : (
+                                <span className={cl("lightbox-unavailable")}>
+                                    Aucun fichier CSS installable détecté
+                                </span>
+                            )}
+                        <LinkButton size="small" href={theme.pageUrl}>
+                            {isGithub ? "Ouvrir GitHub" : "Voir sur BetterDiscord"}
+                        </LinkButton>
+                    </div>
+                </div>
+            </div>
+        </div>,
+        document.body
+    );
+}
+
 function ShopTab() {
     const settings = useSettings(["themeLinks"]);
 
-    const [catalog, setCatalog] = useState<ShopCatalog>(LOCAL_CATALOG);
+    const [catalog, setCatalog] = useState<CatalogState>(LOCAL_CATALOG);
+    const [source, setSource] = useState<"all" | ThemeSource>("all");
     const [query, setQuery] = useState("");
-    const [sort, setSort] = useState<SortKey>("downloads");
+    const [sort, setSort] = useState<SortKey>("popular");
     const [selectedTags, setSelectedTags] = useState<string[]>([]);
     const [onlyInstalled, setOnlyInstalled] = useState(false);
     const [manualUrl, setManualUrl] = useState("");
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [preview, setPreview] = useState<{ theme: ShopTheme; index: number; } | null>(null);
 
     const installedLinks = new Set(settings.themeLinks.map(normalizeLink));
     const installedCount = settings.themeLinks.length;
 
+    const allThemes = useMemo(() => [
+        ...catalog.betterdiscord.themes.map(fromBetterDiscord),
+        ...catalog.github.themes.map(fromGithub)
+    ], [catalog]);
+
+    const sourceThemes = useMemo(
+        () => source === "all" ? allThemes : allThemes.filter(theme => theme.kind === source),
+        [allThemes, source]
+    );
+
+    const betterDiscordCount = catalog.betterdiscord.themes.length;
+    const githubCount = catalog.github.themes.length;
+    const githubInstallableCount = useMemo(
+        () => catalog.github.themes.filter(theme => !!theme.installUrl?.trim()).length,
+        [catalog.github]
+    );
+
     const tagOptions = useMemo(() => {
         const counts = new Map<string, number>();
-        for (const theme of catalog.themes) {
+        for (const theme of sourceThemes) {
             for (const tag of theme.tags) {
                 counts.set(tag, (counts.get(tag) ?? 0) + 1);
             }
@@ -208,13 +625,13 @@ function ShopTab() {
         return [...counts.entries()]
             .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
             .slice(0, 24);
-    }, [catalog]);
+    }, [sourceThemes]);
 
     const themes = useMemo(() => {
         const needle = query.trim().toLowerCase();
 
-        const filtered = catalog.themes.filter(theme => {
-            const isThemeInstalled = installedLinks.has(normalizeLink(theme.url));
+        const filtered = sourceThemes.filter(theme => {
+            const isThemeInstalled = !!theme.installUrl && installedLinks.has(normalizeLink(theme.installUrl));
             if (onlyInstalled && !isThemeInstalled) return false;
             if (selectedTags.length > 0 && !selectedTags.every(tag => theme.tags.includes(tag))) return false;
             if (!needle) return true;
@@ -228,26 +645,39 @@ function ShopTab() {
         return filtered.sort((a, b) => {
             switch (sort) {
                 case "likes":
-                    return b.likes - a.likes || b.downloads - a.downloads;
+                    if (source === "github") return (b.forks ?? 0) - (a.forks ?? 0) || (b.stars ?? 0) - (a.stars ?? 0);
+                    return b.likes - a.likes || (b.downloads ?? 0) - (a.downloads ?? 0);
                 case "name":
                     return a.name.localeCompare(b.name, "fr-FR");
                 case "recent":
-                    return b.createdAt - a.createdAt;
+                    return themeTimestamp(b) - themeTimestamp(a);
                 default:
-                    return b.downloads - a.downloads;
+                    if (source === "github") return (b.stars ?? 0) - (a.stars ?? 0);
+                    return (b.downloads ?? b.stars ?? 0) - (a.downloads ?? a.stars ?? 0);
             }
         });
-    }, [catalog, query, sort, selectedTags, onlyInstalled, settings.themeLinks]);
+    }, [sourceThemes, query, sort, selectedTags, onlyInstalled, source, settings.themeLinks]);
+
+    function isInstalled(theme: ShopTheme) {
+        return !!theme.installUrl && installedLinks.has(normalizeLink(theme.installUrl));
+    }
 
     function install(theme: ShopTheme) {
-        if (installedLinks.has(normalizeLink(theme.url))) return;
+        if (!theme.installUrl) {
+            showToast({ text: "Ce dépôt ne fournit aucun fichier CSS installable.", variant: "critical" });
+            return;
+        }
 
-        settings.themeLinks = [...settings.themeLinks, theme.url];
+        if (isInstalled(theme)) return;
+
+        settings.themeLinks = [...settings.themeLinks, theme.installUrl];
         showToast({ text: `« ${theme.name} » a été installé et appliqué.`, variant: "success" });
     }
 
     function uninstall(theme: ShopTheme) {
-        const target = normalizeLink(theme.url);
+        if (!theme.installUrl) return;
+
+        const target = normalizeLink(theme.installUrl);
         const next = settings.themeLinks.filter(link => normalizeLink(link) !== target);
 
         if (next.length === settings.themeLinks.length) return;
@@ -275,39 +705,69 @@ function ShopTab() {
         showToast({ text: "Thème ajouté et appliqué.", variant: "success" });
     }
 
+    async function fetchCatalog<T>(urls: string[], validate: (value: unknown) => value is T): Promise<T | null> {
+        for (const url of urls) {
+            try {
+                const response = await fetch(url, { cache: "no-store" });
+                if (!response.ok) continue;
+
+                const data = await response.json();
+                if (validate(data)) return data;
+            } catch {
+                // Try the next mirror.
+            }
+        }
+
+        return null;
+    }
+
     async function refresh() {
         if (refreshing) return;
 
         setRefreshing(true);
         setError(null);
 
-        let lastError: unknown;
-        for (const url of CATALOG_URLS) {
-            try {
-                const response = await fetch(url, { cache: "no-store" });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-                const data = await response.json();
-                if (!isCatalog(data)) throw new Error("Catalogue invalide");
-
-                setCatalog(data);
-                setRefreshing(false);
-                showToast({ text: `Catalogue mis à jour : ${data.themes.length} thèmes.`, variant: "success" });
-                return;
-            } catch (e) {
-                lastError = e;
-            }
-        }
+        const [betterdiscord, github] = await Promise.all([
+            fetchCatalog(BETTERDISCORD_CATALOG_URLS, isBetterDiscordCatalog),
+            fetchCatalog(GITHUB_CATALOG_URLS, isGithubCatalog)
+        ]);
 
         setRefreshing(false);
-        setError(String(lastError ?? "Erreur inconnue"));
-        showToast({ text: "Impossible de rafraîchir le catalogue. Vérifie ta connexion.", variant: "critical" });
+
+        if (!betterdiscord && !github) {
+            setError("Impossible de joindre les catalogues en ligne.");
+            showToast({ text: "Impossible de rafraîchir les catalogues. Vérifie ta connexion.", variant: "critical" });
+            return;
+        }
+
+        setCatalog(current => ({
+            betterdiscord: betterdiscord ?? current.betterdiscord,
+            github: github ?? current.github
+        }));
+
+        const parts = [
+            betterdiscord && `${betterdiscord.themes.length} BetterDiscord`,
+            github && `${github.themes.length} GitHub`
+        ].filter(Boolean);
+
+        showToast({ text: `Catalogues mis à jour : ${parts.join(" et ")} thèmes.`, variant: "success" });
+    }
+
+    function changeSource(nextSource: "all" | ThemeSource) {
+        setSource(nextSource);
+        setSelectedTags([]);
+        setSort("popular");
     }
 
     function toggleTag(tag: string) {
         setSelectedTags(current => current.includes(tag)
             ? current.filter(value => value !== tag)
             : [...current, tag]);
+    }
+
+    function openPreview(theme: ShopTheme) {
+        if (theme.images.length === 0) return;
+        setPreview({ theme, index: 0 });
     }
 
     if (IS_USERSCRIPT) {
@@ -331,19 +791,52 @@ function ShopTab() {
                         <div>
                             <Heading className={Margins.bottom8}>Boutique de thèmes</Heading>
                             <Paragraph>
-                                Parcours le catalogue de <Link href={BETTERDISCORD_URL}>betterdiscord.app</Link> et installe
-                                un thème en un clic. Les thèmes sont ajoutés à tes thèmes en ligne et s'appliquent immédiatement.
+                                Parcours les catalogues <Link href={BETTERDISCORD_URL}>BetterDiscord</Link> et{" "}
+                                <Link href="https://github.com/topics/discord-theme">GitHub</Link>, puis installe un thème
+                                en un clic. Les thèmes sont ajoutés à tes thèmes en ligne et s'appliquent immédiatement.
                             </Paragraph>
                         </div>
                         <div className={cl("stats")}>
-                            <span><strong>{catalog.themes.length}</strong> thèmes</span>
+                            <span><strong>{allThemes.length}</strong> thèmes</span>
                             <span><strong>{installedCount}</strong> installés</span>
                         </div>
                     </Flex>
                     <div className={cl("meta")}>
-                        Catalogue du {formatDate(catalog.generatedAt)} · les liens pointent vers des fichiers CSS épinglés à un commit.
+                        BetterDiscord : {betterDiscordCount} thèmes, catalogue du {formatDate(catalog.betterdiscord.generatedAt)}
+                        {" · "}
+                        GitHub : {githubCount} thèmes ({githubInstallableCount} installables), catalogue du {formatDate(catalog.github.generatedAt)}
                     </div>
                 </Card>
+
+                <div className={cl("source-bar")}>
+                    <span className={cl("source-label")}>Source</span>
+                    <button
+                        type="button"
+                        className={cl("chip", "chip-source", source === "all" && "chip-active")}
+                        onClick={() => changeSource("all")}
+                    >
+                        Tout
+                        <span className={cl("chip-count")}>{allThemes.length}</span>
+                    </button>
+                    <button
+                        type="button"
+                        className={cl("chip", "chip-source", source === "betterdiscord" && "chip-active")}
+                        onClick={() => changeSource("betterdiscord")}
+                    >
+                        <PaintbrushIcon width={14} height={14} />
+                        BetterDiscord
+                        <span className={cl("chip-count")}>{betterDiscordCount}</span>
+                    </button>
+                    <button
+                        type="button"
+                        className={cl("chip", "chip-source", source === "github" && "chip-active")}
+                        onClick={() => changeSource("github")}
+                    >
+                        <GithubIcon width={14} height={14} />
+                        GitHub
+                        <span className={cl("chip-count")}>{githubCount}</span>
+                    </button>
+                </div>
 
                 <div className={cl("toolbar")}>
                     <TextInput
@@ -358,7 +851,7 @@ function ShopTab() {
                     <Select
                         className={cl("sort")}
                         placeholder="Trier par"
-                        options={SORT_OPTIONS}
+                        options={source === "github" ? GITHUB_SORT_OPTIONS : BETTERDISCORD_SORT_OPTIONS}
                         closeOnSelect
                         select={value => setSort(value)}
                         isSelected={value => value === sort}
@@ -398,9 +891,16 @@ function ShopTab() {
                 </div>
 
                 <div className={cl("result-bar")}>
-                    <span>{themes.length} thème{themes.length > 1 ? "s" : ""} affiché{themes.length > 1 ? "s" : ""}</span>
-                    {selectedTags.length > 0 && (
-                        <button type="button" className={cl("clear-filters")} onClick={() => setSelectedTags([])}>
+                    <span>
+                        {themes.length} thème{themes.length > 1 ? "s" : ""} affiché{themes.length > 1 ? "s" : ""}
+                        {source !== "all" && ` · ${SOURCE_LABELS[source]}`}
+                    </span>
+                    {(selectedTags.length > 0 || onlyInstalled) && (
+                        <button
+                            type="button"
+                            className={cl("clear-filters")}
+                            onClick={() => { setSelectedTags([]); setOnlyInstalled(false); }}
+                        >
                             Effacer les filtres
                         </button>
                     )}
@@ -408,7 +908,7 @@ function ShopTab() {
 
                 {error && (
                     <Card variant="danger" defaultPadding>
-                        <strong>Catalogue en ligne indisponible.</strong> Le catalogue embarqué reste utilisable. Détail : {error}
+                        <strong>Catalogue en ligne indisponible.</strong> Les catalogues embarqués restent utilisables. Détail : {error}
                     </Card>
                 )}
 
@@ -422,11 +922,12 @@ function ShopTab() {
                         <div className={cl("grid")}>
                             {themes.map(theme => (
                                 <ShopCard
-                                    key={`${theme.id}-${theme.name}`}
+                                    key={theme.key}
                                     theme={theme}
-                                    installed={installedLinks.has(normalizeLink(theme.url))}
+                                    installed={isInstalled(theme)}
                                     onInstall={install}
                                     onUninstall={uninstall}
+                                    onPreview={openPreview}
                                 />
                             ))}
                         </div>
@@ -435,7 +936,7 @@ function ShopTab() {
                 <Card className={cl("manual")} defaultPadding>
                     <Heading className={Margins.bottom8}>Ajouter un thème manuellement</Heading>
                     <Paragraph className={Margins.bottom8}>
-                        Colle un lien direct vers un fichier <code>.css</code> (GitHub raw, GitHub Pages, etc.).
+                        Colle un lien direct vers un fichier <code>.css</code> (GitHub raw, jsDelivr, GitHub Pages, etc.).
                     </Paragraph>
                     <div className={cl("manual-row")}>
                         <TextInput
@@ -453,6 +954,18 @@ function ShopTab() {
                     </div>
                 </Card>
             </Flex>
+
+            {preview && (
+                <Lightbox
+                    theme={preview.theme}
+                    index={Math.min(preview.index, preview.theme.images.length - 1)}
+                    installed={isInstalled(preview.theme)}
+                    onIndex={index => setPreview(current => current && { ...current, index })}
+                    onClose={() => setPreview(null)}
+                    onInstall={install}
+                    onUninstall={uninstall}
+                />
+            )}
         </SettingsTab>
     );
 }

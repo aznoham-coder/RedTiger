@@ -28,6 +28,9 @@ export const CspPolicies: PolicyMap = {
     "*.github.io": ImageAndCssSrc, // GitHub pages, used by most themes
     "github.com": ImageAndCssSrc, // GitHub content (stuff uploaded to markdown forms), used by most themes
     "raw.githubusercontent.com": ImageAndCssSrc, // GitHub raw, used by some themes
+    "*.githubusercontent.com": ImageAndCssSrc, // GitHub raw/user images/avatars, used by the theme shop
+    "opengraph.githubassets.com": ImageSrc, // GitHub OpenGraph previews, used by the theme shop
+    "github-production-user-asset-6210df.s3.amazonaws.com": ImageSrc, // Redirect target of GitHub user attachments
     "*.gitlab.io": ImageAndCssSrc, // GitLab pages, used by some themes
     "gitlab.com": ImageAndCssSrc, // GitLab raw, used by some themes
     "*.codeberg.page": ImageAndCssSrc, // Codeberg pages, used by some themes
