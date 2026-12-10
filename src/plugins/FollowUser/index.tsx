@@ -1,6 +1,6 @@
 /*
  * Vencord, a Discord client mod
- * Créé et développé par X4trz
+ * Créé et développé par i1l1i
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -68,7 +68,7 @@ const t = (lang: string) => TRANSLATIONS[(lang as Lang) in TRANSLATIONS ? (lang 
 const settings = definePluginSettings({
     language: {
         type: OptionType.SELECT,
-        description: "🌍 Langue des toasts et du menu / Language for toasts and menu (développé par X4trz)",
+        description: "🌍 Langue des toasts et du menu / Language for toasts and menu (développé par i1l1i)",
         options: [
             { label: "🇫🇷 Français", value: "fr", default: true },
             { label: "🇬🇧 English",  value: "en" },
@@ -260,8 +260,8 @@ const contextMenuPatch: NavContextMenuPatchCallback = (children, { user }) => {
 // ─── Plugin ───────────────────────────────────────────────────────────────────
 export default definePlugin({
     name: "FollowUser",
-    description: "Créé et développé par X4trz — Follow a user forever and auto-join their voice channel. FR/EN support.",
-    authors: [{ name: "X4trz", id: 0n }],
+    description: "Créé et développé par i1l1i — Follow a user forever and auto-join their voice channel. FR/EN support.",
+    authors: [{ name: "i1l1i", id: 0n }],
     settings,
 
     async start() {

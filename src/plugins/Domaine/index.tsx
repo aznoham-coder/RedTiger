@@ -281,8 +281,8 @@ function place() {
 
 export default definePlugin({
     name: "Domaine",
-    description: "Petite terre dans la barre en haut à droite : enregistre des liens avec un titre et ouvre-les avec un bouton Start (développé par X4trz)",
-    authors: [{ name: "X4trz", id: 0n }],
+    description: "Petite terre dans la barre en haut à droite : enregistre des liens avec un titre et ouvre-les avec un bouton Start (développé par i1l1i)",
+    authors: [{ name: "i1l1i", id: 0n }],
 
     async start() {
         const stored = await DataStore.get<Slot[]>(KEY);

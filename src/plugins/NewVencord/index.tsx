@@ -1,6 +1,6 @@
 /*
  * Vencord, a Discord client mod
- * Créé et développé par X4trz
+ * Créé et développé par i1l1i
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -104,7 +104,7 @@ function showToast(message: string, type: ToastKind = "success") {
 
 // ─── Settings (stockage persistant — configuration via la popup uniquement) ─────
 const settings = definePluginSettings({
-    interval: { type: OptionType.SELECT, description: "Intervalle (développé par X4trz)", options: INTERVAL_OPTIONS, hidden: true },
+    interval: { type: OptionType.SELECT, description: "Intervalle (développé par i1l1i)", options: INTERVAL_OPTIONS, hidden: true },
     running: { type: OptionType.BOOLEAN, description: "Cycle actif", default: false, hidden: true },
 
     status1Enabled: { type: OptionType.BOOLEAN, description: "Statut 1 actif", default: true, hidden: true },
@@ -480,8 +480,8 @@ const ChatBarIcon: ChatBarButtonFactory = ({ isMainChat }) => {
 // ─── Plugin ───────────────────────────────────────────────────────────────────
 export default definePlugin({
     name: "NewVencord",
-    description: "Créé et développé par X4trz — Change automatiquement votre statut Discord parmi jusqu'à 3 statuts (type + texte + emoji custom/animé importé depuis Discord), à intervalle réglable (3s/5s/10s/30s/1min). Tout se configure via une popup, dans la barre de message.",
-    authors: [{ name: "X4trz", id: 0n }],
+    description: "Créé et développé par i1l1i — Change automatiquement votre statut Discord parmi jusqu'à 3 statuts (type + texte + emoji custom/animé importé depuis Discord), à intervalle réglable (3s/5s/10s/30s/1min). Tout se configure via une popup, dans la barre de message.",
+    authors: [{ name: "i1l1i", id: 0n }],
     settings,
 
     start() {

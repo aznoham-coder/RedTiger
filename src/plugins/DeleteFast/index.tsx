@@ -35,7 +35,7 @@ const FPB_HOST_ID = "vc-fpb-host"; // bouton fakeProfileButton : on se place à 
 const settings = definePluginSettings({
     delay: {
         type: OptionType.NUMBER,
-        description: "Délai entre deux suppressions (ms). Plus c'est haut, moins tu risques une limite de débit Discord. (développé par X4trz)",
+        description: "Délai entre deux suppressions (ms). Plus c'est haut, moins tu risques une limite de débit Discord. (développé par i1l1i)",
         default: 700,
     },
     confirm: {
@@ -451,7 +451,7 @@ function schedulePlace() {
 export default definePlugin({
     name: "DeleteFast",
     description: "Bouton dans la barre du haut : liste tes amis, demandes d'amis, messages privés et serveurs, choisis lesquels garder ou supprimer, puis applique en un clic.",
-    authors: [{ name: "X4trz", id: 0n }],
+    authors: [{ name: "i1l1i", id: 0n }],
     tags: ["Utility"],
     settings,
 

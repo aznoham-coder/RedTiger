@@ -11,7 +11,7 @@ export const settings = definePluginSettings({
     enableProfileEffects: {
         type: OptionType.BOOLEAN,
         displayName: "Enable Profile Effects",
-        description: "Allows you to use profile effects (développé par X4trz)",
+        description: "Allows you to use profile effects (développé par i1l1i)",
         default: true
     },
     enableNameplate: {

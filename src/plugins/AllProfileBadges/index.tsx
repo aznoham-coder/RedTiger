@@ -20,7 +20,7 @@ const DISCORD_BADGES: Array<Pick<ProfileBadge, "description" | "iconSrc" | "key"
     {
         id: "vc-all-staff",
         key: "vc-all-staff",
-        description: "Discord Staff (développé par X4trz)",
+        description: "Discord Staff (développé par i1l1i)",
         iconSrc: badgeIcon("5e74e9b61934fc1f67c65515d1f7e60d"),
         link: "https://discord.com/company",
     },

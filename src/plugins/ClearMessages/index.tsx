@@ -1,6 +1,6 @@
 /*
  * Vencord, a Discord client mod
- * Créé et développé par X4trz
+ * Créé et développé par i1l1i
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -131,8 +131,8 @@ const preSendListener = (channelId: string, messageObj: any) => {
 // ─── Plugin ───────────────────────────────────────────────────────────────────
 export default definePlugin({
     name: "ClearMessages",
-    description: "Créé et développé par X4trz — Supprime vos propres messages via %clear [nombre] (max 70) ou %clearall (tous vos messages, par lots de 10 toutes les 3s).",
-    authors: [{ name: "X4trz", id: 0n }],
+    description: "Créé et développé par i1l1i — Supprime vos propres messages via %clear [nombre] (max 70) ou %clearall (tous vos messages, par lots de 10 toutes les 3s).",
+    authors: [{ name: "i1l1i", id: 0n }],
 
     start() {
         addMessagePreSendListener(preSendListener);

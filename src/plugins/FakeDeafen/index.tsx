@@ -34,7 +34,7 @@ type Socket = { send: GatewaySend; };
 
 const settings = definePluginSettings({
     fakeDeafen: {
-        description: "Les autres te voient sourd (tu entends et parles toujours) (développé par X4trz)",
+        description: "Les autres te voient sourd (tu entends et parles toujours) (développé par i1l1i)",
         type: OptionType.BOOLEAN,
         default: false,
         onChange() {

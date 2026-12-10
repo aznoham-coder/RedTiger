@@ -297,8 +297,8 @@ const ScheduleButton: ChatBarButtonFactory = ({ channel, isMainChat }) => {
 
 export default definePlugin({
     name: "ScheduledMessages",
-    description: "Bouton horloge dans la barre de saisie pour programmer l'envoi d'un message (sur ton propre compte) (développé par X4trz)",
-    authors: [{ name: "X4trz", id: 0n }],
+    description: "Bouton horloge dans la barre de saisie pour programmer l'envoi d'un message (sur ton propre compte) (développé par i1l1i)",
+    authors: [{ name: "i1l1i", id: 0n }],
 
     chatBarButton: {
         icon: ClockIcon,

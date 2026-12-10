@@ -21,7 +21,7 @@ const BADGES_PLUGIN = "AllProfileBadges";
 // ───────────────────────── Réglages enregistrés ─────────────────────────
 
 const settings = definePluginSettings({
-    fakeName: { type: OptionType.STRING, description: "Faux nom affiché (développé par X4trz)", default: "", hidden: true },
+    fakeName: { type: OptionType.STRING, description: "Faux nom affiché (développé par i1l1i)", default: "", hidden: true },
     fakeUsername: { type: OptionType.STRING, description: "Faux nom d'utilisateur", default: "", hidden: true },
     fakeCreatedDay: { type: OptionType.STRING, description: "Jour de création du compte", default: "", hidden: true },
     fakeCreatedMonth: { type: OptionType.STRING, description: "Mois de création du compte", default: "", hidden: true },

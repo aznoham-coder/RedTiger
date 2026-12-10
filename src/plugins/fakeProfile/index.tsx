@@ -139,7 +139,7 @@ const globalBadgeLoader: ProfileBadge = {
 
 export default definePlugin({
     name: "fakeProfile",
-    description: "Unlock Discord profile effects, themes, avatar decorations, and custom badges without the need for Nitro. (développé par X4trz)",
+    description: "Unlock Discord profile effects, themes, avatar decorations, and custom badges without the need for Nitro. (développé par i1l1i)",
     authors: [{
         name: "Sampath",
         id: 984015688807100419n,

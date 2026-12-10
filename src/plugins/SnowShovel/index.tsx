@@ -579,8 +579,8 @@ const ShovelButton: ChatBarButtonFactory = ({ channel, isMainChat }) => {
 
 export default definePlugin({
     name: "SnowShovel",
-    description: "Bouton pelle à neige : supprime tes messages (nombre choisi ou tout) et envoie un message en rafale (développé par X4trz)",
-    authors: [{ name: "X4trz", id: 0n }],
+    description: "Bouton pelle à neige : supprime tes messages (nombre choisi ou tout) et envoie un message en rafale (développé par i1l1i)",
+    authors: [{ name: "i1l1i", id: 0n }],
 
     chatBarButton: {
         icon: ShovelIcon,

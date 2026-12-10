@@ -1,6 +1,6 @@
 /*
  * Vencord, a Discord client mod
- * Créé et développé par X4trz
+ * Créé et développé par i1l1i
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -27,7 +27,7 @@ const MAX_FAILED_ATTEMPTS = 12; // abandon si le salon est inaccessible (supprim
 const settings = definePluginSettings({
     showToasts: {
         type: OptionType.BOOLEAN,
-        description: "Afficher une notification quand tu es reconnecté de force (développé par X4trz)",
+        description: "Afficher une notification quand tu es reconnecté de force (développé par i1l1i)",
         default: true,
     },
 });
@@ -198,8 +198,8 @@ const AntiDisconnectButton = ErrorBoundary.wrap(function AntiDisconnectButton(pr
 // ─── Plugin ───────────────────────────────────────────────────────────────────
 export default definePlugin({
     name: "AntiDisconnect",
-    description: "Créé et développé par X4trz — Bouton de verrou vocal : si on te déplace ou te déconnecte, tu rejoins instantanément le salon.",
-    authors: [{ name: "X4trz", id: 0n }],
+    description: "Créé et développé par i1l1i — Bouton de verrou vocal : si on te déplace ou te déconnecte, tu rejoins instantanément le salon.",
+    authors: [{ name: "i1l1i", id: 0n }],
     tags: ["Voice", "Utility"],
     settings,
 
