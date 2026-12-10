@@ -15,3 +15,7 @@ L'interface Vencord a été remplacée par le petit popup demandé :
 Ferme Discord avant une installation ou une réparation, puis relance Discord.
 
 L'EXE est autonome : le CLI et les fichiers de build sont intégrés en ressources. Aucun chemin utilisateur n'est codé en dur.
+
+## Boutique de thèmes
+
+Une catégorie **Boutique** est disponible dans les paramètres RedTiger : elle reprend le catalogue de [betterdiscord.app](https://betterdiscord.app/themes) avec recherche, filtres par tags, tri et installation/suppression en un clic. Voir [`src/components/settings/tabs/shop/README.md`](src/components/settings/tabs/shop/README.md).

@@ -43,6 +43,8 @@ export const CspPolicies: PolicyMap = {
     "i.pinimg.com": ImageSrc, // Pinterest, used by some themes
     "files.catbox.moe": ImageAndCssSrc, // Catbox, used by some themes
 
+    "betterdiscord.app": ImageSrc, // Theme thumbnails for the RedTiger theme shop
+
     "cdn.discordapp.com": ImageAndCssSrc, // Discord CDN, used by RedTiger and some themes to load media
     "media.discordapp.net": ImageSrc, // Discord media CDN, possible alternative to Discord CDN
 
