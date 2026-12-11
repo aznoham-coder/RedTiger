@@ -1,0 +1,3980 @@
+{
+  "generatedAt": "2026-12-11T15:30:32.809Z",
+  "source": "https://betterdiscord.app/plugins",
+  "count": 221,
+  "plugins": [
+    {
+      "id": 228,
+      "name": "CallTimeCounter",
+      "description": "Shows how much time you are in a voice chat.",
+      "author": "KingGamingYT",
+      "downloads": 2324660,
+      "likes": 1521,
+      "tags": [
+        "voice",
+        "utility"
+      ],
+      "version": "1.0.3",
+      "url": "https://raw.githubusercontent.com/KingGamingYT/CallTimeCounter/204b6a3dbec25d227c0f47f13cb85be9c8612ff1/CallTimeCounter.plugin.js",
+      "source": "https://github.com/KingGamingYT/CallTimeCounter/blob/204b6a3dbec25d227c0f47f13cb85be9c8612ff1/CallTimeCounter.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1804",
+      "createdAt": 1620845516319
+    },
+    {
+      "id": 81,
+      "name": "Translator",
+      "description": "Allows you to translate Messages and your outgoing Message within Discord",
+      "author": "DevilBro",
+      "downloads": 1843049,
+      "likes": 985,
+      "tags": [
+        "chat",
+        "text",
+        "utility"
+      ],
+      "version": "2.8.6",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/e5239fcf364a7f69b455bc9a6178b554e08f67ca/Plugins/Translator/Translator.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/e5239fcf364a7f69b455bc9a6178b554e08f67ca/Plugins/Translator/Translator.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/255",
+      "createdAt": 1615025055046
+    },
+    {
+      "id": 105,
+      "name": "SpotifyControls",
+      "description": "Adds a Control Panel while listening to Spotify on a connected Account",
+      "author": "DevilBro",
+      "downloads": 1606083,
+      "likes": 1000,
+      "tags": [
+        "activity",
+        "shortcut",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.5.3",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/3487fff34f53d621526bcc9a9c34a751ab82ca5d/Plugins/SpotifyControls/SpotifyControls.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/3487fff34f53d621526bcc9a9c34a751ab82ca5d/Plugins/SpotifyControls/SpotifyControls.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/292",
+      "createdAt": 1615053703653
+    },
+    {
+      "id": 120,
+      "name": "GameActivityToggle",
+      "description": "Adds a Quick-Toggle Game Activity Button",
+      "author": "DevilBro",
+      "downloads": 1549562,
+      "likes": 815,
+      "tags": [
+        "utility",
+        "activity",
+        "shortcut",
+        "game"
+      ],
+      "version": "1.4.1",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/c2c3d925ef95a1cac6ece3ceea14d5d473f49c99/Plugins/GameActivityToggle/GameActivityToggle.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/c2c3d925ef95a1cac6ece3ceea14d5d473f49c99/Plugins/GameActivityToggle/GameActivityToggle.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/306",
+      "createdAt": 1616247883833
+    },
+    {
+      "id": 94,
+      "name": "ReadAllNotificationsButton",
+      "description": "Adds a Clear Button to the Server List and the Mentions Popout",
+      "author": "DevilBro",
+      "downloads": 1486276,
+      "likes": 729,
+      "tags": [
+        "notifications",
+        "shortcut"
+      ],
+      "version": "1.8.5",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/80de11f2cc8b769f80ac3aceb41ec3262a8839ac/Plugins/ReadAllNotificationsButton/ReadAllNotificationsButton.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/80de11f2cc8b769f80ac3aceb41ec3262a8839ac/Plugins/ReadAllNotificationsButton/ReadAllNotificationsButton.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/281",
+      "createdAt": 1615053194399
+    },
+    {
+      "id": 184,
+      "name": "BetterVolume",
+      "description": "Set user volume values manually instead of using a slider. Allows setting volumes higher than 200%.",
+      "author": "Zerthox",
+      "downloads": 1290316,
+      "likes": 563,
+      "tags": [
+        "voice",
+        "enhancement",
+        "utility",
+        "members"
+      ],
+      "version": "3.2.4",
+      "url": "https://raw.githubusercontent.com/Zerthox/BetterDiscord-Plugins/4661fc3b8215976b32924bd7e84fbd0b6a2c6909/dist/bd/BetterVolume.plugin.js",
+      "source": "https://github.com/Zerthox/BetterDiscord-Plugins/blob/4661fc3b8215976b32924bd7e84fbd0b6a2c6909/dist/bd/BetterVolume.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/393",
+      "createdAt": 1619876336150
+    },
+    {
+      "id": 295,
+      "name": "InvisibleTyping",
+      "description": "Enhanced version of silent typing.",
+      "author": "Strencher",
+      "downloads": 1169612,
+      "likes": 579,
+      "tags": [
+        "channels",
+        "chat",
+        "utility",
+        "text"
+      ],
+      "version": "1.5.3",
+      "url": "https://raw.githubusercontent.com/Strencher/BetterDiscordStuff/50de6e87f202a7999b6c9d24c3fb44e345a33a81/InvisibleTyping/InvisibleTyping.plugin.js",
+      "source": "https://github.com/Strencher/BetterDiscordStuff/blob/50de6e87f202a7999b6c9d24c3fb44e345a33a81/InvisibleTyping/InvisibleTyping.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/516",
+      "createdAt": 1622477542445
+    },
+    {
+      "id": 98,
+      "name": "SplitLargeMessages",
+      "description": "Allows you to enter larger Messages, which will automatically split into several smaller Messages",
+      "author": "DevilBro",
+      "downloads": 927846,
+      "likes": 565,
+      "tags": [
+        "chat",
+        "shortcut",
+        "enhancement"
+      ],
+      "version": "1.8.8",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/5e191e2a286bbd1dd2ec966214129cd638b7210e/Plugins/SplitLargeMessages/SplitLargeMessages.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/5e191e2a286bbd1dd2ec966214129cd638b7210e/Plugins/SplitLargeMessages/SplitLargeMessages.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/285",
+      "createdAt": 1615053405913
+    },
+    {
+      "id": 608,
+      "name": "BetterAnimations",
+      "description": "🌊 Discord Animations Client Mod & Framework",
+      "author": "arg0NNY",
+      "downloads": 851691,
+      "likes": 382,
+      "tags": [
+        "enhancement",
+        "utility"
+      ],
+      "version": "2.1.15",
+      "url": "https://raw.githubusercontent.com/okdevme/DiscordPlugins/83d3b1d58f1a8b410dda9505df0c4c3a2e039ea6/BetterAnimations/BetterAnimations.plugin.js",
+      "source": "https://github.com/okdevme/DiscordPlugins/blob/83d3b1d58f1a8b410dda9505df0c4c3a2e039ea6/BetterAnimations/BetterAnimations.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1732",
+      "createdAt": 1644051635239
+    },
+    {
+      "id": 83,
+      "name": "ImageUtilities",
+      "description": "Adds several Utilities for Images/Videos (Gallery, Download, Reverse Search, Zoom, Copy, etc.)",
+      "author": "DevilBro",
+      "downloads": 849892,
+      "likes": 509,
+      "tags": [
+        "utility"
+      ],
+      "version": "5.7.1",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/0028f82f182a0ff93459cea5a29426613e782490/Plugins/ImageUtilities/ImageUtilities.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/0028f82f182a0ff93459cea5a29426613e782490/Plugins/ImageUtilities/ImageUtilities.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/271",
+      "createdAt": 1615025242026
+    },
+    {
+      "id": 188,
+      "name": "HideDisabledEmojis",
+      "description": "Hides disabled emojis from the emoji picker. Useful for non-nitro users.",
+      "author": "Zerebos",
+      "downloads": 806494,
+      "likes": 412,
+      "tags": [
+        "edit",
+        "chat",
+        "text",
+        "utility",
+        "enhancement"
+      ],
+      "version": "0.1.0",
+      "url": "https://raw.githubusercontent.com/zerebos/BetterDiscordAddons/c2fdb36b97e4aee083130381a20ace050dd16621/Plugins/HideDisabledEmojis/HideDisabledEmojis.plugin.js",
+      "source": "https://github.com/zerebos/BetterDiscordAddons/blob/c2fdb36b97e4aee083130381a20ace050dd16621/Plugins/HideDisabledEmojis/HideDisabledEmojis.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/400",
+      "createdAt": 1619920723244
+    },
+    {
+      "id": 29,
+      "name": "PermissionsViewer",
+      "description": "Allows you to view all the permissions for users, servers, and channels!",
+      "author": "Zerebos",
+      "downloads": 682669,
+      "likes": 297,
+      "tags": [
+        "utility",
+        "security",
+        "servers",
+        "members",
+        "roles"
+      ],
+      "version": "1.0.1",
+      "url": "https://raw.githubusercontent.com/zerebos/BetterDiscordAddons/49cdbe56ffc5d9d815663d83454cbe361af2b2cf/Plugins/PermissionsViewer/PermissionsViewer.plugin.js",
+      "source": "https://github.com/zerebos/BetterDiscordAddons/blob/49cdbe56ffc5d9d815663d83454cbe361af2b2cf/Plugins/PermissionsViewer/PermissionsViewer.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1832",
+      "createdAt": 1614022721687
+    },
+    {
+      "id": 100,
+      "name": "ServerDetails",
+      "description": "Shows Server Details in the Server List Tooltip",
+      "author": "DevilBro",
+      "downloads": 556027,
+      "likes": 312,
+      "tags": [
+        "servers",
+        "utility",
+        "status"
+      ],
+      "version": "1.3.6",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/3010da472dda22cf9744a13616a8e0b3f3a5afb2/Plugins/ServerDetails/ServerDetails.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/3010da472dda22cf9744a13616a8e0b3f3a5afb2/Plugins/ServerDetails/ServerDetails.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/287",
+      "createdAt": 1615053491519
+    },
+    {
+      "id": 60,
+      "name": "ShowBadgesInChat",
+      "description": "Displays Badges (Nitro, Hypesquad, etc...) in the Chat/MemberList/DMList",
+      "author": "DevilBro",
+      "downloads": 539680,
+      "likes": 234,
+      "tags": [
+        "members",
+        "enhancement"
+      ],
+      "version": "2.1.8",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/5c5f63ffe8b5d395b037d68126a49c5c4ecd3cf7/Plugins/ShowBadgesInChat/ShowBadgesInChat.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/5c5f63ffe8b5d395b037d68126a49c5c4ecd3cf7/Plugins/ShowBadgesInChat/ShowBadgesInChat.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/419",
+      "createdAt": 1615023624400
+    },
+    {
+      "id": 88,
+      "name": "NotificationSounds",
+      "description": "Allows you to replace the native Sounds with custom Sounds",
+      "author": "DevilBro",
+      "downloads": 535892,
+      "likes": 320,
+      "tags": [
+        "notifications",
+        "edit"
+      ],
+      "version": "4.1.0",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/f8144f5ff5b5bfa0c9991e6dd5ba0fda5557b6de/Plugins/NotificationSounds/NotificationSounds.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/f8144f5ff5b5bfa0c9991e6dd5ba0fda5557b6de/Plugins/NotificationSounds/NotificationSounds.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/275",
+      "createdAt": 1615052734835
+    },
+    {
+      "id": 86,
+      "name": "FriendNotifications",
+      "description": "Shows a Notification when a Friend or a User, you choose to observe, changes their Status",
+      "author": "DevilBro",
+      "downloads": 474136,
+      "likes": 291,
+      "tags": [
+        "friends"
+      ],
+      "version": "2.1.6",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/e23da79dd6cd08ecbbde13be0598fe8e1808202f/Plugins/FriendNotifications/FriendNotifications.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/e23da79dd6cd08ecbbde13be0598fe8e1808202f/Plugins/FriendNotifications/FriendNotifications.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/270",
+      "createdAt": 1615052348505
+    },
+    {
+      "id": 61,
+      "name": "BetterFriendList",
+      "description": "Adds extra Controls to the Friends Page, for example sort by Name/Status, Search and Amount Numbers, new Tabs",
+      "author": "DevilBro",
+      "downloads": 438689,
+      "likes": 306,
+      "tags": [
+        "organization",
+        "friends",
+        "enhancement"
+      ],
+      "version": "1.7.3",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/368d78c137e8d6b65eb035330146ab3c8edf8d55/Plugins/BetterFriendList/BetterFriendList.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/368d78c137e8d6b65eb035330146ab3c8edf8d55/Plugins/BetterFriendList/BetterFriendList.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/451",
+      "createdAt": 1615023684009
+    },
+    {
+      "id": 291,
+      "name": "ShowConnections",
+      "description": "Shows the connected Accounts of a User in the UserPopout",
+      "author": "DevilBro",
+      "downloads": 428683,
+      "likes": 282,
+      "tags": [
+        "members",
+        "enhancement",
+        "activity"
+      ],
+      "version": "1.3.3",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/861eaaee6eaf0731b56cfad966f7b55a4e886ab3/Plugins/ShowConnections/ShowConnections.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/861eaaee6eaf0731b56cfad966f7b55a4e886ab3/Plugins/ShowConnections/ShowConnections.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/512",
+      "createdAt": 1622466292109
+    },
+    {
+      "id": 186,
+      "name": "DoNotTrack",
+      "description": "Stops Discord from tracking everything you do like Sentry and Analytics.",
+      "author": "Zerebos",
+      "downloads": 428546,
+      "likes": 199,
+      "tags": [
+        "activity",
+        "status",
+        "enhancement",
+        "security"
+      ],
+      "version": "0.1.0",
+      "url": "https://raw.githubusercontent.com/zerebos/BetterDiscordAddons/6d839d0ab65371819b081218bc43b09d7d6e762d/Plugins/DoNotTrack/DoNotTrack.plugin.js",
+      "source": "https://github.com/zerebos/BetterDiscordAddons/blob/6d839d0ab65371819b081218bc43b09d7d6e762d/Plugins/DoNotTrack/DoNotTrack.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1933",
+      "createdAt": 1619920614507
+    },
+    {
+      "id": 59,
+      "name": "BDFDB",
+      "description": "Required Library for DevilBro's Plugins",
+      "author": "DevilBro",
+      "downloads": 421767,
+      "likes": 259,
+      "tags": [
+        "library"
+      ],
+      "version": "4.5.9",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/c5869ffcf288707769fb5125c32c219e3292ddbe/Library/0BDFDB.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/c5869ffcf288707769fb5125c32c219e3292ddbe/Library/0BDFDB.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/234",
+      "createdAt": 1615023538199
+    },
+    {
+      "id": 76,
+      "name": "EditUsers",
+      "description": "Allows you to locally edit Users",
+      "author": "DevilBro",
+      "downloads": 375842,
+      "likes": 182,
+      "tags": [
+        "edit",
+        "members"
+      ],
+      "version": "5.1.1",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/861eaaee6eaf0731b56cfad966f7b55a4e886ab3/Plugins/EditUsers/EditUsers.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/861eaaee6eaf0731b56cfad966f7b55a4e886ab3/Plugins/EditUsers/EditUsers.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/251",
+      "createdAt": 1615024757578
+    },
+    {
+      "id": 93,
+      "name": "QuickMention",
+      "description": "Adds a Mention Button to the Message Options Bar",
+      "author": "DevilBro",
+      "downloads": 354914,
+      "likes": 253,
+      "tags": [
+        "chat",
+        "shortcut",
+        "notifications"
+      ],
+      "version": "1.1.0",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/df9c585dc2a44891827f6af488e281142db21cb9/Plugins/QuickMention/QuickMention.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/df9c585dc2a44891827f6af488e281142db21cb9/Plugins/QuickMention/QuickMention.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/280",
+      "createdAt": 1615053051854
+    },
+    {
+      "id": 162,
+      "name": "StaffTag",
+      "description": "Adds a Crown/Tag to Server Owners (or Admins/Management)",
+      "author": "DevilBro",
+      "downloads": 351525,
+      "likes": 243,
+      "tags": [
+        "roles",
+        "members"
+      ],
+      "version": "1.7.4",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/20e22dfbf7f55d84b22a703a594242275c525399/Plugins/StaffTag/StaffTag.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/20e22dfbf7f55d84b22a703a594242275c525399/Plugins/StaffTag/StaffTag.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/340",
+      "createdAt": 1619172721602
+    },
+    {
+      "id": 183,
+      "name": "OnlineFriendCount",
+      "description": "Adds the old online friend count back to server list. Because nostalgia.",
+      "author": "Zerthox",
+      "downloads": 333400,
+      "likes": 188,
+      "tags": [
+        "friends",
+        "enhancement"
+      ],
+      "version": "3.3.2",
+      "url": "https://raw.githubusercontent.com/Zerthox/BetterDiscord-Plugins/4661fc3b8215976b32924bd7e84fbd0b6a2c6909/dist/bd/OnlineFriendCount.plugin.js",
+      "source": "https://github.com/Zerthox/BetterDiscord-Plugins/blob/4661fc3b8215976b32924bd7e84fbd0b6a2c6909/dist/bd/OnlineFriendCount.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/392",
+      "createdAt": 1619876270339
+    },
+    {
+      "id": 158,
+      "name": "PlatformIndicators",
+      "description": "Adds indicators for every platform that the user is using. Source code availble on the repo in the 'src' folder.",
+      "author": "Strencher",
+      "downloads": 322808,
+      "likes": 226,
+      "tags": [
+        "status",
+        "shortcut",
+        "servers",
+        "chat"
+      ],
+      "version": "1.7.3",
+      "url": "https://raw.githubusercontent.com/Strencher/BetterDiscordStuff/d5a97612fc37abaf25b8358458d1c378748e8e54/PlatformIndicators/APlatformIndicators.plugin.js",
+      "source": "https://github.com/Strencher/BetterDiscordStuff/blob/d5a97612fc37abaf25b8358458d1c378748e8e54/PlatformIndicators/APlatformIndicators.plugin.js",
+      "createdAt": 1619031984143
+    },
+    {
+      "id": 353,
+      "name": "Hide Channels",
+      "description": "Hide channel list from view. This also works for DM list.",
+      "author": "Farcrada",
+      "downloads": 320514,
+      "likes": 198,
+      "tags": [
+        "channels",
+        "utility"
+      ],
+      "version": "2.2.14",
+      "url": "https://raw.githubusercontent.com/Farcrada/DiscordPlugins/8b3b2f766a645de5db9152df0c6c2830aacf092f/Hide-Channels/HideChannels.plugin.js",
+      "source": "https://github.com/Farcrada/DiscordPlugins/blob/8b3b2f766a645de5db9152df0c6c2830aacf092f/Hide-Channels/HideChannels.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/589",
+      "createdAt": 1625333815904
+    },
+    {
+      "id": 99,
+      "name": "ServerCounter",
+      "description": "Adds a Server Counter to the Server List",
+      "author": "DevilBro",
+      "downloads": 276671,
+      "likes": 195,
+      "tags": [
+        "servers",
+        "organization"
+      ],
+      "version": "1.1.1",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/ServerCounter/ServerCounter.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/ServerCounter/ServerCounter.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/286",
+      "createdAt": 1615053444398
+    },
+    {
+      "id": 64,
+      "name": "CharCounter",
+      "description": "Adds a Character Counter to most Inputs",
+      "author": "DevilBro",
+      "downloads": 273346,
+      "likes": 223,
+      "tags": [
+        "chat",
+        "text"
+      ],
+      "version": "1.7.2",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/f3252554dfa8af6912500a44a17451f0c37a4009/Plugins/CharCounter/CharCounter.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/f3252554dfa8af6912500a44a17451f0c37a4009/Plugins/CharCounter/CharCounter.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/239",
+      "createdAt": 1615023893196
+    },
+    {
+      "id": 62,
+      "name": "BetterNsfwTag",
+      "description": "Adds a more noticeable Tag to NSFW Channels",
+      "author": "DevilBro",
+      "downloads": 273077,
+      "likes": 183,
+      "tags": [
+        "channels"
+      ],
+      "version": "1.3.4",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/5c09c7fa24d01d6ad0a5c3fcf0b4b67f1ee2a549/Plugins/BetterNsfwTag/BetterNsfwTag.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/5c09c7fa24d01d6ad0a5c3fcf0b4b67f1ee2a549/Plugins/BetterNsfwTag/BetterNsfwTag.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/237",
+      "createdAt": 1615023764933
+    },
+    {
+      "id": 92,
+      "name": "PinDMs",
+      "description": "Allows you to pin DMs, making them appear at the top of your DMs/ServerList",
+      "author": "DevilBro",
+      "downloads": 263037,
+      "likes": 215,
+      "tags": [
+        "channels",
+        "members",
+        "organization"
+      ],
+      "version": "2.1.0",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/2c2b9cde5a745efcca3d40dae4a6dd644d8ef391/Plugins/PinDMs/PinDMs.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/2c2b9cde5a745efcca3d40dae4a6dd644d8ef391/Plugins/PinDMs/PinDMs.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/279",
+      "createdAt": 1615052998270
+    },
+    {
+      "id": 104,
+      "name": "SpellCheck",
+      "description": "Adds a Spell Check to all Message Inputs. Select a Word and Right Click it to add it to your Dictionary",
+      "author": "DevilBro",
+      "downloads": 252960,
+      "likes": 177,
+      "tags": [
+        "text",
+        "enhancement"
+      ],
+      "version": "1.7.5",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/cc293a8e644c59d0547a77fecb36d1aa9d4ca7ed/Plugins/SpellCheck/SpellCheck.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/cc293a8e644c59d0547a77fecb36d1aa9d4ca7ed/Plugins/SpellCheck/SpellCheck.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/291",
+      "createdAt": 1615053654381
+    },
+    {
+      "id": 193,
+      "name": "BetterFormattingRedux",
+      "description": "Lets you format your messages with buttons and adds more formatting options.",
+      "author": "Zerebos",
+      "downloads": 251419,
+      "likes": 251,
+      "tags": [
+        "fun",
+        "shortcut",
+        "chat",
+        "text"
+      ],
+      "version": "2.3.15",
+      "url": "https://raw.githubusercontent.com/zerebos/BetterDiscordAddons/9e5c9e8e9ae73eb6b6d96112a6890c7da52c59d7/Plugins/BetterFormattingRedux/BetterFormattingRedux.plugin.js",
+      "source": "https://github.com/zerebos/BetterDiscordAddons/blob/9e5c9e8e9ae73eb6b6d96112a6890c7da52c59d7/Plugins/BetterFormattingRedux/BetterFormattingRedux.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/405",
+      "createdAt": 1619921464773
+    },
+    {
+      "id": 85,
+      "name": "LastMessageDate",
+      "description": "Displays the Last Message Date of a Member for the current Server/DM in the UserPopout and UserModal",
+      "author": "DevilBro",
+      "downloads": 241952,
+      "likes": 160,
+      "tags": [
+        "members",
+        "enhancement"
+      ],
+      "version": "1.5.8",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/b6921a9cebdb9fcfb210dcd66d95007ac09991b9/Plugins/LastMessageDate/LastMessageDate.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/b6921a9cebdb9fcfb210dcd66d95007ac09991b9/Plugins/LastMessageDate/LastMessageDate.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/509",
+      "createdAt": 1615025366681
+    },
+    {
+      "id": 195,
+      "name": "ChannelTabs",
+      "description": "Adds tabs and bookmarks to Discord, just like in a normal web browser.",
+      "author": "samfundev",
+      "downloads": 213519,
+      "likes": 184,
+      "tags": [
+        "organization",
+        "shortcut",
+        "enhancement"
+      ],
+      "version": "2.8.10",
+      "url": "https://raw.githubusercontent.com/samfundev/BetterDiscordStuff/a38bba78ddb961e7f1a8d98a99350dd420175584/Plugins/ChannelTabs/ChannelTabs.plugin.js",
+      "source": "https://github.com/samfundev/BetterDiscordStuff/blob/a38bba78ddb961e7f1a8d98a99350dd420175584/Plugins/ChannelTabs/ChannelTabs.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1382",
+      "createdAt": 1619960524069
+    },
+    {
+      "id": 181,
+      "name": "BetterFolders",
+      "description": "Adds new functionality to server folders. Custom Folder Icons. Close other folders on open.",
+      "author": "Zerthox",
+      "downloads": 190367,
+      "likes": 185,
+      "tags": [
+        "servers",
+        "enhancement"
+      ],
+      "version": "3.8.1",
+      "url": "https://raw.githubusercontent.com/Zerthox/BetterDiscord-Plugins/7c5f6e4ad7cada88974885daf2bfaedae2658a73/dist/bd/BetterFolders.plugin.js",
+      "source": "https://github.com/Zerthox/BetterDiscord-Plugins/blob/7c5f6e4ad7cada88974885daf2bfaedae2658a73/dist/bd/BetterFolders.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/396",
+      "createdAt": 1619876109005
+    },
+    {
+      "id": 71,
+      "name": "CustomStatusPresets",
+      "description": "Allows you to save Custom Statuses as Quick Select",
+      "author": "DevilBro",
+      "downloads": 184555,
+      "likes": 193,
+      "tags": [
+        "status",
+        "activity",
+        "shortcut"
+      ],
+      "version": "1.3.9",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/f09b635b5fa0a699231e2e7019f6e9c88545cdd6/Plugins/CustomStatusPresets/CustomStatusPresets.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/f09b635b5fa0a699231e2e7019f6e9c88545cdd6/Plugins/CustomStatusPresets/CustomStatusPresets.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/246",
+      "createdAt": 1615024362227
+    },
+    {
+      "id": 111,
+      "name": "WriteUppercase",
+      "description": "Changes the first Letter of each Sentence in Message Inputs to Uppercase",
+      "author": "DevilBro",
+      "downloads": 180384,
+      "likes": 117,
+      "tags": [
+        "text",
+        "enhancement",
+        "chat"
+      ],
+      "version": "1.4.6",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/365d7a19b2fcfbacba7c795eb1536535f122ea6f/Plugins/WriteUpperCase/WriteUpperCase.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/365d7a19b2fcfbacba7c795eb1536535f122ea6f/Plugins/WriteUpperCase/WriteUpperCase.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/298",
+      "createdAt": 1615053992529
+    },
+    {
+      "id": 671,
+      "name": "PasscodeLock",
+      "description": "Protect your Discord with a passcode.",
+      "author": "arg0NNY",
+      "downloads": 169001,
+      "likes": 141,
+      "tags": [
+        "security"
+      ],
+      "version": "1.5.11",
+      "url": "https://raw.githubusercontent.com/okdevme/DiscordPlugins/c5a54762dafef9d1d8bdd62afdaf43eb12dd9389/PasscodeLock/PasscodeLock.plugin.js",
+      "source": "https://github.com/okdevme/DiscordPlugins/blob/c5a54762dafef9d1d8bdd62afdaf43eb12dd9389/PasscodeLock/PasscodeLock.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/996",
+      "createdAt": 1649266510448
+    },
+    {
+      "id": 331,
+      "name": "FavoriteMedia",
+      "description": "Allows to favorite GIFs, images, videos and audios.",
+      "author": "Dastan",
+      "downloads": 161517,
+      "likes": 217,
+      "tags": [
+        "enhancement",
+        "utility",
+        "chat"
+      ],
+      "version": "1.13.41",
+      "url": "https://raw.githubusercontent.com/Dastan21/BDAddons/25acf811c7d2b89b5d95d50f089e39a847a5f517/plugins/FavoriteMedia/FavoriteMedia.plugin.js",
+      "source": "https://github.com/Dastan21/BDAddons/blob/25acf811c7d2b89b5d95d50f089e39a847a5f517/plugins/FavoriteMedia/FavoriteMedia.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1224",
+      "createdAt": 1624270561971
+    },
+    {
+      "id": 28,
+      "name": "BlurNSFW",
+      "description": "Blurs all pictures and videos on a per-channel basis.",
+      "author": "Zerebos",
+      "downloads": 148597,
+      "likes": 118,
+      "tags": [
+        "enhancement",
+        "servers",
+        "chat",
+        "edit",
+        "fun"
+      ],
+      "version": "1.0.5",
+      "url": "https://raw.githubusercontent.com/zerebos/BetterDiscordAddons/c1488d0c8d143fb43cb70175f92062e184737a47/Plugins/BlurNSFW/BlurNSFW.plugin.js",
+      "source": "https://github.com/zerebos/BetterDiscordAddons/blob/c1488d0c8d143fb43cb70175f92062e184737a47/Plugins/BlurNSFW/BlurNSFW.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/184",
+      "createdAt": 1614022505525
+    },
+    {
+      "id": 377,
+      "name": "BetterMediaPlayer",
+      "description": "Adds more functionality to the media player in discord.",
+      "author": "unknown81311",
+      "downloads": 148397,
+      "likes": 113,
+      "tags": [
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.2.23",
+      "url": "https://raw.githubusercontent.com/unknown81311/BetterMediaPlayer/268ab75b2852884475764ec4c6be5430c0bc6348/BetterMediaPlayer.plugin.js",
+      "source": "https://github.com/unknown81311/BetterMediaPlayer/blob/268ab75b2852884475764ec4c6be5430c0bc6348/BetterMediaPlayer.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1568",
+      "createdAt": 1626135714364
+    },
+    {
+      "id": 190,
+      "name": "RoleMembers",
+      "description": "Allows you to see the members of each role on a server. Can also see members from a mention.",
+      "author": "Zerebos",
+      "downloads": 135146,
+      "likes": 110,
+      "tags": [
+        "roles",
+        "chat",
+        "utility",
+        "search",
+        "members"
+      ],
+      "version": "0.2.1",
+      "url": "https://raw.githubusercontent.com/zerebos/BetterDiscordAddons/34a7ae023a35fbc72f8179631b126001e8c2ec6c/Plugins/RoleMembers/RoleMembers.plugin.js",
+      "source": "https://github.com/zerebos/BetterDiscordAddons/blob/34a7ae023a35fbc72f8179631b126001e8c2ec6c/Plugins/RoleMembers/RoleMembers.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/402",
+      "createdAt": 1619920886170
+    },
+    {
+      "id": 805,
+      "name": "ViewProfilePicture",
+      "description": "Adds a button to the user popout and profile that allows you to view the Avatar and banner.",
+      "author": "Skamt",
+      "downloads": 133643,
+      "likes": 87,
+      "tags": [
+        "shortcut",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.3.20",
+      "url": "https://raw.githubusercontent.com/Skamt/BDAddons/bd3a9bb1630ae57cce608cbaa0cd60a73028a8ac/ViewProfilePicture/ViewProfilePicture.plugin.js",
+      "source": "https://github.com/Skamt/BDAddons/blob/bd3a9bb1630ae57cce608cbaa0cd60a73028a8ac/ViewProfilePicture/ViewProfilePicture.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1346",
+      "createdAt": 1666132886264
+    },
+    {
+      "id": 366,
+      "name": "CollapsibleUI",
+      "description": "A feature-rich BetterDiscord plugin that reworks the Discord UI to be significantly more modular.",
+      "author": "programmer2514",
+      "downloads": 128571,
+      "likes": 145,
+      "tags": [
+        "enhancement",
+        "utility",
+        "organization"
+      ],
+      "version": "12.4.0",
+      "url": "https://raw.githubusercontent.com/programmer2514/BetterDiscord-CollapsibleUI/28c084823a5f06d29907787b8763f515aab970b1/CollapsibleUI.plugin.js",
+      "source": "https://github.com/programmer2514/BetterDiscord-CollapsibleUI/blob/28c084823a5f06d29907787b8763f515aab970b1/CollapsibleUI.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/658",
+      "createdAt": 1625845442927
+    },
+    {
+      "id": 101,
+      "name": "ServerFolders",
+      "description": "Changes Discord's Folders, Servers open in a new Container, also adds extra Features to more easily organize, customize and manage your Folders",
+      "author": "DevilBro",
+      "downloads": 113714,
+      "likes": 126,
+      "tags": [
+        "servers",
+        "organization",
+        "enhancement"
+      ],
+      "version": "7.5.0",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/6ed9174ed6d6e8d4938f0c927663c2156c0d11c8/Plugins/ServerFolders/ServerFolders.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/6ed9174ed6d6e8d4938f0c927663c2156c0d11c8/Plugins/ServerFolders/ServerFolders.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/288",
+      "createdAt": 1615053533484
+    },
+    {
+      "id": 67,
+      "name": "CompleteTimestamps",
+      "description": "Replaces Timestamps with your own custom Timestamps",
+      "author": "DevilBro",
+      "downloads": 109107,
+      "likes": 106,
+      "tags": [
+        "chat",
+        "enhancement"
+      ],
+      "version": "1.7.9",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/3c99898d89d6516a03f66023d896262e2f438ea1/Plugins/CompleteTimestamps/CompleteTimestamps.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/3c99898d89d6516a03f66023d896262e2f438ea1/Plugins/CompleteTimestamps/CompleteTimestamps.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/242",
+      "createdAt": 1615024083120
+    },
+    {
+      "id": 670,
+      "name": "VoiceActivity",
+      "description": "Shows icons and info in popouts, the member list, and more when someone is in a voice channel.",
+      "author": "Neodymium",
+      "downloads": 104852,
+      "likes": 91,
+      "tags": [
+        "utility",
+        "voice",
+        "shortcut"
+      ],
+      "version": "1.12.6",
+      "url": "https://raw.githubusercontent.com/Neodymium7/BetterDiscordStuff/8cfb0c87a9ba56e5f0c34865b1437c1da80bba40/VoiceActivity/VoiceActivity.plugin.js",
+      "source": "https://github.com/Neodymium7/BetterDiscordStuff/blob/8cfb0c87a9ba56e5f0c34865b1437c1da80bba40/VoiceActivity/VoiceActivity.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1009",
+      "createdAt": 1649177185863
+    },
+    {
+      "id": 936,
+      "name": "Uncompressed Images",
+      "description": "Basically, make images look better. Not basically, Discord's solution to previewing images is awful so by changing 'media.discordapp.net' links to 'cdn.discordapp.com' links, we will no longer have blurry images (especially with JPEG, WebP…",
+      "author": "Knew",
+      "downloads": 104192,
+      "likes": 54,
+      "tags": [
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "4.00",
+      "url": "https://raw.githubusercontent.com/Knewest/uncompressed-discord-images/98d5422cee9334dedc15b628987756697e70edd4/UncompressedImages.plugin.js",
+      "source": "https://github.com/Knewest/uncompressed-discord-images/blob/98d5422cee9334dedc15b628987756697e70edd4/UncompressedImages.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1284",
+      "createdAt": 1681584435005
+    },
+    {
+      "id": 66,
+      "name": "ChatFilter",
+      "description": "Allows you to censor Words or block complete Messages/Statuses",
+      "author": "DevilBro",
+      "downloads": 103055,
+      "likes": 47,
+      "tags": [
+        "chat",
+        "text",
+        "enhancement"
+      ],
+      "version": "3.6.2",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/ChatFilter/ChatFilter.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/ChatFilter/ChatFilter.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/241",
+      "createdAt": 1615024020725
+    },
+    {
+      "id": 176,
+      "name": "Copier",
+      "description": "Allows you to copy certain stuff with custom options.",
+      "author": "Strencher",
+      "downloads": 96833,
+      "likes": 95,
+      "tags": [
+        "channels",
+        "shortcut",
+        "enhancement",
+        "servers",
+        "chat"
+      ],
+      "version": "1.6.3",
+      "url": "https://raw.githubusercontent.com/Strencher/BetterDiscordStuff/296e2e6331becf617ee26ad4260cde0d2fbe6650/Copier/Copier.plugin.js",
+      "source": "https://github.com/Strencher/BetterDiscordStuff/blob/296e2e6331becf617ee26ad4260cde0d2fbe6650/Copier/Copier.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/356",
+      "createdAt": 1619462793188
+    },
+    {
+      "id": 1331,
+      "name": "FreeEmojis",
+      "description": "Link emojis if you don't have nitro! Type them out or use the emoji picker!",
+      "author": "gazel",
+      "downloads": 90977,
+      "likes": 18,
+      "tags": [
+        "emotes",
+        "chat"
+      ],
+      "version": "1.11.3",
+      "url": "https://raw.githubusercontent.com/EpicGazel/DiscordFreeEmojis/dc74a834eb3087cb87e36b236f58b8fca48e07bb/DiscordFreeEmojis.plugin.js",
+      "source": "https://github.com/EpicGazel/DiscordFreeEmojis/blob/dc74a834eb3087cb87e36b236f58b8fca48e07bb/DiscordFreeEmojis.plugin.js",
+      "createdAt": 1747102185355
+    },
+    {
+      "id": 127,
+      "name": "EditRoles",
+      "description": "Allows you to locally edit Roles",
+      "author": "DevilBro",
+      "downloads": 89670,
+      "likes": 46,
+      "tags": [
+        "roles",
+        "edit",
+        "members"
+      ],
+      "version": "1.2.8",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/483d10ab5e446d0a13cbbe37962316ccddb4b507/Plugins/EditRoles/EditRoles.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/483d10ab5e446d0a13cbbe37962316ccddb4b507/Plugins/EditRoles/EditRoles.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/314",
+      "createdAt": 1617373943220
+    },
+    {
+      "id": 577,
+      "name": "AutoIdleOnAFK",
+      "description": "Automatically updates your discord status to 'idle' when you haven't opened your discord client for more than 5 minutes and then back to 'online' when you're active on Discord window.",
+      "author": "RoguedBear",
+      "downloads": 88814,
+      "likes": 66,
+      "tags": [
+        "utility",
+        "status",
+        "shortcut"
+      ],
+      "version": "0.5.1",
+      "url": "https://raw.githubusercontent.com/RoguedBear/BetterDiscordPlugin-AutoIdleOnAFK/1cefea4b8637576462f1a2d027572f858afb0083/release/AutoIdleOnAFK.plugin.js",
+      "source": "https://github.com/RoguedBear/BetterDiscordPlugin-AutoIdleOnAFK/blob/1cefea4b8637576462f1a2d027572f858afb0083/release/AutoIdleOnAFK.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/886",
+      "createdAt": 1642520449289
+    },
+    {
+      "id": 87,
+      "name": "MessageUtilities",
+      "description": "Adds several Quick Actions for Messages (Delete, Edit, Pin, etc.)",
+      "author": "DevilBro",
+      "downloads": 82092,
+      "likes": 78,
+      "tags": [
+        "text",
+        "chat",
+        "organization",
+        "edit",
+        "shortcut"
+      ],
+      "version": "2.0.1",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/3793cd86b60db12f4e2916f4f21dc7d9a88a1483/Plugins/MessageUtilities/MessageUtilities.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/3793cd86b60db12f4e2916f4f21dc7d9a88a1483/Plugins/MessageUtilities/MessageUtilities.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/272",
+      "createdAt": 1615052547275
+    },
+    {
+      "id": 109,
+      "name": "TopRoleEverywhere",
+      "description": "Adds the highest Role of a User as a Tag",
+      "author": "DevilBro",
+      "downloads": 76261,
+      "likes": 57,
+      "tags": [
+        "roles",
+        "chat",
+        "enhancement"
+      ],
+      "version": "3.2.4",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/20e22dfbf7f55d84b22a703a594242275c525399/Plugins/TopRoleEverywhere/TopRoleEverywhere.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/20e22dfbf7f55d84b22a703a594242275c525399/Plugins/TopRoleEverywhere/TopRoleEverywhere.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/296",
+      "createdAt": 1615053908957
+    },
+    {
+      "id": 592,
+      "name": "ChannelsPreview",
+      "description": "Allows you to view recent messages in channels without switching to them.",
+      "author": "arg0NNY",
+      "downloads": 74964,
+      "likes": 70,
+      "tags": [
+        "servers",
+        "chat",
+        "enhancement",
+        "channels",
+        "text"
+      ],
+      "version": "2.1.16",
+      "url": "https://raw.githubusercontent.com/okdevme/DiscordPlugins/c5a54762dafef9d1d8bdd62afdaf43eb12dd9389/ChannelsPreview/ChannelsPreview.plugin.js",
+      "source": "https://github.com/okdevme/DiscordPlugins/blob/c5a54762dafef9d1d8bdd62afdaf43eb12dd9389/ChannelsPreview/ChannelsPreview.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1473",
+      "createdAt": 1643304533164
+    },
+    {
+      "id": 1097,
+      "name": "SpotifyEnhance",
+      "description": "All in one better spotify-discord experience.",
+      "author": "Skamt",
+      "downloads": 71445,
+      "likes": 27,
+      "tags": [
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.1.20",
+      "url": "https://raw.githubusercontent.com/Skamt/BDAddons/7ee3015ae91189c8aec328511a37ed39a3c39786/SpotifyEnhance/SpotifyEnhance.plugin.js",
+      "source": "https://github.com/Skamt/BDAddons/blob/7ee3015ae91189c8aec328511a37ed39a3c39786/SpotifyEnhance/SpotifyEnhance.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1438",
+      "createdAt": 1715178733587
+    },
+    {
+      "id": 1172,
+      "name": "MoreRoleColors",
+      "description": "Adds role colors to usernames across Discord - including messages, voice channels, typing indicators, mentions, account area, text editor, audit log, role headers, user profiles, and tags",
+      "author": "DaddyBoard",
+      "downloads": 69772,
+      "likes": 26,
+      "tags": [
+        "channels",
+        "voice",
+        "enhancement",
+        "servers",
+        "chat"
+      ],
+      "version": "2.0.19",
+      "url": "https://raw.githubusercontent.com/DaddyBoard/BD-Plugins/c643b2ed66162a6e2667632b699626f59ca33ec3/MoreRoleColors/MoreRoleColors.plugin.js",
+      "source": "https://github.com/DaddyBoard/BD-Plugins/blob/c643b2ed66162a6e2667632b699626f59ca33ec3/MoreRoleColors/MoreRoleColors.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1524",
+      "createdAt": 1733309240908
+    },
+    {
+      "id": 1066,
+      "name": "AllCallTimeCounter",
+      "description": "Simply, add a call timer to all users in all server voice channels.",
+      "author": "Max__",
+      "downloads": 69065,
+      "likes": 27,
+      "tags": [
+        "voice",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.1.3",
+      "url": "https://raw.githubusercontent.com/Max-Herbold/AllCallTimersDiscordPlugin/71cd81df986ee0c50c592d6766792d9e8c44532b/AllCallTimeCounter.plugin.js",
+      "source": "https://github.com/Max-Herbold/AllCallTimersDiscordPlugin/blob/71cd81df986ee0c50c592d6766792d9e8c44532b/AllCallTimeCounter.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1416",
+      "createdAt": 1704507344065
+    },
+    {
+      "id": 75,
+      "name": "EditServers",
+      "description": "Allows you to locally edit Servers",
+      "author": "DevilBro",
+      "downloads": 69060,
+      "likes": 50,
+      "tags": [
+        "edit",
+        "servers"
+      ],
+      "version": "2.4.8",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/EditServers/EditServers.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/EditServers/EditServers.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/250",
+      "createdAt": 1615024685341
+    },
+    {
+      "id": 102,
+      "name": "ServerHider",
+      "description": "Allows you to hide certain Servers in your Server List",
+      "author": "DevilBro",
+      "downloads": 67695,
+      "likes": 43,
+      "tags": [
+        "servers",
+        "organization"
+      ],
+      "version": "6.3.4",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/ServerHider/ServerHider.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/ServerHider/ServerHider.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/289",
+      "createdAt": 1615053571435
+    },
+    {
+      "id": 1199,
+      "name": "VoiceMessages",
+      "description": "Allows you to send voice messages like on mobile. To do so, click the upload button and click Send Voice Message.",
+      "author": "Riolubruh",
+      "downloads": 65845,
+      "likes": 22,
+      "tags": [
+        "enhancement",
+        "chat"
+      ],
+      "version": "0.1.17",
+      "url": "https://raw.githubusercontent.com/riolubruh/VoiceMessages/0743b67284ead536c55e540ae38e909a0db38204/VoiceMessages.plugin.js",
+      "source": "https://github.com/riolubruh/VoiceMessages/blob/0743b67284ead536c55e540ae38e909a0db38204/VoiceMessages.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1547",
+      "createdAt": 1734912738793
+    },
+    {
+      "id": 679,
+      "name": "BetterChatNames",
+      "description": "Improves chat names by automatically capitalising them, and removing dashes + underscores",
+      "author": "Break",
+      "downloads": 65709,
+      "likes": 51,
+      "tags": [
+        "chat",
+        "channels",
+        "text",
+        "enhancement"
+      ],
+      "version": "1.9.3",
+      "url": "https://raw.githubusercontent.com/Break-Ben/BetterDiscordAddons/2e2bf9263c21d1d2e40baaa5f34284b04ac02e22/BetterChatNames/BetterChatNames.plugin.js",
+      "source": "https://github.com/Break-Ben/BetterDiscordAddons/blob/2e2bf9263c21d1d2e40baaa5f34284b04ac02e22/BetterChatNames/BetterChatNames.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1006",
+      "createdAt": 1649771374424
+    },
+    {
+      "id": 356,
+      "name": "Hide Chat Icons",
+      "description": "Hides the chat icons behind a button (also has a hover option)",
+      "author": "Farcrada",
+      "downloads": 63567,
+      "likes": 63,
+      "tags": [
+        "chat",
+        "utility"
+      ],
+      "version": "1.3.6",
+      "url": "https://raw.githubusercontent.com/Farcrada/DiscordPlugins/c1250d3990ed3b9f1bf3518aa68050402929c52b/Hide-Chat-Icons/HideChatIcons.plugin.js",
+      "source": "https://github.com/Farcrada/DiscordPlugins/blob/c1250d3990ed3b9f1bf3518aa68050402929c52b/Hide-Chat-Icons/HideChatIcons.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/592",
+      "createdAt": 1625429309700
+    },
+    {
+      "id": 882,
+      "name": "SendStickersAsLinks",
+      "description": "Enables you to send custom Stickers as links, (custom stickers as in the ones that are added by servers, not official discord stickers).",
+      "author": "Skamt",
+      "downloads": 62769,
+      "likes": 23,
+      "tags": [
+        "fun",
+        "emotes",
+        "chat",
+        "utility"
+      ],
+      "version": "2.3.6",
+      "url": "https://raw.githubusercontent.com/Skamt/BDAddons/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/SendStickersAsLinks/SendStickersAsLinks.plugin.js",
+      "source": "https://github.com/Skamt/BDAddons/blob/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/SendStickersAsLinks/SendStickersAsLinks.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1307",
+      "createdAt": 1676472937337
+    },
+    {
+      "id": 1075,
+      "name": "BetterImageViewer",
+      "description": "Better image viewer",
+      "author": ".legend_master",
+      "downloads": 61084,
+      "likes": 32,
+      "tags": [
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.8",
+      "url": "https://raw.githubusercontent.com/Legend-Master/discord-better-image-viewer/93edf7cda3cb863458c26bd6504d133a4110d1ec/BetterImageViewer.plugin.js",
+      "source": "https://github.com/Legend-Master/discord-better-image-viewer/blob/93edf7cda3cb863458c26bd6504d133a4110d1ec/BetterImageViewer.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1461",
+      "createdAt": 1708358475159
+    },
+    {
+      "id": 91,
+      "name": "PersonalPins",
+      "description": "Allows you to locally pin Messages",
+      "author": "DevilBro",
+      "downloads": 58217,
+      "likes": 111,
+      "tags": [
+        "chat",
+        "enhancement",
+        "utility"
+      ],
+      "version": "2.3.8",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/2d7ef0bf92375b06e5718151a306e9ba3dcb8ee8/Plugins/PersonalPins/PersonalPins.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/2d7ef0bf92375b06e5718151a306e9ba3dcb8ee8/Plugins/PersonalPins/PersonalPins.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/278",
+      "createdAt": 1615052922644
+    },
+    {
+      "id": 1115,
+      "name": "BackgroundManager",
+      "description": "Enhances themes supporting background images with features (local folder, slideshow, transitions).",
+      "author": "Narukami",
+      "downloads": 56713,
+      "likes": 23,
+      "tags": [
+        "fun",
+        "shortcut",
+        "enhancement"
+      ],
+      "version": "2.0.9",
+      "url": "https://raw.githubusercontent.com/Naru-kami/BackgroundManager-plugin/71b3daec13b09df70c95fd901657439130220291/BackgroundManager.plugin.js",
+      "source": "https://github.com/Naru-kami/BackgroundManager-plugin/blob/71b3daec13b09df70c95fd901657439130220291/BackgroundManager.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1460",
+      "createdAt": 1718447339501
+    },
+    {
+      "id": 97,
+      "name": "RevealAllSpoilers",
+      "description": "Allows you to reveal all Spoilers within a Message/Status by holding the Ctrl Key and clicking a Spoiler",
+      "author": "DevilBro",
+      "downloads": 56481,
+      "likes": 47,
+      "tags": [
+        "chat",
+        "text",
+        "shortcut"
+      ],
+      "version": "1.1.2",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/RevealAllSpoilers/RevealAllSpoilers.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/RevealAllSpoilers/RevealAllSpoilers.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/603",
+      "createdAt": 1615053357751
+    },
+    {
+      "id": 132,
+      "name": "EmoteReplacer",
+      "description": "Check for known emote names and replace them with an embedded image of the emote. Also supports modifiers similar to BetterDiscord's emotes.",
+      "author": "Yentis",
+      "downloads": 53357,
+      "likes": 41,
+      "tags": [
+        "emotes",
+        "enhancement",
+        "text"
+      ],
+      "version": "2.2.7",
+      "url": "https://raw.githubusercontent.com/Yentis/betterdiscord-emotereplacer/442b677d7513d7a6c4ac7ff56d42d01011e3233f/EmoteReplacer.plugin.js",
+      "source": "https://github.com/Yentis/betterdiscord-emotereplacer/blob/442b677d7513d7a6c4ac7ff56d42d01011e3233f/EmoteReplacer.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/380",
+      "createdAt": 1617704713889
+    },
+    {
+      "id": 1236,
+      "name": "ShowSpectators",
+      "description": "Shows you who's spectating your stream under the screenshare panel",
+      "author": "domi.btnr",
+      "downloads": 49662,
+      "likes": 11,
+      "tags": [
+        "enhancement",
+        "members",
+        "utility"
+      ],
+      "version": "1.2.2",
+      "url": "https://raw.githubusercontent.com/domi-btnr/BetterDiscordStuff/3f776ad23f56e7f190fb1d3fdc9826eb3df0a907/ShowSpectators/ShowSpectators.plugin.js",
+      "source": "https://github.com/domi-btnr/BetterDiscordStuff/blob/3f776ad23f56e7f190fb1d3fdc9826eb3df0a907/ShowSpectators/ShowSpectators.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1578",
+      "createdAt": 1739173145657
+    },
+    {
+      "id": 106,
+      "name": "OpenSteamLinksInApp",
+      "description": "Opens Steam Links in Steam instead of your Browser",
+      "author": "DevilBro",
+      "downloads": 49229,
+      "likes": 63,
+      "tags": [
+        "activity",
+        "shortcut",
+        "game"
+      ],
+      "version": "1.1.8",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/OpenSteamLinksInApp/OpenSteamLinksInApp.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/OpenSteamLinksInApp/OpenSteamLinksInApp.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/293",
+      "createdAt": 1615053749847
+    },
+    {
+      "id": 598,
+      "name": "InMyVoice",
+      "description": "Shows if a person in the text chat is also in a voice chat that you're in.",
+      "author": "arg0NNY",
+      "downloads": 48445,
+      "likes": 44,
+      "tags": [
+        "enhancement",
+        "voice",
+        "chat"
+      ],
+      "version": "1.2.4",
+      "url": "https://raw.githubusercontent.com/okdevme/DiscordPlugins/c5a54762dafef9d1d8bdd62afdaf43eb12dd9389/InMyVoice/InMyVoice.plugin.js",
+      "source": "https://github.com/okdevme/DiscordPlugins/blob/c5a54762dafef9d1d8bdd62afdaf43eb12dd9389/InMyVoice/InMyVoice.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/912",
+      "createdAt": 1643474359331
+    },
+    {
+      "id": 1269,
+      "name": "NoSpotifyPause",
+      "description": "Prevents Discord from pausing your Spotify when streaming or gaming.",
+      "author": "nicola02nb",
+      "downloads": 48419,
+      "likes": 9,
+      "tags": [
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.0.3",
+      "url": "https://raw.githubusercontent.com/nicola02nb/BetterDiscord-Stuff/28a468ad92157c694ec185cc9afbdf51d209dac8/Plugins/NoSpotifyPause/NoSpotifyPause.plugin.js",
+      "source": "https://github.com/nicola02nb/BetterDiscord-Stuff/blob/28a468ad92157c694ec185cc9afbdf51d209dac8/Plugins/NoSpotifyPause/NoSpotifyPause.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1597",
+      "createdAt": 1742852519272
+    },
+    {
+      "id": 73,
+      "name": "DisplayServersAsChannels",
+      "description": "Displays Servers in a similar way as Channels",
+      "author": "DevilBro",
+      "downloads": 44427,
+      "likes": 50,
+      "tags": [
+        "servers",
+        "channels"
+      ],
+      "version": "2.0.6",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/1a43b7f6baf3da9c61862a44346a8bafec8f2bc4/Plugins/DisplayServersAsChannels/DisplayServersAsChannels.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/1a43b7f6baf3da9c61862a44346a8bafec8f2bc4/Plugins/DisplayServersAsChannels/DisplayServersAsChannels.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/248",
+      "createdAt": 1615024552447
+    },
+    {
+      "id": 89,
+      "name": "OldTitlebar",
+      "description": "Allows you to switch to Discord's old Titlebar",
+      "author": "DevilBro",
+      "downloads": 43055,
+      "likes": 37,
+      "tags": [
+        "organization"
+      ],
+      "version": "1.9.4",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/6af024ff4f9a325cfd51afe14f0a901e67d693a1/Plugins/OldTitleBar/OldTitleBar.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/6af024ff4f9a325cfd51afe14f0a901e67d693a1/Plugins/OldTitleBar/OldTitleBar.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/276",
+      "createdAt": 1615052813426
+    },
+    {
+      "id": 1163,
+      "name": "MessagePeek",
+      "description": "See the last message in a Channel like on mobile",
+      "author": "domi.btnr",
+      "downloads": 41193,
+      "likes": 15,
+      "tags": [
+        "channels",
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "1.3.1",
+      "url": "https://raw.githubusercontent.com/domi-btnr/BetterDiscordStuff/3f776ad23f56e7f190fb1d3fdc9826eb3df0a907/MessagePeek/MessagePeek.plugin.js",
+      "source": "https://github.com/domi-btnr/BetterDiscordStuff/blob/3f776ad23f56e7f190fb1d3fdc9826eb3df0a907/MessagePeek/MessagePeek.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/2003",
+      "createdAt": 1732485884940
+    },
+    {
+      "id": 74,
+      "name": "EditChannels",
+      "description": "Allows you to locally edit Channels",
+      "author": "DevilBro",
+      "downloads": 41180,
+      "likes": 36,
+      "tags": [
+        "channels",
+        "edit"
+      ],
+      "version": "4.6.4",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/a0bc89713a2a92af1a1f42311c3442d56269cc4d/Plugins/EditChannels/EditChannels.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/a0bc89713a2a92af1a1f42311c3442d56269cc4d/Plugins/EditChannels/EditChannels.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/249",
+      "createdAt": 1615024620586
+    },
+    {
+      "id": 82,
+      "name": "HideMutedCategories",
+      "description": "Hides muted Categories, if muted Channels are hidden",
+      "author": "DevilBro",
+      "downloads": 40563,
+      "likes": 26,
+      "tags": [
+        "channels",
+        "utility"
+      ],
+      "version": "1.1.4",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/HideMutedCategories/HideMutedCategories.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/HideMutedCategories/HideMutedCategories.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/256",
+      "createdAt": 1615025168863
+    },
+    {
+      "id": 1040,
+      "name": "MemberCounter",
+      "description": "Displays the Member Count of a Server at the top of the Member List, can be configured to show Total Members, Online Members, Offline Members, and a DM Counter.",
+      "author": "SyndiShanX",
+      "downloads": 39777,
+      "likes": 25,
+      "tags": [
+        "enhancement",
+        "servers",
+        "members",
+        "utility"
+      ],
+      "version": "2.34",
+      "url": "https://raw.githubusercontent.com/SyndiShanX/Better-Discord-Plugins/87858bae127ee288fc268a07e40ab7e8d7b6cebe/MemberCounter/MemberCounter.plugin.js",
+      "source": "https://github.com/SyndiShanX/Better-Discord-Plugins/blob/87858bae127ee288fc268a07e40ab7e8d7b6cebe/MemberCounter/MemberCounter.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1422",
+      "createdAt": 1699122867898
+    },
+    {
+      "id": 312,
+      "name": "Right Click to Join",
+      "description": "Right click a user to join a voice channel they are in.",
+      "author": "Farcrada",
+      "downloads": 39198,
+      "likes": 31,
+      "tags": [
+        "enhancement",
+        "organization",
+        "voice",
+        "utility",
+        "chat"
+      ],
+      "version": "1.7.0",
+      "url": "https://raw.githubusercontent.com/Farcrada/DiscordPlugins/bf6c27a89f260a416ae1ef7aa8299cf928a63ed5/Right-Click-Join/RightClickJoin.plugin.js",
+      "source": "https://github.com/Farcrada/DiscordPlugins/blob/bf6c27a89f260a416ae1ef7aa8299cf928a63ed5/Right-Click-Join/RightClickJoin.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/539",
+      "createdAt": 1623020273819
+    },
+    {
+      "id": 1074,
+      "name": "GifCaptioner",
+      "description": "Allows you to add a caption to discord gifs",
+      "author": "TheLazySquid",
+      "downloads": 36365,
+      "likes": 19,
+      "tags": [
+        "fun",
+        "text",
+        "friends"
+      ],
+      "version": "2.6.3",
+      "url": "https://raw.githubusercontent.com/TheLazySquid/BetterDiscordPlugins/b745ce0b9b8be67748e6d3862b2bddd28c8a4aee/plugins/GifCaptioner/GifCaptioner.plugin.js",
+      "source": "https://github.com/TheLazySquid/BetterDiscordPlugins/blob/b745ce0b9b8be67748e6d3862b2bddd28c8a4aee/plugins/GifCaptioner/GifCaptioner.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1844",
+      "createdAt": 1708295967410
+    },
+    {
+      "id": 80,
+      "name": "GoogleSearchReplace",
+      "description": "Replaces the default Google Text Search with a custom Search Engine",
+      "author": "DevilBro",
+      "downloads": 36034,
+      "likes": 34,
+      "tags": [
+        "text",
+        "shortcut",
+        "search"
+      ],
+      "version": "1.4.2",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/85dbee2cd900d9940e4e29504d8d4576defab09e/Plugins/GoogleSearchReplace/GoogleSearchReplace.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/85dbee2cd900d9940e4e29504d8d4576defab09e/Plugins/GoogleSearchReplace/GoogleSearchReplace.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/254",
+      "createdAt": 1615025003090
+    },
+    {
+      "id": 859,
+      "name": "RemovedConnectionAlerts",
+      "description": "Keep track which friends and servers remove you (original concept by Metalloriff)",
+      "author": "iris!#2888",
+      "downloads": 32813,
+      "likes": 27,
+      "tags": [
+        "notifications",
+        "servers",
+        "friends"
+      ],
+      "version": "0.9.6",
+      "url": "https://raw.githubusercontent.com/iyu46/RemovedConnectionAlerts/31b868f031a1d23ccbfd4f5503e31affe8b95561/RemovedConnectionAlerts.plugin.js",
+      "source": "https://github.com/iyu46/RemovedConnectionAlerts/blob/31b868f031a1d23ccbfd4f5503e31affe8b95561/RemovedConnectionAlerts.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1383",
+      "createdAt": 1672624323745
+    },
+    {
+      "id": 850,
+      "name": "LastFMRichPresence",
+      "description": "Last.fm rich presence to show what you're listening to. Finally not just Spotify!",
+      "author": "dimden",
+      "downloads": 32473,
+      "likes": 21,
+      "tags": [
+        "fun",
+        "activity",
+        "status"
+      ],
+      "version": "1.0.9",
+      "url": "https://raw.githubusercontent.com/dimdenGD/LastFMRichPresence/cfd07b3d85411383b640af5cb9bc4e3141c065dd/LastFMRichPresence.plugin.js",
+      "source": "https://github.com/dimdenGD/LastFMRichPresence/blob/cfd07b3d85411383b640af5cb9bc4e3141c065dd/LastFMRichPresence.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1192",
+      "createdAt": 1671466315475
+    },
+    {
+      "id": 599,
+      "name": "RoleMentionIcons",
+      "description": "Displays icons next to role mentions.",
+      "author": "Neodymium",
+      "downloads": 28147,
+      "likes": 22,
+      "tags": [
+        "roles",
+        "enhancement"
+      ],
+      "version": "1.4.3",
+      "url": "https://raw.githubusercontent.com/Neodymium7/BetterDiscordStuff/2b70e2e774d5dd0f9f3a3cf762f264225108e312/RoleMentionIcons/RoleMentionIcons.plugin.js",
+      "source": "https://github.com/Neodymium7/BetterDiscordStuff/blob/2b70e2e774d5dd0f9f3a3cf762f264225108e312/RoleMentionIcons/RoleMentionIcons.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/993",
+      "createdAt": 1643493319485
+    },
+    {
+      "id": 1000,
+      "name": "Embed More Images",
+      "description": "Embed formats you usually can't. Expanded description: Embed file formats that Discord can but won't support for whatever reason. This plugin currently adds embed support for sequenced WebP, APNG, AVIF, BitMaP, ICO, CUR, and additional JPE…",
+      "author": "Knew",
+      "downloads": 25179,
+      "likes": 20,
+      "tags": [
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "1.14",
+      "url": "https://raw.githubusercontent.com/Knewest/embed-more-images/08bc91484bbcd8763ce2707b24b4fc7b84534c18/EmbedMoreImages.plugin.js",
+      "source": "https://github.com/Knewest/embed-more-images/blob/08bc91484bbcd8763ce2707b24b4fc7b84534c18/EmbedMoreImages.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1345",
+      "createdAt": 1690576666747
+    },
+    {
+      "id": 1044,
+      "name": "BetterChannelList",
+      "description": "2 in 1: Shows the most recent message for each channel and brings channel list redesign from the new mobile UI.",
+      "author": "arg0NNY",
+      "downloads": 23944,
+      "likes": 24,
+      "tags": [
+        "channels",
+        "enhancement"
+      ],
+      "version": "1.2.17",
+      "url": "https://raw.githubusercontent.com/okdevme/DiscordPlugins/c5a54762dafef9d1d8bdd62afdaf43eb12dd9389/BetterChannelList/BetterChannelList.plugin.js",
+      "source": "https://github.com/okdevme/DiscordPlugins/blob/c5a54762dafef9d1d8bdd62afdaf43eb12dd9389/BetterChannelList/BetterChannelList.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1390",
+      "createdAt": 1699171293789
+    },
+    {
+      "id": 1301,
+      "name": "AutoStartRichPresence",
+      "description": "Auto starts Rich Presence with configurable settings.",
+      "author": "miniontoby",
+      "downloads": 23148,
+      "likes": 12,
+      "tags": [
+        "activity",
+        "status"
+      ],
+      "version": "2.0.20",
+      "url": "https://raw.githubusercontent.com/Miniontoby/MinionBDStuff/ddd6d251bd76ec2865072226b0bcecda709aedc7/Plugins/AutoStartRichPresence/AutoStartRichPresence.plugin.js",
+      "source": "https://github.com/Miniontoby/MinionBDStuff/blob/ddd6d251bd76ec2865072226b0bcecda709aedc7/Plugins/AutoStartRichPresence/AutoStartRichPresence.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1647",
+      "createdAt": 1745529763189
+    },
+    {
+      "id": 807,
+      "name": "StickerEmojiPreview",
+      "description": "Adds a zoomed preview to those tiny Stickers and Emojis",
+      "author": "Skamt",
+      "downloads": 21978,
+      "likes": 13,
+      "tags": [
+        "emotes",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.3.4",
+      "url": "https://raw.githubusercontent.com/Skamt/BDAddons/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/StickerEmojiPreview/StickerEmojiPreview.plugin.js",
+      "source": "https://github.com/Skamt/BDAddons/blob/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/StickerEmojiPreview/StickerEmojiPreview.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1147",
+      "createdAt": 1666133485840
+    },
+    {
+      "id": 171,
+      "name": "HideEmbedLink",
+      "description": "Removes links for embed messages. Adds a button to force show links of a message.",
+      "author": "Dastan",
+      "downloads": 20534,
+      "likes": 17,
+      "tags": [
+        "utility",
+        "chat",
+        "text"
+      ],
+      "version": "2.2.9",
+      "url": "https://raw.githubusercontent.com/Dastan21/BDAddons/08197b7b90411510c7f2cba45cbcaebbff04f29a/plugins/HideEmbedLink/HideEmbedLink.plugin.js",
+      "source": "https://github.com/Dastan21/BDAddons/blob/08197b7b90411510c7f2cba45cbcaebbff04f29a/plugins/HideEmbedLink/HideEmbedLink.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/352",
+      "createdAt": 1619307850822
+    },
+    {
+      "id": 970,
+      "name": "PreviewMessage",
+      "description": "Allows you to preview a message before you send it.",
+      "author": "DaddyBoard",
+      "downloads": 20519,
+      "likes": 23,
+      "tags": [
+        "shortcut",
+        "text",
+        "chat",
+        "utility"
+      ],
+      "version": "1.2.1",
+      "url": "https://raw.githubusercontent.com/DaddyBoard/BD-Plugins/f70ed006b8c57660073954771be5544d36c3e3c1/PreviewMessage/PreviewMessage.plugin.js",
+      "source": "https://github.com/DaddyBoard/BD-Plugins/blob/f70ed006b8c57660073954771be5544d36c3e3c1/PreviewMessage/PreviewMessage.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1319",
+      "createdAt": 1687823271073
+    },
+    {
+      "id": 819,
+      "name": "DateViewer",
+      "description": "Displays the current date, weekday, and time, at the bottom of the member-list.",
+      "author": "Arashiryuu",
+      "downloads": 20029,
+      "likes": 15,
+      "tags": [
+        "enhancement"
+      ],
+      "version": "1.0.29",
+      "url": "https://raw.githubusercontent.com/Arashiryuu/crap/f8291c99e4e6c3110cef8429060e94e8392f19d2/BdApi/DateViewer/DateViewer.plugin.js",
+      "source": "https://github.com/Arashiryuu/crap/blob/f8291c99e4e6c3110cef8429060e94e8392f19d2/BdApi/DateViewer/DateViewer.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1775",
+      "createdAt": 1667162022572
+    },
+    {
+      "id": 189,
+      "name": "HideIconBadge",
+      "description": "Hides the badge that appears on the taskbar icon.",
+      "author": "Zerebos",
+      "downloads": 17321,
+      "likes": 13,
+      "tags": [
+        "utility",
+        "edit"
+      ],
+      "version": "0.0.6",
+      "url": "https://raw.githubusercontent.com/zerebos/BetterDiscordAddons/9ddd6f5852b3b24dd22fe1504911d9c8d1706bf6/Plugins/HideIconBadge/HideIconBadge.plugin.js",
+      "source": "https://github.com/zerebos/BetterDiscordAddons/blob/9ddd6f5852b3b24dd22fe1504911d9c8d1706bf6/Plugins/HideIconBadge/HideIconBadge.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/401",
+      "createdAt": 1619920789182
+    },
+    {
+      "id": 798,
+      "name": "BetterGuildTooltip",
+      "description": "Displays an online and total member count in the guild tooltip.",
+      "author": "arg0NNY",
+      "downloads": 17317,
+      "likes": 20,
+      "tags": [
+        "enhancement",
+        "servers",
+        "members"
+      ],
+      "version": "1.2.5",
+      "url": "https://raw.githubusercontent.com/okdevme/DiscordPlugins/c5a54762dafef9d1d8bdd62afdaf43eb12dd9389/BetterGuildTooltip/BetterGuildTooltip.plugin.js",
+      "source": "https://github.com/okdevme/DiscordPlugins/blob/c5a54762dafef9d1d8bdd62afdaf43eb12dd9389/BetterGuildTooltip/BetterGuildTooltip.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1140",
+      "createdAt": 1665914454419
+    },
+    {
+      "id": 352,
+      "name": "ClickableMentions",
+      "description": "Allows you to open a User Popout by clicking a Mention in your Message Input",
+      "author": "DevilBro",
+      "downloads": 16549,
+      "likes": 36,
+      "tags": [
+        "members",
+        "utility"
+      ],
+      "version": "1.0.8",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/e5bd286711cb3d3855238fd71235b36ddcad53d8/Plugins/ClickableMentions/ClickableMentions.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/e5bd286711cb3d3855238fd71235b36ddcad53d8/Plugins/ClickableMentions/ClickableMentions.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/588",
+      "createdAt": 1625322805255
+    },
+    {
+      "id": 1130,
+      "name": "MessageScanAI",
+      "description": "Adds a button to scan messages for phishing/scams with AI",
+      "author": "programmer2514",
+      "downloads": 16437,
+      "likes": 7,
+      "tags": [
+        "enhancement",
+        "chat",
+        "security",
+        "utility"
+      ],
+      "version": "2.1.4",
+      "url": "https://raw.githubusercontent.com/programmer2514/BetterDiscord-MessageScanAI/67438f1adba749a2420b4f74f82d2129bf41053b/MessageScanAI.plugin.js",
+      "source": "https://github.com/programmer2514/BetterDiscord-MessageScanAI/blob/67438f1adba749a2420b4f74f82d2129bf41053b/MessageScanAI.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1593",
+      "createdAt": 1721621323516
+    },
+    {
+      "id": 1185,
+      "name": "ZipPreview",
+      "description": "Lets you see inside zip files, and download individual files, without ever downloading/extracting the zip",
+      "author": "TheLazySquid",
+      "downloads": 15878,
+      "likes": 8,
+      "tags": [
+        "utility"
+      ],
+      "version": "0.7.2",
+      "url": "https://raw.githubusercontent.com/TheLazySquid/BetterDiscordPlugins/c05a98a06cdd7843194668bfdbddab678e3f15b0/plugins/ZipPreview/ZipPreview.plugin.js",
+      "source": "https://github.com/TheLazySquid/BetterDiscordPlugins/blob/c05a98a06cdd7843194668bfdbddab678e3f15b0/plugins/ZipPreview/ZipPreview.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1536",
+      "createdAt": 1734727800605
+    },
+    {
+      "id": 953,
+      "name": "InsertTimestamps",
+      "description": "Allows you to insert timestamp markdown with a convenient chat bar button",
+      "author": "vee 💢",
+      "downloads": 15807,
+      "likes": 18,
+      "tags": [
+        "text",
+        "chat",
+        "utility"
+      ],
+      "version": "1.0.13",
+      "url": "https://raw.githubusercontent.com/Vendicated/BetterDiscordPlugins/09bd7603c379b695102110ac838e59b4a1105ff4/Plugins/InsertTimestamps/InsertTimestamps.plugin.js",
+      "source": "https://github.com/Vendicated/BetterDiscordPlugins/blob/09bd7603c379b695102110ac838e59b4a1105ff4/Plugins/InsertTimestamps/InsertTimestamps.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1302",
+      "createdAt": 1684855372029
+    },
+    {
+      "id": 182,
+      "name": "VoiceEvents",
+      "description": "Adds TTS Event Notifications to your selected Voice Channel. TeamSpeak feeling.",
+      "author": "Zerthox",
+      "downloads": 15768,
+      "likes": 16,
+      "tags": [
+        "voice",
+        "channels",
+        "notifications"
+      ],
+      "version": "2.8.6",
+      "url": "https://raw.githubusercontent.com/Zerthox/BetterDiscord-Plugins/070dd1cdaeb505a219f01c3da409e7e8aae717ef/dist/bd/VoiceEvents.plugin.js",
+      "source": "https://github.com/Zerthox/BetterDiscord-Plugins/blob/070dd1cdaeb505a219f01c3da409e7e8aae717ef/dist/bd/VoiceEvents.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/397",
+      "createdAt": 1619876208845
+    },
+    {
+      "id": 1141,
+      "name": "PingNotification",
+      "description": "Show in-app notifications for anything you would hear a ping for.",
+      "author": "DaddyBoard",
+      "downloads": 15703,
+      "likes": 20,
+      "tags": [
+        "notifications",
+        "enhancement",
+        "activity",
+        "text",
+        "utility"
+      ],
+      "version": "9.4.8",
+      "url": "https://raw.githubusercontent.com/DaddyBoard/BD-Plugins/bf77605c077d46be774597d3330e30e7fc8f04a1/PingNotification/PingNotification.plugin.js",
+      "source": "https://github.com/DaddyBoard/BD-Plugins/blob/bf77605c077d46be774597d3330e30e7fc8f04a1/PingNotification/PingNotification.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1755",
+      "createdAt": 1724973306750
+    },
+    {
+      "id": 70,
+      "name": "CustomQuoter",
+      "description": "Brings back the Quote Feature and allows you to set your own Quote Formats",
+      "author": "DevilBro",
+      "downloads": 15374,
+      "likes": 19,
+      "tags": [
+        "chat",
+        "shortcut",
+        "enhancement"
+      ],
+      "version": "1.4.2",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/df9c585dc2a44891827f6af488e281142db21cb9/Plugins/CustomQuoter/CustomQuoter.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/df9c585dc2a44891827f6af488e281142db21cb9/Plugins/CustomQuoter/CustomQuoter.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/245",
+      "createdAt": 1615024299489
+    },
+    {
+      "id": 843,
+      "name": "Snowfall",
+      "description": "Let It Snow...",
+      "author": "square",
+      "downloads": 14533,
+      "likes": 5,
+      "tags": [
+        "fun"
+      ],
+      "version": "1.1.2",
+      "url": "https://raw.githubusercontent.com/Inve1951/BetterDiscordStuff/71dfee1db3fdf9431468329a172c6972f2a882eb/plugins/Snowfall.plugin.js",
+      "source": "https://github.com/Inve1951/BetterDiscordStuff/blob/71dfee1db3fdf9431468329a172c6972f2a882eb/plugins/Snowfall.plugin.js",
+      "createdAt": 1669994316991
+    },
+    {
+      "id": 1410,
+      "name": "VideoCompressor",
+      "description": "Compress videos that are too large to upload normally",
+      "author": "TheLazySquid",
+      "downloads": 14040,
+      "likes": 10,
+      "tags": [
+        "edit",
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "0.6.4",
+      "url": "https://raw.githubusercontent.com/TheLazySquid/BetterDiscordPlugins/eb06f4de0ffced81ede53becf1b1c35e55d54c5c/plugins/VideoCompressor/VideoCompressor.plugin.js",
+      "source": "https://github.com/TheLazySquid/BetterDiscordPlugins/blob/eb06f4de0ffced81ede53becf1b1c35e55d54c5c/plugins/VideoCompressor/VideoCompressor.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1739",
+      "createdAt": 1757885343091
+    },
+    {
+      "id": 1525,
+      "name": "AutoTranslate",
+      "description": "Automatically translate messages in chat",
+      "author": "Snues",
+      "downloads": 13701,
+      "likes": 7,
+      "tags": [
+        "enhancement",
+        "chat",
+        "utility",
+        "text"
+      ],
+      "version": "0.3.5",
+      "url": "https://raw.githubusercontent.com/Snusene/BetterDiscordPlugins/5e9ae5661c1351937fc4e8695ca8414bce571d16/AutoTranslate/AutoTranslate.plugin.js",
+      "source": "https://github.com/Snusene/BetterDiscordPlugins/blob/5e9ae5661c1351937fc4e8695ca8414bce571d16/AutoTranslate/AutoTranslate.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1848",
+      "createdAt": 1775847220424
+    },
+    {
+      "id": 489,
+      "name": "ServerConfig",
+      "description": "Apply custom server settings when joining a new server",
+      "author": "Ekibunnel",
+      "downloads": 13397,
+      "likes": 20,
+      "tags": [
+        "enhancement",
+        "servers",
+        "notifications"
+      ],
+      "version": "1.1.2",
+      "url": "https://raw.githubusercontent.com/Ekibunnel/BetterDiscordAddons/f632842fca487a7e6fd200a868b0519b3a1a8356/Plugins/ServerConfig/ServerConfig.plugin.js",
+      "source": "https://github.com/Ekibunnel/BetterDiscordAddons/blob/f632842fca487a7e6fd200a868b0519b3a1a8356/Plugins/ServerConfig/ServerConfig.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/768",
+      "createdAt": 1631918552773
+    },
+    {
+      "id": 110,
+      "name": "UserNotes",
+      "description": "Allows you to write User Notes locally",
+      "author": "DevilBro",
+      "downloads": 13318,
+      "likes": 33,
+      "tags": [
+        "members",
+        "organization"
+      ],
+      "version": "1.1.2",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/UserNotes/UserNotes.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/UserNotes/UserNotes.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/299",
+      "createdAt": 1615053943994
+    },
+    {
+      "id": 382,
+      "name": "ClickToChat",
+      "description": "Click to open direct message",
+      "author": "hobbica",
+      "downloads": 13071,
+      "likes": 21,
+      "tags": [
+        "shortcut",
+        "organization",
+        "chat"
+      ],
+      "version": "1.1.5",
+      "url": "https://raw.githubusercontent.com/hobbica98/ClickToChat-BetterDiscord-Plugin/b994a63b5d37721a1224e0345444da59e69d97ee/ClickToChat.plugin.js",
+      "source": "https://github.com/hobbica98/ClickToChat-BetterDiscord-Plugin/blob/b994a63b5d37721a1224e0345444da59e69d97ee/ClickToChat.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/664",
+      "createdAt": 1626269183719
+    },
+    {
+      "id": 108,
+      "name": "TimedLightDarkMode",
+      "description": "Adds a Time Slider to the Appearance Settings",
+      "author": "DevilBro",
+      "downloads": 12927,
+      "likes": 19,
+      "tags": [
+        "enhancement"
+      ],
+      "version": "1.2.3",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/f55d0da20cce1e32d2ebd19b470bdc54a6dc10f9/Plugins/TimedLightDarkMode/TimedLightDarkMode.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/f55d0da20cce1e32d2ebd19b470bdc54a6dc10f9/Plugins/TimedLightDarkMode/TimedLightDarkMode.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/295",
+      "createdAt": 1615053869998
+    },
+    {
+      "id": 1210,
+      "name": "Extended Typing Sounds",
+      "description": "Play different click sounds when you press a key. Supports multiple keyboard sounds",
+      "author": "Slluxx",
+      "downloads": 12875,
+      "likes": 5,
+      "tags": [
+        "fun",
+        "text",
+        "chat"
+      ],
+      "version": "1.0.3",
+      "url": "https://raw.githubusercontent.com/Slluxx/BetterDiscord-Extended-Typing-Sounds/8bcbb34eb7925f8771bb1feec3837563dc9fb197/ExtendedTypingSounds.plugin.js",
+      "source": "https://github.com/Slluxx/BetterDiscord-Extended-Typing-Sounds/blob/8bcbb34eb7925f8771bb1feec3837563dc9fb197/ExtendedTypingSounds.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1567",
+      "createdAt": 1736119724503
+    },
+    {
+      "id": 579,
+      "name": "AvatarSettingsButton",
+      "description": "Moves the User Settings button to left clicking on the user avatar, with the status picker and context menu still available on configurable actions.",
+      "author": "Neodymium",
+      "downloads": 12813,
+      "likes": 15,
+      "tags": [
+        "organization",
+        "utility"
+      ],
+      "version": "2.3.5",
+      "url": "https://raw.githubusercontent.com/Neodymium7/BetterDiscordStuff/896f4cb5f93a48ceee01c5140aa2dde4202898de/AvatarSettingsButton/AvatarSettingsButton.plugin.js",
+      "source": "https://github.com/Neodymium7/BetterDiscordStuff/blob/896f4cb5f93a48ceee01c5140aa2dde4202898de/AvatarSettingsButton/AvatarSettingsButton.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/970",
+      "createdAt": 1642629038515
+    },
+    {
+      "id": 65,
+      "name": "ChatAliases",
+      "description": "Allows you to configure your own Aliases/Commands",
+      "author": "DevilBro",
+      "downloads": 12682,
+      "likes": 31,
+      "tags": [
+        "chat",
+        "text",
+        "shortcut"
+      ],
+      "version": "2.5.1",
+      "url": "https://raw.githubusercontent.com/mwittrien/BetterDiscordAddons/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/ChatAliases/ChatAliases.plugin.js",
+      "source": "https://github.com/mwittrien/BetterDiscordAddons/blob/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/ChatAliases/ChatAliases.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/240",
+      "createdAt": 1615023956160
+    },
+    {
+      "id": 1244,
+      "name": "VoiceHub",
+      "description": "Allows you to see all VCs at once to see what friends/groups are available!",
+      "author": "Arven",
+      "downloads": 12375,
+      "likes": 1,
+      "tags": [
+        "enhancement",
+        "friends",
+        "utility",
+        "voice"
+      ],
+      "version": "2.0.0",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/db24a9a737fc96ba6d08449cf934be2d1ae7391e/Plugins/VoiceHub/VoiceHub.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/db24a9a737fc96ba6d08449cf934be2d1ae7391e/Plugins/VoiceHub/VoiceHub.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1581",
+      "createdAt": 1739845990554
+    },
+    {
+      "id": 1311,
+      "name": "TypingIndicator",
+      "description": "Typing status per user on servers, channels or threads.",
+      "author": "Arven",
+      "downloads": 12060,
+      "likes": 8,
+      "tags": [
+        "friends",
+        "members",
+        "utility"
+      ],
+      "version": "2.1.6",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/8419ffe6f4e180fe9a755cd3bf82c5649c173b99/Plugins/LiveTyping/LiveTyping.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/8419ffe6f4e180fe9a755cd3bf82c5649c173b99/Plugins/LiveTyping/LiveTyping.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1641",
+      "createdAt": 1745795715971
+    },
+    {
+      "id": 30,
+      "name": "Toggle Your Stuff",
+      "description": "Let's you set shortcuts to enable/disable individual (or multiple) themes and/or plugins.",
+      "author": "square",
+      "downloads": 11922,
+      "likes": 21,
+      "tags": [
+        "shortcut",
+        "utility"
+      ],
+      "version": "1.2.4",
+      "url": "https://raw.githubusercontent.com/Inve1951/BetterDiscordStuff/73798454502652c0a996d637cb093bcc7578e672/plugins/toggleYourStuff.plugin.js",
+      "source": "https://github.com/Inve1951/BetterDiscordStuff/blob/73798454502652c0a996d637cb093bcc7578e672/plugins/toggleYourStuff.plugin.js",
+      "createdAt": 1614024016380
+    },
+    {
+      "id": 938,
+      "name": "NoReplyPing",
+      "description": "Automatically sets replies to not ping the target.",
+      "author": "Qb",
+      "downloads": 11810,
+      "likes": 19,
+      "tags": [
+        "chat",
+        "utility"
+      ],
+      "version": "1.0.1",
+      "url": "https://raw.githubusercontent.com/BleedingBD/plugin-NoReplyPing/7e267de092a5631e8864c043a1b596a26b3a111c/NoReplyPing.plugin.js",
+      "source": "https://github.com/BleedingBD/plugin-NoReplyPing/blob/7e267de092a5631e8864c043a1b596a26b3a111c/NoReplyPing.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1286",
+      "createdAt": 1682197857711
+    },
+    {
+      "id": 1346,
+      "name": "AudioOptions",
+      "description": "Adds a options button next to voice messages.",
+      "author": "Arven",
+      "downloads": 11767,
+      "likes": 7,
+      "tags": [
+        "shortcut",
+        "voice",
+        "enhancement"
+      ],
+      "version": "2.0.2",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/AudioOptions/AudioOptions.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/AudioOptions/AudioOptions.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1676",
+      "createdAt": 1748916985721
+    },
+    {
+      "id": 1023,
+      "name": "AuroraGSI",
+      "description": "Sends information to Aurora about users connecting to/disconnecting from, mute/deafen status https://www.project-aurora.com/",
+      "author": "Martian#8833",
+      "downloads": 11750,
+      "likes": 2,
+      "tags": [
+        "activity",
+        "status",
+        "notifications"
+      ],
+      "version": "2.7.4",
+      "url": "https://raw.githubusercontent.com/Aurora-RGB/Discord-GSI/aeae7a6734019f445f0598e5b473607668ced613/AuroraGSI.plugin.js",
+      "source": "https://github.com/Aurora-RGB/Discord-GSI/blob/aeae7a6734019f445f0598e5b473607668ced613/AuroraGSI.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1370",
+      "createdAt": 1693406545357
+    },
+    {
+      "id": 802,
+      "name": "AutoScroll",
+      "description": "Autoscroll with the mouse wheel button on GNU/Linux and macOS!",
+      "author": "programmerpony",
+      "downloads": 11682,
+      "likes": 17,
+      "tags": [
+        "enhancement",
+        "utility"
+      ],
+      "version": "0.3.0",
+      "url": "https://raw.githubusercontent.com/hackermare/BD-AutoScroll/f9e225ecd49375749ba689a969da2b1a1c5e71af/AutoScroll.plugin.js",
+      "source": "https://github.com/hackermare/BD-AutoScroll/blob/f9e225ecd49375749ba689a969da2b1a1c5e71af/AutoScroll.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1144",
+      "createdAt": 1666042417441
+    },
+    {
+      "id": 1191,
+      "name": "ActivityFilter",
+      "description": "Hide or anonymize specific activities from your Discord status for ultimate privacy.",
+      "author": "sewsho",
+      "downloads": 11597,
+      "likes": 5,
+      "tags": [
+        "activity",
+        "status",
+        "utility",
+        "enhancement",
+        "game"
+      ],
+      "version": "2.2.0",
+      "url": "https://raw.githubusercontent.com/sewsho/BetterDiscordAddons/9ed66ec7ef30c237032e09b8458aeba71e64eb3e/Plugins/ActivityFilter/ActivityFilter.plugin.js",
+      "source": "https://github.com/sewsho/BetterDiscordAddons/blob/9ed66ec7ef30c237032e09b8458aeba71e64eb3e/Plugins/ActivityFilter/ActivityFilter.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1879",
+      "createdAt": 1734744636314
+    },
+    {
+      "id": 1070,
+      "name": "ImageFolder",
+      "description": "A BetterDiscord plugin that allows you to save and send images from a folder for easy access",
+      "author": "TheLazySquid",
+      "downloads": 11329,
+      "likes": 12,
+      "tags": [
+        "shortcut",
+        "text",
+        "enhancement"
+      ],
+      "version": "1.7.5",
+      "url": "https://raw.githubusercontent.com/TheLazySquid/BetterDiscordPlugins/fd1589d7bece00d198f952be6ed1e384ade76b06/plugins/ImageFolder/ImageFolder.plugin.js",
+      "source": "https://github.com/TheLazySquid/BetterDiscordPlugins/blob/fd1589d7bece00d198f952be6ed1e384ade76b06/plugins/ImageFolder/ImageFolder.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1412",
+      "createdAt": 1706231718035
+    },
+    {
+      "id": 593,
+      "name": "TypingUsersPopouts",
+      "description": "Opens the user's popout when clicking on a name in the typing area.",
+      "author": "Neodymium",
+      "downloads": 10937,
+      "likes": 16,
+      "tags": [
+        "utility",
+        "shortcut",
+        "enhancement"
+      ],
+      "version": "1.4.12",
+      "url": "https://raw.githubusercontent.com/Neodymium7/BetterDiscordStuff/896f4cb5f93a48ceee01c5140aa2dde4202898de/TypingUsersPopouts/TypingUsersPopouts.plugin.js",
+      "source": "https://github.com/Neodymium7/BetterDiscordStuff/blob/896f4cb5f93a48ceee01c5140aa2dde4202898de/TypingUsersPopouts/TypingUsersPopouts.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/955",
+      "createdAt": 1643337532757
+    },
+    {
+      "id": 1436,
+      "name": "DiscordEffects",
+      "description": "Adds the ability to put effects on your discord.",
+      "author": "Deleox",
+      "downloads": 10832,
+      "likes": 7,
+      "tags": [
+        "fun"
+      ],
+      "version": "2.2.0",
+      "url": "https://raw.githubusercontent.com/Deleox/BDPlugins/55a2402b53043d49d9163133cca71aa48ce04bdb/DiscordEffects/DiscordEffects.plugin.js",
+      "source": "https://github.com/Deleox/BDPlugins/blob/55a2402b53043d49d9163133cca71aa48ce04bdb/DiscordEffects/DiscordEffects.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1768",
+      "createdAt": 1764358044916
+    },
+    {
+      "id": 1279,
+      "name": "RoleExplorer",
+      "description": "View the members of roles in a popout. Remake of RoleMembers by Zerebos.",
+      "author": "DaddyBoard",
+      "downloads": 10135,
+      "likes": 9,
+      "tags": [
+        "servers",
+        "members",
+        "utility",
+        "search",
+        "roles"
+      ],
+      "version": "1.0.8",
+      "url": "https://raw.githubusercontent.com/DaddyBoard/BD-Plugins/aec53f8a2c31ebfa677fbced72268c9b81c8696b/RoleExplorer/RoleExplorer.plugin.js",
+      "source": "https://github.com/DaddyBoard/BD-Plugins/blob/aec53f8a2c31ebfa677fbced72268c9b81c8696b/RoleExplorer/RoleExplorer.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1613",
+      "createdAt": 1744240538679
+    },
+    {
+      "id": 1476,
+      "name": "Timezones",
+      "description": "Allows you to display a local timezone you set for a user.",
+      "author": "Arven",
+      "downloads": 10119,
+      "likes": 10,
+      "tags": [
+        "enhancement",
+        "friends",
+        "members",
+        "utility"
+      ],
+      "version": "2.1.6",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/Timezones/Timezones.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/Timezones/Timezones.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1813",
+      "createdAt": 1770441728969
+    },
+    {
+      "id": 699,
+      "name": "ReplaceTimestamps",
+      "description": "Replaces plaintext times and dates into Discord's timestamps",
+      "author": "domi.btnr",
+      "downloads": 9889,
+      "likes": 8,
+      "tags": [
+        "text",
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "1.5.0",
+      "url": "https://raw.githubusercontent.com/domi-btnr/BetterDiscordStuff/3f776ad23f56e7f190fb1d3fdc9826eb3df0a907/ReplaceTimestamps/ReplaceTimestamps.plugin.js",
+      "source": "https://github.com/domi-btnr/BetterDiscordStuff/blob/3f776ad23f56e7f190fb1d3fdc9826eb3df0a907/ReplaceTimestamps/ReplaceTimestamps.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1468",
+      "createdAt": 1651616940668
+    },
+    {
+      "id": 827,
+      "name": "CollapseEmbeds",
+      "description": "Collapse embeds & attachments.",
+      "author": "Zerthox",
+      "downloads": 9797,
+      "likes": 16,
+      "tags": [
+        "text",
+        "enhancement",
+        "chat"
+      ],
+      "version": "2.2.1",
+      "url": "https://raw.githubusercontent.com/Zerthox/BetterDiscord-Plugins/070dd1cdaeb505a219f01c3da409e7e8aae717ef/dist/bd/CollapseEmbeds.plugin.js",
+      "source": "https://github.com/Zerthox/BetterDiscord-Plugins/blob/070dd1cdaeb505a219f01c3da409e7e8aae717ef/dist/bd/CollapseEmbeds.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1170",
+      "createdAt": 1668016078271
+    },
+    {
+      "id": 1175,
+      "name": "GameTimeTracker",
+      "description": "Track time spent in games",
+      "author": "Yentis",
+      "downloads": 9433,
+      "likes": 1,
+      "tags": [
+        "activity",
+        "utility",
+        "game"
+      ],
+      "version": "1.3.0",
+      "url": "https://raw.githubusercontent.com/Yentis/betterdiscord-game-time-tracker/d63ba12519cde53132d6d91f50d51dc8ce59d392/GameTimeTracker.plugin.js",
+      "source": "https://github.com/Yentis/betterdiscord-game-time-tracker/blob/d63ba12519cde53132d6d91f50d51dc8ce59d392/GameTimeTracker.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1528",
+      "createdAt": 1734002389707
+    },
+    {
+      "id": 1531,
+      "name": "SpotifyListenAlong",
+      "description": "Unlocks the Listen Along feature for Spotify without needing Premium",
+      "author": "sewsho",
+      "downloads": 9125,
+      "likes": 2,
+      "tags": [
+        "activity",
+        "status",
+        "enhancement",
+        "friends",
+        "utility"
+      ],
+      "version": "1.0.2",
+      "url": "https://raw.githubusercontent.com/sewsho/BetterDiscordAddons/9ed66ec7ef30c237032e09b8458aeba71e64eb3e/Plugins/SpotifyListenAlong/SpotifyListenAlong.plugin.js",
+      "source": "https://github.com/sewsho/BetterDiscordAddons/blob/9ed66ec7ef30c237032e09b8458aeba71e64eb3e/Plugins/SpotifyListenAlong/SpotifyListenAlong.plugin.js",
+      "createdAt": 1776003577536
+    },
+    {
+      "id": 1058,
+      "name": "ColorIndicator",
+      "description": "Highlights color codes in chats",
+      "author": "quantumsoul",
+      "downloads": 9001,
+      "likes": 7,
+      "tags": [
+        "text",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.0.5",
+      "url": "https://raw.githubusercontent.com/BinaryQuantumSoul/discord-better-messages/a2022c8879b06bb80e0378ba0b6d9323557bd13d/plugins/ColorIndicator/ColorIndicator.plugin.js",
+      "source": "https://github.com/BinaryQuantumSoul/discord-better-messages/blob/a2022c8879b06bb80e0378ba0b6d9323557bd13d/plugins/ColorIndicator/ColorIndicator.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1402",
+      "createdAt": 1703892015585
+    },
+    {
+      "id": 1545,
+      "name": "High-Res Profile Images",
+      "description": "Replaces user avatars with higher resolution images.",
+      "author": "Z'ark Ashveil",
+      "downloads": 8895,
+      "likes": 2,
+      "tags": [
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "1.0.2",
+      "url": "https://raw.githubusercontent.com/Kawtious/HighResProfileImages/402830211b48dfd57ff4f4641722c29de2a9f279/HighResProfileImages.plugin.js",
+      "source": "https://github.com/Kawtious/HighResProfileImages/blob/402830211b48dfd57ff4f4641722c29de2a9f279/HighResProfileImages.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1877",
+      "createdAt": 1777671290748
+    },
+    {
+      "id": 1225,
+      "name": "ShowPing",
+      "description": "Displays your live ping. For Bugs or Feature Requests open an issue on my Github.",
+      "author": "nicola02nb",
+      "downloads": 8794,
+      "likes": 4,
+      "tags": [
+        "voice",
+        "enhancement"
+      ],
+      "version": "2.6.15",
+      "url": "https://raw.githubusercontent.com/nicola02nb/BetterDiscord-Stuff/bb9fc73c63a03bce9a3b5ceb8ffb695a5f3b2684/Plugins/ShowPing/ShowPing.plugin.js",
+      "source": "https://github.com/nicola02nb/BetterDiscord-Stuff/blob/bb9fc73c63a03bce9a3b5ceb8ffb695a5f3b2684/Plugins/ShowPing/ShowPing.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1566",
+      "createdAt": 1738342422362
+    },
+    {
+      "id": 1241,
+      "name": "PeekMessageLinks",
+      "description": "Peek into message links without leaving your current channel",
+      "author": "DaddyBoard",
+      "downloads": 8509,
+      "likes": 9,
+      "tags": [
+        "shortcut",
+        "text",
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "1.2.11",
+      "url": "https://raw.githubusercontent.com/DaddyBoard/BD-Plugins/c1647cb3bc285aff244acb39b8bbf15f79f6f40c/PeekMessageLinks/PeekMessageLinks.plugin.js",
+      "source": "https://github.com/DaddyBoard/BD-Plugins/blob/c1647cb3bc285aff244acb39b8bbf15f79f6f40c/PeekMessageLinks/PeekMessageLinks.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1580",
+      "createdAt": 1739725567839
+    },
+    {
+      "id": 1243,
+      "name": "GuildProfile",
+      "description": "Opens a modal of a server, allowing you to check server properties, check friends who are in the server, blocked, ignored, even allowing you to upload emojis and stickers from one server to another!",
+      "author": "Arven",
+      "downloads": 8313,
+      "likes": 3,
+      "tags": [
+        "fun",
+        "enhancement",
+        "servers",
+        "utility",
+        "search"
+      ],
+      "version": "2.0.1",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/GuildProfile/GuildProfile.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/GuildProfile/GuildProfile.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1639",
+      "createdAt": 1739845594068
+    },
+    {
+      "id": 878,
+      "name": "enhancecodeblocks",
+      "description": "Enhances Discords Codeblocks & Text File Attachments",
+      "author": "DoggyBootsy",
+      "downloads": 8240,
+      "likes": 10,
+      "tags": [
+        "text",
+        "enhancement",
+        "chat",
+        "utility",
+        "developers"
+      ],
+      "version": "1.0.27",
+      "url": "https://raw.githubusercontent.com/doggybootsy/enhancecodeblocks/8cb627c1b879d02accc614dc6492da8866062702/dist/EnhanceCodeBlocks.plugin.js",
+      "source": "https://github.com/doggybootsy/enhancecodeblocks/blob/8cb627c1b879d02accc614dc6492da8866062702/dist/EnhanceCodeBlocks.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1226",
+      "createdAt": 1676060611022
+    },
+    {
+      "id": 1206,
+      "name": "NotifyWhenMuted",
+      "description": "Plays a sound when user tries to speak while muted",
+      "author": "nicola02nb",
+      "downloads": 7997,
+      "likes": 2,
+      "tags": [
+        "notifications",
+        "voice",
+        "utility"
+      ],
+      "version": "1.4.21",
+      "url": "https://raw.githubusercontent.com/nicola02nb/BetterDiscord-Stuff/3e50c8310c75396b10c3e970be3f1c8f7b44cfe9/Plugins/NotifyWhenMuted/NotifyWhenMuted.plugin.js",
+      "source": "https://github.com/nicola02nb/BetterDiscord-Stuff/blob/3e50c8310c75396b10c3e970be3f1c8f7b44cfe9/Plugins/NotifyWhenMuted/NotifyWhenMuted.plugin.js",
+      "createdAt": 1735821646273
+    },
+    {
+      "id": 1478,
+      "name": "Incognito",
+      "description": "Stop tracking, hide typing, spoof fingerprints, and much more.",
+      "author": "Snues",
+      "downloads": 7942,
+      "likes": 7,
+      "tags": [
+        "activity",
+        "status",
+        "enhancement",
+        "security",
+        "utility"
+      ],
+      "version": "1.0.11",
+      "url": "https://raw.githubusercontent.com/Snusene/BetterDiscordPlugins/5c92c540fa94e4f99731ca44b8b7995a41487a6c/Incognito/Incognito.plugin.js",
+      "source": "https://github.com/Snusene/BetterDiscordPlugins/blob/5c92c540fa94e4f99731ca44b8b7995a41487a6c/Incognito/Incognito.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1815",
+      "createdAt": 1770469916356
+    },
+    {
+      "id": 1434,
+      "name": "EditImageUploads",
+      "description": "Adds an option to edit images before sending.",
+      "author": "Narukami",
+      "downloads": 7646,
+      "likes": 5,
+      "tags": [
+        "edit",
+        "enhancement",
+        "utility"
+      ],
+      "version": "0.2.4",
+      "url": "https://raw.githubusercontent.com/Naru-kami/EditImageUploads/2da318bd93b898b7fcc7512970d0f9c412d53691/EditImageUploads.plugin.js",
+      "source": "https://github.com/Naru-kami/EditImageUploads/blob/2da318bd93b898b7fcc7512970d0f9c412d53691/EditImageUploads.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1793",
+      "createdAt": 1763933280951
+    },
+    {
+      "id": 1277,
+      "name": "StatusEverywhereV2",
+      "description": "Show status everywhere (chat avatars and voice chat avatars)",
+      "author": "DaddyBoard",
+      "downloads": 7417,
+      "likes": 4,
+      "tags": [
+        "status",
+        "voice",
+        "enhancement",
+        "chat",
+        "members"
+      ],
+      "version": "1.0.14",
+      "url": "https://raw.githubusercontent.com/DaddyBoard/BD-Plugins/1474b9b72164b1517bd4a9601cb96671874af789/StatusEverywhereV2/StatusEverywhereV2.plugin.js",
+      "source": "https://github.com/DaddyBoard/BD-Plugins/blob/1474b9b72164b1517bd4a9601cb96671874af789/StatusEverywhereV2/StatusEverywhereV2.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1606",
+      "createdAt": 1743456569902
+    },
+    {
+      "id": 1437,
+      "name": "Quoter",
+      "description": "Quote your friends wild statements.",
+      "author": "Arven",
+      "downloads": 7305,
+      "likes": 2,
+      "tags": [
+        "fun",
+        "chat",
+        "friends"
+      ],
+      "version": "1.0.7",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/Quoter/Quoter.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/Quoter/Quoter.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1769",
+      "createdAt": 1764434405800
+    },
+    {
+      "id": 1440,
+      "name": "MemberCount",
+      "description": "Displays a server's member-count at the top of the member-list, can be styled with the `#MemberCount` selector.",
+      "author": "Arashiryuu",
+      "downloads": 7129,
+      "likes": 7,
+      "tags": [
+        "enhancement",
+        "members"
+      ],
+      "version": "3.0.19",
+      "url": "https://raw.githubusercontent.com/Arashiryuu/crap/ab999a16e8e4e9c5a34924c73df32ef5482df091/BdApi/MemberCount/MemberCount.plugin.js",
+      "source": "https://github.com/Arashiryuu/crap/blob/ab999a16e8e4e9c5a34924c73df32ef5482df091/BdApi/MemberCount/MemberCount.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1774",
+      "createdAt": 1765598923023
+    },
+    {
+      "id": 1464,
+      "name": "BetterMentions",
+      "description": "Adds profile pictures to mentions and enables click-to-profile on text editor mentions!",
+      "author": "DaddyBoard",
+      "downloads": 6704,
+      "likes": 3,
+      "tags": [
+        "text",
+        "enhancement",
+        "servers",
+        "chat"
+      ],
+      "version": "1.0.4",
+      "url": "https://raw.githubusercontent.com/DaddyBoard/BD-Plugins/a4f79e479e32b41f6d9aa944c3b1d1d72f8449f8/BetterMentions/BetterMentions.plugin.js",
+      "source": "https://github.com/DaddyBoard/BD-Plugins/blob/a4f79e479e32b41f6d9aa944c3b1d1d72f8449f8/BetterMentions/BetterMentions.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1803",
+      "createdAt": 1768532749116
+    },
+    {
+      "id": 1005,
+      "name": "AutoSilentMessage",
+      "description": "Make every message you send a silent message.",
+      "author": "uwucutesingle",
+      "downloads": 6606,
+      "likes": 5,
+      "tags": [
+        "text",
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "1.0.1",
+      "url": "https://raw.githubusercontent.com/BiscuitCleaner/BetterDiscordPlugins/c011b402b927bcd9d091eda4d43bd263c5207e50/AutoSilentMessage.plugin.js",
+      "source": "https://github.com/BiscuitCleaner/BetterDiscordPlugins/blob/c011b402b927bcd9d091eda4d43bd263c5207e50/AutoSilentMessage.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1351",
+      "createdAt": 1691683570772
+    },
+    {
+      "id": 1324,
+      "name": "MentionFix",
+      "description": "Hate the `@unknown-user` when mentioning someone you've never met? Yeah this fixes that. :>",
+      "author": "Arven",
+      "downloads": 6593,
+      "likes": 0,
+      "tags": [
+        "shortcut",
+        "enhancement",
+        "members"
+      ],
+      "version": "2.0.6",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/MentionFix/MentionFix.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/MentionFix/MentionFix.plugin.js",
+      "createdAt": 1746568009566
+    },
+    {
+      "id": 1262,
+      "name": "BypassBlockedOrIgnored",
+      "description": "Bypass the blocked or ignored user modal if is present in voice channels",
+      "author": "nicola02nb",
+      "downloads": 6231,
+      "likes": 5,
+      "tags": [
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.0.13",
+      "url": "https://raw.githubusercontent.com/nicola02nb/BetterDiscord-Stuff/28a468ad92157c694ec185cc9afbdf51d209dac8/Plugins/BypassBlockedOrIgnored/BypassBlockedOrIgnored.plugin.js",
+      "source": "https://github.com/nicola02nb/BetterDiscord-Stuff/blob/28a468ad92157c694ec185cc9afbdf51d209dac8/Plugins/BypassBlockedOrIgnored/BypassBlockedOrIgnored.plugin.js",
+      "createdAt": 1741368674000
+    },
+    {
+      "id": 1188,
+      "name": "BetterTTS",
+      "description": "A plugin that allows you to play a custom TTS when a message is received.",
+      "author": "nicola02nb",
+      "downloads": 6037,
+      "likes": 4,
+      "tags": [
+        "notifications",
+        "channels",
+        "text",
+        "enhancement"
+      ],
+      "version": "2.18.5",
+      "url": "https://raw.githubusercontent.com/nicola02nb/BetterDiscord-Stuff/833f50bbbad672ed3192a5b7375fbe7fa48c3831/Plugins/BetterTTS/BetterTTS.plugin.js",
+      "source": "https://github.com/nicola02nb/BetterDiscord-Stuff/blob/833f50bbbad672ed3192a5b7375fbe7fa48c3831/Plugins/BetterTTS/BetterTTS.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1546",
+      "createdAt": 1734734460285
+    },
+    {
+      "id": 1549,
+      "name": "JumpToTop",
+      "description": "Adds a button to the channel header allowing you to jump to first message in a channel. (Original by Huderon)",
+      "author": "SnappyC",
+      "downloads": 5923,
+      "likes": 4,
+      "tags": [
+        "channels",
+        "shortcut",
+        "enhancement",
+        "chat",
+        "text"
+      ],
+      "version": "1.0.6",
+      "url": "https://raw.githubusercontent.com/snappycreeper/BetterDiscordPlugins/5054a6681f86e5b62f9b87d43982a8490665bc6e/JumpToTop/JumpToTop.plugin.js",
+      "source": "https://github.com/snappycreeper/BetterDiscordPlugins/blob/5054a6681f86e5b62f9b87d43982a8490665bc6e/JumpToTop/JumpToTop.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1881",
+      "createdAt": 1778199411898
+    },
+    {
+      "id": 1063,
+      "name": "UnicodeEmojis",
+      "description": "Replaces discord emojis that you send with their unicode equivalent",
+      "author": "TheLazySquid",
+      "downloads": 5865,
+      "likes": 3,
+      "tags": [
+        "edit",
+        "chat"
+      ],
+      "version": "1.1.7",
+      "url": "https://raw.githubusercontent.com/TheLazySquid/BetterDiscordPlugins/ea6e18aa86fca6ac7a989e012c40d16a3fbc2d6f/plugins/UnicodeEmojis/UnicodeEmojis.plugin.js",
+      "source": "https://github.com/TheLazySquid/BetterDiscordPlugins/blob/ea6e18aa86fca6ac7a989e012c40d16a3fbc2d6f/plugins/UnicodeEmojis/UnicodeEmojis.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1405",
+      "createdAt": 1704470915544
+    },
+    {
+      "id": 1493,
+      "name": "MiniChat",
+      "description": "Pop out any chat into a small Always on Top window.",
+      "author": "Snues",
+      "downloads": 5770,
+      "likes": 11,
+      "tags": [
+        "channels",
+        "enhancement",
+        "chat"
+      ],
+      "version": "0.8.9",
+      "url": "https://raw.githubusercontent.com/Snusene/BetterDiscordPlugins/481cb38f510b39a768d78ec1c43bcfdda258735b/MiniChat/MiniChat.plugin.js",
+      "source": "https://github.com/Snusene/BetterDiscordPlugins/blob/481cb38f510b39a768d78ec1c43bcfdda258735b/MiniChat/MiniChat.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1828",
+      "createdAt": 1772319622136
+    },
+    {
+      "id": 1424,
+      "name": "MoreQuickReacts",
+      "description": "Increases the number of quick reactions available when hovering over a message",
+      "author": "TheLazySquid",
+      "downloads": 5738,
+      "likes": 1,
+      "tags": [
+        "shortcut",
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "1.2.5",
+      "url": "https://raw.githubusercontent.com/TheLazySquid/BetterDiscordPlugins/c05a98a06cdd7843194668bfdbddab678e3f15b0/plugins/MoreQuickReacts/MoreQuickReacts.plugin.js",
+      "source": "https://github.com/TheLazySquid/BetterDiscordPlugins/blob/c05a98a06cdd7843194668bfdbddab678e3f15b0/plugins/MoreQuickReacts/MoreQuickReacts.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1751",
+      "createdAt": 1760796304496
+    },
+    {
+      "id": 1263,
+      "name": "FullscreenToggle",
+      "description": "A BetterDiscord plugin to easily make Discord fullscreen and customize its fullscreen behavior",
+      "author": "programmer2514",
+      "downloads": 5734,
+      "likes": 4,
+      "tags": [
+        "shortcut",
+        "enhancement",
+        "utility"
+      ],
+      "version": "2.1.2",
+      "url": "https://raw.githubusercontent.com/programmer2514/BetterDiscord-FullscreenToggle/31355d49ef7a1c78636de2cfb9fffdaeaf0f72c2/FullscreenToggle.plugin.js",
+      "source": "https://github.com/programmer2514/BetterDiscord-FullscreenToggle/blob/31355d49ef7a1c78636de2cfb9fffdaeaf0f72c2/FullscreenToggle.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1594",
+      "createdAt": 1742351193942
+    },
+    {
+      "id": 1458,
+      "name": "TranscribeVoiceNotes",
+      "description": "Transcribes voice notes in Discord using STT (speech-to-text). Requires your own API key (OpenAI or compatible API).",
+      "author": "jh0ker",
+      "downloads": 5703,
+      "likes": 5,
+      "tags": [
+        "voice",
+        "enhancement",
+        "utility"
+      ],
+      "version": "0.1.5",
+      "url": "https://raw.githubusercontent.com/jh0ker/better-discord-transcribe-voice-notes/da62394250370437973a560909d5fdd24885d23c/dist/TranscribeVoiceNotes.plugin.js",
+      "source": "https://github.com/jh0ker/better-discord-transcribe-voice-notes/blob/da62394250370437973a560909d5fdd24885d23c/dist/TranscribeVoiceNotes.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1801",
+      "createdAt": 1768180326770
+    },
+    {
+      "id": 1583,
+      "name": "BetterDoubleClickToEdit",
+      "description": "Double click your own message to quickly edit it.",
+      "author": "atamol",
+      "downloads": 5486,
+      "likes": 1,
+      "tags": [
+        "edit",
+        "shortcut",
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "1.1.0",
+      "url": "https://raw.githubusercontent.com/Atamol/BetterDiscordPlugins/a0800b14b2462c4af1361dd9c79490b88ff649b6/BetterDoubleClickToEdit/BetterDoubleClickToEdit.plugin.js",
+      "source": "https://github.com/Atamol/BetterDiscordPlugins/blob/a0800b14b2462c4af1361dd9c79490b88ff649b6/BetterDoubleClickToEdit/BetterDoubleClickToEdit.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1934",
+      "createdAt": 1780646306995
+    },
+    {
+      "id": 1573,
+      "name": "MusicTheme",
+      "description": "Sets background colors based on the current song playing (huge thanks to kaan for optimizing presence implementation) !!!DOESNT WORK WITH CUSTOM NITRO THEMES!!!",
+      "author": "Ambralin",
+      "downloads": 5480,
+      "likes": 2,
+      "tags": [
+        "fun",
+        "activity",
+        "status",
+        "edit"
+      ],
+      "version": "1.6.1",
+      "url": "https://raw.githubusercontent.com/Ambralin/MusicTheme_BD-Plugin/de884e54a821cbb2a787da337d8d5be2fa320442/MusicTheme.plugin.js",
+      "source": "https://github.com/Ambralin/MusicTheme_BD-Plugin/blob/de884e54a821cbb2a787da337d8d5be2fa320442/MusicTheme.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1896",
+      "createdAt": 1779464352647
+    },
+    {
+      "id": 1469,
+      "name": "AutoAnimate",
+      "description": "Forces hover-only animations to play automatically when an animated asset is already available (avatars, server icons, banners, emojis, nameplates, role gradients etc.), with configurable settings. May increase GPU usage. Note: Does not un…",
+      "author": "gingerthedwarf",
+      "downloads": 5470,
+      "likes": 0,
+      "tags": [
+        "enhancement"
+      ],
+      "version": "1.0.2",
+      "url": "https://raw.githubusercontent.com/GingerDeDwarf/BDplugs/fc7143c146f0d50da66649fb25771e31e3902298/AutoAnimate/AutoAnimate.plugin.js",
+      "source": "https://github.com/GingerDeDwarf/BDplugs/blob/fc7143c146f0d50da66649fb25771e31e3902298/AutoAnimate/AutoAnimate.plugin.js",
+      "createdAt": 1769487337372
+    },
+    {
+      "id": 881,
+      "name": "LazyLoadChannels",
+      "description": "Lets you choose whether to load a channel",
+      "author": "Skamt",
+      "downloads": 5437,
+      "likes": 10,
+      "tags": [
+        "channels",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.3.4",
+      "url": "https://raw.githubusercontent.com/Skamt/BDAddons/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/LazyLoadChannels/LazyLoadChannels.plugin.js",
+      "source": "https://github.com/Skamt/BDAddons/blob/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/LazyLoadChannels/LazyLoadChannels.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1229",
+      "createdAt": 1676472870372
+    },
+    {
+      "id": 1048,
+      "name": "LaTeX Renderer",
+      "description": "Renders LaTeX equations using MathJax",
+      "author": "quantumsoul",
+      "downloads": 5412,
+      "likes": 2,
+      "tags": [
+        "text",
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "1.0.5",
+      "url": "https://raw.githubusercontent.com/BinaryQuantumSoul/discord-latex/a2051554763d1bbfde1d540def8a9efb965dadcf/dist/LaTeX.plugin.js",
+      "source": "https://github.com/BinaryQuantumSoul/discord-latex/blob/a2051554763d1bbfde1d540def8a9efb965dadcf/dist/LaTeX.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1391",
+      "createdAt": 1699827527510
+    },
+    {
+      "id": 1543,
+      "name": "SpotifyTitleDisplay",
+      "description": "Replaces the artist name with the song title on Spotify statuses, with an optional setting to show both.",
+      "author": "sewsho",
+      "downloads": 5410,
+      "likes": 3,
+      "tags": [
+        "activity",
+        "status",
+        "enhancement",
+        "friends",
+        "utility"
+      ],
+      "version": "1.1.2",
+      "url": "https://raw.githubusercontent.com/sewsho/BetterDiscordAddons/65f01daa0b84ec24964d7394538552e9b09a6079/Plugins/SpotifyTitleDisplay/SpotifyTitleDisplay.plugin.js",
+      "source": "https://github.com/sewsho/BetterDiscordAddons/blob/65f01daa0b84ec24964d7394538552e9b09a6079/Plugins/SpotifyTitleDisplay/SpotifyTitleDisplay.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1886",
+      "createdAt": 1777378040556
+    },
+    {
+      "id": 971,
+      "name": "NotificationWhitelist",
+      "description": "Allows servers and channels to be added to a notification whitelist",
+      "author": "DeathByPrograms",
+      "downloads": 4885,
+      "likes": 3,
+      "tags": [
+        "notifications",
+        "utility"
+      ],
+      "version": "1.2.0",
+      "url": "https://raw.githubusercontent.com/deathbyprograms/BetterDiscordAddons/41e0911b8c317c589abc702b34d9d5b4af8a0b22/dist/NotificationWhitelist/NotificationWhitelist.plugin.js",
+      "source": "https://github.com/deathbyprograms/BetterDiscordAddons/blob/41e0911b8c317c589abc702b34d9d5b4af8a0b22/dist/NotificationWhitelist/NotificationWhitelist.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1320",
+      "createdAt": 1688374107088
+    },
+    {
+      "id": 1132,
+      "name": "Reminder",
+      "description": "A BetterDiscord plugin that lets you create, view, and manage custom reminders and schedules with notification support.",
+      "author": "DevEvil",
+      "downloads": 4873,
+      "likes": 8,
+      "tags": [
+        "notifications",
+        "enhancement",
+        "utility",
+        "shortcut"
+      ],
+      "version": "1.6.1",
+      "url": "https://raw.githubusercontent.com/DevEvil99/Reminder-BetterDiscord-Plugin/d5a2bc7392e1163e5b679372fb09e79135d62908/Reminder.plugin.js",
+      "source": "https://github.com/DevEvil99/Reminder-BetterDiscord-Plugin/blob/d5a2bc7392e1163e5b679372fb09e79135d62908/Reminder.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1820",
+      "createdAt": 1722793966394
+    },
+    {
+      "id": 1522,
+      "name": "Oneko",
+      "description": "Cat follows your cursor (Go check out vencord's code ( I just ported it to BD :) https://github.com/Vendicated/Vencord/tree/main/src/plugins/oneko which was based off of Adryd's code.)",
+      "author": "vwilk",
+      "downloads": 4852,
+      "likes": 5,
+      "tags": [
+        "fun"
+      ],
+      "version": "1",
+      "url": "https://raw.githubusercontent.com/VWilk/Oneko_BetterDiscord/b118ec4f3caf32a5db1e6c29da933e58aa53f331/oneko.plugin.js",
+      "source": "https://github.com/VWilk/Oneko_BetterDiscord/blob/b118ec4f3caf32a5db1e6c29da933e58aa53f331/oneko.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1854",
+      "createdAt": 1775672888449
+    },
+    {
+      "id": 1077,
+      "name": "FileNameRandomization",
+      "description": "Randomizes uploaded file names for enhanced privacy and organization. Users can opt for a unique random string, a Unix timestamp, or a custom format.",
+      "author": "Arven",
+      "downloads": 4825,
+      "likes": 1,
+      "tags": [
+        "enhancement"
+      ],
+      "version": "2.1.0",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/FileNameRandomization/FileNameRandomization.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/FileNameRandomization/FileNameRandomization.plugin.js",
+      "createdAt": 1708373280857
+    },
+    {
+      "id": 1463,
+      "name": "ChatButtonsBegone",
+      "description": "Remove annoying stuff from your Discord clients.",
+      "author": "thelastbucket",
+      "downloads": 4562,
+      "likes": 9,
+      "tags": [
+        "enhancement"
+      ],
+      "version": "5.0.5",
+      "url": "https://raw.githubusercontent.com/LancersBucket/ChatButtonsBegone/3f9c4bcfd77d8cf729a26fb38fae3a34c369f377/ChatButtonsBegone.plugin.js",
+      "source": "https://github.com/LancersBucket/ChatButtonsBegone/blob/3f9c4bcfd77d8cf729a26fb38fae3a34c369f377/ChatButtonsBegone.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1802",
+      "createdAt": 1768508258783
+    },
+    {
+      "id": 1460,
+      "name": "PriorityDM",
+      "description": "Let DMs from specific people bypass Do Not Disturb.",
+      "author": "Snues",
+      "downloads": 4525,
+      "likes": 7,
+      "tags": [
+        "notifications",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.1.0",
+      "url": "https://raw.githubusercontent.com/Snusene/BetterDiscordPlugins/a60205b18f394a2a2bf664194ab251532369dfc3/PriorityDM/PriorityDM.plugin.js",
+      "source": "https://github.com/Snusene/BetterDiscordPlugins/blob/a60205b18f394a2a2bf664194ab251532369dfc3/PriorityDM/PriorityDM.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1797",
+      "createdAt": 1768256179805
+    },
+    {
+      "id": 1587,
+      "name": "DoubleClickToReply",
+      "description": "Double click someone else's message to quickly start replying to it. It does NOT conflict with NoReplyPings (https://betterdiscord.app/plugins/NoReplyPing).",
+      "author": "atamol",
+      "downloads": 4470,
+      "likes": 2,
+      "tags": [
+        "shortcut",
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/Atamol/BetterDiscordPlugins/4474ed05346b0b413ee69feaf941a834b84209ea/DoubleClickToReply/DoubleClickToReply.plugin.js",
+      "source": "https://github.com/Atamol/BetterDiscordPlugins/blob/4474ed05346b0b413ee69feaf941a834b84209ea/DoubleClickToReply/DoubleClickToReply.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1907",
+      "createdAt": 1780665004677
+    },
+    {
+      "id": 1486,
+      "name": "MobileForAll",
+      "description": "Make the mobile indicator have priority instead of the VR or desktop indicators",
+      "author": "DoggyBootsy",
+      "downloads": 4432,
+      "likes": 0,
+      "tags": [
+        "status",
+        "shortcut",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.0.3",
+      "url": "https://raw.githubusercontent.com/doggybootsy/BDPlugins/d2525a1e7f07ce36c7e11859e1294acf74997f06/mobile-for-all/MobileForAll.plugin.js",
+      "source": "https://github.com/doggybootsy/BDPlugins/blob/d2525a1e7f07ce36c7e11859e1294acf74997f06/mobile-for-all/MobileForAll.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1823",
+      "createdAt": 1771289789044
+    },
+    {
+      "id": 1090,
+      "name": "NoMosaic",
+      "description": "Removes the new mosaic image layout on Discord",
+      "author": "KingGamingYT",
+      "downloads": 4362,
+      "likes": 5,
+      "tags": [
+        "channels",
+        "enhancement",
+        "chat",
+        "organization",
+        "utility"
+      ],
+      "version": "1.3.7",
+      "url": "https://raw.githubusercontent.com/KingGamingYT/discord-no-mosaic/aae931307adabfa6359ee294b90154335436a5fd/NoMosaic.plugin.js",
+      "source": "https://github.com/KingGamingYT/discord-no-mosaic/blob/aae931307adabfa6359ee294b90154335436a5fd/NoMosaic.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1433",
+      "createdAt": 1713663497503
+    },
+    {
+      "id": 1452,
+      "name": "KeywordPing",
+      "description": "Get notified when messages match your keywords.",
+      "author": "Snues",
+      "downloads": 4361,
+      "likes": 7,
+      "tags": [
+        "notifications",
+        "chat",
+        "utility"
+      ],
+      "version": "3.0.2",
+      "url": "https://raw.githubusercontent.com/Snusene/BetterDiscordPlugins/fd6ab22708764f51c35f630714ed133987a3eef4/KeywordPing/KeywordPing.plugin.js",
+      "source": "https://github.com/Snusene/BetterDiscordPlugins/blob/fd6ab22708764f51c35f630714ed133987a3eef4/KeywordPing/KeywordPing.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1786",
+      "createdAt": 1767521280433
+    },
+    {
+      "id": 1312,
+      "name": "FactOfTheDay",
+      "description": "Gives you a (useless) random fact, or qoute of the day each time you login to discord.",
+      "author": "Nyx#8614",
+      "downloads": 4116,
+      "likes": 1,
+      "tags": [
+        "fun",
+        "notifications",
+        "game"
+      ],
+      "version": "2.0.0",
+      "url": "https://raw.githubusercontent.com/SrS2225a/BetterDiscord/2ebf9561c8a308585d0eeaec1cf33af7b36df8ef/plugins/FactOfTheDay/FactOfTheDay.plugin.js",
+      "source": "https://github.com/SrS2225a/BetterDiscord/blob/2ebf9561c8a308585d0eeaec1cf33af7b36df8ef/plugins/FactOfTheDay/FactOfTheDay.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1642",
+      "createdAt": 1745876481738
+    },
+    {
+      "id": 1398,
+      "name": "NewOldProfiles",
+      "description": "A full, largely accurate restoration of Discord's profile layout used from 2018 to 2021. Features modern additions such as banners, theme colors, and guild tags.",
+      "author": "KingGamingYT",
+      "downloads": 4040,
+      "likes": 5,
+      "tags": [
+        "activity",
+        "status",
+        "enhancement",
+        "organization",
+        "members"
+      ],
+      "version": "1.4.0",
+      "url": "https://raw.githubusercontent.com/KingGamingYT/NewOldProfiles/d4f4db49c4cb924b0732acaa86b001503e6bd4cd/dist/NewOldProfiles.plugin.js",
+      "source": "https://github.com/KingGamingYT/NewOldProfiles/blob/d4f4db49c4cb924b0732acaa86b001503e6bd4cd/dist/NewOldProfiles.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1726",
+      "createdAt": 1756704299835
+    },
+    {
+      "id": 1538,
+      "name": "ShowMeYourName",
+      "description": "Displays a person's username next to their global name/nickname on chat messages",
+      "author": "KingGamingYT",
+      "downloads": 3934,
+      "likes": 2,
+      "tags": [
+        "enhancement",
+        "chat",
+        "text"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/KingGamingYT/ShowMeYourName/77640ccdf6edabb80d8c6d773bbe490cac7492ae/ShowMeYourName.plugin.js",
+      "source": "https://github.com/KingGamingYT/ShowMeYourName/blob/77640ccdf6edabb80d8c6d773bbe490cac7492ae/ShowMeYourName.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1869",
+      "createdAt": 1776409368630
+    },
+    {
+      "id": 1457,
+      "name": "MoreDoubleClicks",
+      "description": "Enables double-click actions across more areas, with modifier keys for different behaviors like double-click to reply, react, edit, or delete messages.",
+      "author": "Arven",
+      "downloads": 3802,
+      "likes": 2,
+      "tags": [
+        "edit",
+        "shortcut",
+        "text",
+        "chat",
+        "utility"
+      ],
+      "version": "3.0.5",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/9afd384b592358e6dadd0b72ddc34d70790890ce/Plugins/MoreDoubleClicks/MoreDoubleClicks.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/9afd384b592358e6dadd0b72ddc34d70790890ce/Plugins/MoreDoubleClicks/MoreDoubleClicks.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1794",
+      "createdAt": 1768178731347
+    },
+    {
+      "id": 1459,
+      "name": "AutoSwitchStatus",
+      "description": "Automatically switches your discord status when you are muted, connected to a server or when disconnected from a server.",
+      "author": "nicola02nb",
+      "downloads": 3780,
+      "likes": 1,
+      "tags": [
+        "status",
+        "notifications",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.9.7",
+      "url": "https://raw.githubusercontent.com/nicola02nb/BetterDiscord-Stuff/28a468ad92157c694ec185cc9afbdf51d209dac8/Plugins/AutoSwitchStatus/AutoSwitchStatus.plugin.js",
+      "source": "https://github.com/nicola02nb/BetterDiscord-Stuff/blob/28a468ad92157c694ec185cc9afbdf51d209dac8/Plugins/AutoSwitchStatus/AutoSwitchStatus.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1796",
+      "createdAt": 1768240081274
+    },
+    {
+      "id": 1492,
+      "name": "LaTeX Generator",
+      "description": "Adds a button to the chat bar to generate and copy LaTeX equations as images.",
+      "author": "avasay.sayava",
+      "downloads": 3362,
+      "likes": 4,
+      "tags": [
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "2.3.6",
+      "url": "https://raw.githubusercontent.com/Avasay-Sayava/BetterDiscordPlugins/b8240b1a5656384793fff8613c24a22a846dd116/LaTeXGenerator/LaTeXGenerator.plugin.js",
+      "source": "https://github.com/Avasay-Sayava/BetterDiscordPlugins/blob/b8240b1a5656384793fff8613c24a22a846dd116/LaTeXGenerator/LaTeXGenerator.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1827",
+      "createdAt": 1771964492390
+    },
+    {
+      "id": 1260,
+      "name": "ShortcutScreenshareScreen",
+      "description": "Screenshare screen from keyboard shortcut when no game is running",
+      "author": "nicola02nb",
+      "downloads": 3316,
+      "likes": 0,
+      "tags": [
+        "shortcut",
+        "enhancement",
+        "utility",
+        "game"
+      ],
+      "version": "2.0.3",
+      "url": "https://raw.githubusercontent.com/nicola02nb/BetterDiscord-Stuff/e5378f2c078bbbab439db018a6ac6eaf9d5d1639/Plugins/ShortcutScreenshareScreen/ShortcutScreenshareScreen.plugin.js",
+      "source": "https://github.com/nicola02nb/BetterDiscord-Stuff/blob/e5378f2c078bbbab439db018a6ac6eaf9d5d1639/Plugins/ShortcutScreenshareScreen/ShortcutScreenshareScreen.plugin.js",
+      "createdAt": 1740757188805
+    },
+    {
+      "id": 1233,
+      "name": "UnsuppressEmbeds",
+      "description": "Allows you to unsuppress embeds in messages",
+      "author": "domi.btnr",
+      "downloads": 3126,
+      "likes": 3,
+      "tags": [
+        "chat",
+        "text",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.0.1",
+      "url": "https://raw.githubusercontent.com/domi-btnr/BetterDiscordStuff/4b392008b32c0a0cb92040c1fc65ca4acd0147d7/UnsuppressEmbeds/UnsuppressEmbeds.plugin.js",
+      "source": "https://github.com/domi-btnr/BetterDiscordStuff/blob/4b392008b32c0a0cb92040c1fc65ca4acd0147d7/UnsuppressEmbeds/UnsuppressEmbeds.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1575",
+      "createdAt": 1738977083647
+    },
+    {
+      "id": 1418,
+      "name": "Tabbys",
+      "description": "Adds Browser like tabs/bookmarks for channels",
+      "author": "Skamt",
+      "downloads": 3120,
+      "likes": 4,
+      "tags": [
+        "enhancement",
+        "organization",
+        "utility"
+      ],
+      "version": "1.0.15",
+      "url": "https://raw.githubusercontent.com/Skamt/BDAddons/283e3999bea99e60b1c5d01258ed5d58fff74f28/Tabbys/Tabbys.plugin.js",
+      "source": "https://github.com/Skamt/BDAddons/blob/283e3999bea99e60b1c5d01258ed5d58fff74f28/Tabbys/Tabbys.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1770",
+      "createdAt": 1759933687205
+    },
+    {
+      "id": 1343,
+      "name": "UserTags",
+      "description": "Allows you to add custom tags to users and search by them.",
+      "author": "Nyx#8614",
+      "downloads": 3098,
+      "likes": 2,
+      "tags": [
+        "shortcut",
+        "organization",
+        "members",
+        "utility",
+        "search"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/SrS2225a/BetterDiscord/415a84b535ae33f5ac706f647cc54a90bd2db24f/plugins/UserTags/UserTags.plugin.js",
+      "source": "https://github.com/SrS2225a/BetterDiscord/blob/415a84b535ae33f5ac706f647cc54a90bd2db24f/plugins/UserTags/UserTags.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1675",
+      "createdAt": 1748572733058
+    },
+    {
+      "id": 1124,
+      "name": "FriendCodes",
+      "description": "Generate FriendCodes to easily add friends",
+      "author": "domi.btnr",
+      "downloads": 3049,
+      "likes": 5,
+      "tags": [
+        "enhancement",
+        "friends",
+        "utility"
+      ],
+      "version": "1.3.0",
+      "url": "https://raw.githubusercontent.com/domi-btnr/BetterDiscordStuff/3f776ad23f56e7f190fb1d3fdc9826eb3df0a907/FriendCodes/FriendCodes.plugin.js",
+      "source": "https://github.com/domi-btnr/BetterDiscordStuff/blob/3f776ad23f56e7f190fb1d3fdc9826eb3df0a907/FriendCodes/FriendCodes.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/2002",
+      "createdAt": 1719537564558
+    },
+    {
+      "id": 1451,
+      "name": "ScrollToLatest",
+      "description": "Scroll to the last message when entering a channel.",
+      "author": "Snues",
+      "downloads": 2972,
+      "likes": 3,
+      "tags": [
+        "enhancement",
+        "chat"
+      ],
+      "version": "1.0.6",
+      "url": "https://raw.githubusercontent.com/Snusene/BetterDiscordPlugins/ec6c18074f8996026944dfef4cc234ab48885db4/ScrollToLatest/ScrollToLatest.plugin.js",
+      "source": "https://github.com/Snusene/BetterDiscordPlugins/blob/ec6c18074f8996026944dfef4cc234ab48885db4/ScrollToLatest/ScrollToLatest.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1785",
+      "createdAt": 1767512878304
+    },
+    {
+      "id": 1347,
+      "name": "SimpleUserMenu",
+      "description": "Simplifies the user panel menu, giving it only the essentials and features it had pre-2024.",
+      "author": "KingGamingYT",
+      "downloads": 2827,
+      "likes": 3,
+      "tags": [
+        "shortcut",
+        "enhancement",
+        "organization"
+      ],
+      "version": "1.1.2",
+      "url": "https://raw.githubusercontent.com/KingGamingYT/SimpleUserMenu/329934f591e886062baddfec0a2b4354d403d841/SimpleUserMenu.plugin.js",
+      "source": "https://github.com/KingGamingYT/SimpleUserMenu/blob/329934f591e886062baddfec0a2b4354d403d841/SimpleUserMenu.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1677",
+      "createdAt": 1748935068809
+    },
+    {
+      "id": 1303,
+      "name": "StartUpPage",
+      "description": "StartUpPage lets you choose which page Discord opens to on startup.",
+      "author": "DevEvil",
+      "downloads": 2776,
+      "likes": 1,
+      "tags": [
+        "channels",
+        "servers",
+        "utility"
+      ],
+      "version": "1.3",
+      "url": "https://raw.githubusercontent.com/DevEvil99/StartUpPage-BetterDiscord-Plugin/36b79bce055fd3d60f81af1346a18b63a4809c10/StartUpPage.plugin.js",
+      "source": "https://github.com/DevEvil99/StartUpPage-BetterDiscord-Plugin/blob/36b79bce055fd3d60f81af1346a18b63a4809c10/StartUpPage.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1666",
+      "createdAt": 1745546264250
+    },
+    {
+      "id": 1491,
+      "name": "ARestoreBlockedUserList",
+      "description": "Adds back the section to view blocked users into your friends list area.",
+      "author": "ace.",
+      "downloads": 2697,
+      "likes": 1,
+      "tags": [
+        "organization",
+        "utility"
+      ],
+      "version": "1.3.2",
+      "url": "https://raw.githubusercontent.com/AceLikesGhosts/bd-plugins/092aeb328b36bd364c32314ecd7a9461a3e0fe3e/dist/ARestoreBlockedUserList/ARestoreBlockedUserList.plugin.js",
+      "source": "https://github.com/AceLikesGhosts/bd-plugins/blob/092aeb328b36bd364c32314ecd7a9461a3e0fe3e/dist/ARestoreBlockedUserList/ARestoreBlockedUserList.plugin.js",
+      "createdAt": 1771893292701
+    },
+    {
+      "id": 1590,
+      "name": "ExpressionCloner",
+      "description": "Allows you to clone Emotes and Stickers. Port of [Vencord/plugins/expressionCloner](https://github.com/Vendicated/Vencord/blob/main/src/plugins/expressionCloner/index.tsx)",
+      "author": "Narukami",
+      "downloads": 2669,
+      "likes": 1,
+      "tags": [
+        "emotes",
+        "utility"
+      ],
+      "version": "0.0.1",
+      "url": "https://raw.githubusercontent.com/Naru-kami/ExpressionCloner/74e7dff1a22baaefd9f844e8f9b5df11efc549d6/ExpressionCloner.plugin.js",
+      "source": "https://github.com/Naru-kami/ExpressionCloner/blob/74e7dff1a22baaefd9f844e8f9b5df11efc549d6/ExpressionCloner.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1909",
+      "createdAt": 1780703207701
+    },
+    {
+      "id": 1290,
+      "name": "AutoDNDOnGame",
+      "description": "Automatically set your status to Do Not Disturb when you launch a game",
+      "author": "xenoncolt",
+      "downloads": 2604,
+      "likes": 1,
+      "tags": [
+        "activity",
+        "status",
+        "game"
+      ],
+      "version": "1.2.0",
+      "url": "https://raw.githubusercontent.com/xenoncolt/AutoDNDOnGame/76d276c8fe6e419a79878b907a4c4f2da7933a7f/AutoDNDOnGame.plugin.js",
+      "source": "https://github.com/xenoncolt/AutoDNDOnGame/blob/76d276c8fe6e419a79878b907a4c4f2da7933a7f/AutoDNDOnGame.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1622",
+      "createdAt": 1745468992184
+    },
+    {
+      "id": 1456,
+      "name": "AlwaysExpandRoles",
+      "description": "Always expands the role list in profile popouts (optionally keeps them expanded) and can optionally hide the collapse button.",
+      "author": "samanticate",
+      "downloads": 2451,
+      "likes": 2,
+      "tags": [
+        "status",
+        "servers",
+        "members"
+      ],
+      "version": "1.1.0",
+      "url": "https://raw.githubusercontent.com/SBvn-dev/BetterDiscord/03ac11ce5cc4529424377d5f2f089ca18075bb63/AlwaysExpandRoles.plugin.js",
+      "source": "https://github.com/SBvn-dev/BetterDiscord/blob/03ac11ce5cc4529424377d5f2f089ca18075bb63/AlwaysExpandRoles.plugin.js",
+      "createdAt": 1768084678979
+    },
+    {
+      "id": 1382,
+      "name": "SendAndForget",
+      "description": "Don't follow forwarded messages after sending them. Port of [Vendicated/Vencord#3558](<https://github.com/Vendicated/Vencord/pull/3558>)",
+      "author": "DoggyBootsy",
+      "downloads": 2446,
+      "likes": 0,
+      "tags": [
+        "shortcut",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.0.3",
+      "url": "https://raw.githubusercontent.com/doggybootsy/BDPlugins/4b5577432606c92466fd12f96dfc6a59ece69393/SendAndForget/SendAndForget.plugin.js",
+      "source": "https://github.com/doggybootsy/BDPlugins/blob/4b5577432606c92466fd12f96dfc6a59ece69393/SendAndForget/SendAndForget.plugin.js",
+      "createdAt": 1753416573247
+    },
+    {
+      "id": 1532,
+      "name": "LinkCleaner",
+      "description": "Clean URLs automatically every time you send a message",
+      "author": "Arven",
+      "downloads": 2394,
+      "likes": 1,
+      "tags": [
+        "enhancement",
+        "security",
+        "text"
+      ],
+      "version": "1.0.5",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/6ec4909bffc339ee03c97f3f2b3f1c170a3afecb/Plugins/LinkCleaner/LinkCleaner.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/6ec4909bffc339ee03c97f3f2b3f1c170a3afecb/Plugins/LinkCleaner/LinkCleaner.plugin.js",
+      "createdAt": 1776265001391
+    },
+    {
+      "id": 1240,
+      "name": "ADifferentSearch",
+      "description": "Change the search engine used in the `Search With` feature.",
+      "author": "ace.",
+      "downloads": 2378,
+      "likes": 2,
+      "tags": [
+        "text",
+        "chat",
+        "utility"
+      ],
+      "version": "1.2.10",
+      "url": "https://raw.githubusercontent.com/AceLikesGhosts/bd-plugins/73bfba8eb578c8b0ed9fdcd90156f8a555380e63/dist/ADifferentSearch/ADifferentSearch.plugin.js",
+      "source": "https://github.com/AceLikesGhosts/bd-plugins/blob/73bfba8eb578c8b0ed9fdcd90156f8a555380e63/dist/ADifferentSearch/ADifferentSearch.plugin.js",
+      "createdAt": 1739509394781
+    },
+    {
+      "id": 1423,
+      "name": "LinkConverter",
+      "description": "Converts all links into a configurable embed link",
+      "author": "Arven",
+      "downloads": 2338,
+      "likes": 3,
+      "tags": [
+        "edit",
+        "text",
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "2.0.6",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/f4871549970179d72182fe3b0248b53bb9e5ac8b/Plugins/LinkConverter/LinkConverter.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/f4871549970179d72182fe3b0248b53bb9e5ac8b/Plugins/LinkConverter/LinkConverter.plugin.js",
+      "createdAt": 1760542449968
+    },
+    {
+      "id": 1298,
+      "name": "Summarizer",
+      "description": "**Summarize articles and YouTube videos.** Right-click on any link and select `Summarize` to extract key insights.",
+      "author": "SuperTouch",
+      "downloads": 2338,
+      "likes": 2,
+      "tags": [
+        "text",
+        "chat",
+        "utility"
+      ],
+      "version": "0.6.2",
+      "url": "https://raw.githubusercontent.com/JanitorialMess/Summarizer/55b2c08a0dc6be834eaa02437f1dc1ae92a3e57f/dist/Summarizer.plugin.js",
+      "source": "https://github.com/JanitorialMess/Summarizer/blob/55b2c08a0dc6be834eaa02437f1dc1ae92a3e57f/dist/Summarizer.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1630",
+      "createdAt": 1745519043056
+    },
+    {
+      "id": 1453,
+      "name": "HoldYourTongue",
+      "description": "Stop yourself from saying things in chat! Configurable keywords and stop message dialog",
+      "author": "Arven",
+      "downloads": 2170,
+      "likes": 1,
+      "tags": [
+        "text",
+        "chat",
+        "security",
+        "utility"
+      ],
+      "version": "2.0.1",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/HoldYourTongue/HoldYourTongue.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/HoldYourTongue/HoldYourTongue.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1787",
+      "createdAt": 1767590614508
+    },
+    {
+      "id": 1126,
+      "name": "GameZen",
+      "description": "Automatically activates Do Not Disturb mode when a game is launched.",
+      "author": "Theo EwzZer",
+      "downloads": 2152,
+      "likes": 2,
+      "tags": [
+        "activity",
+        "status",
+        "game"
+      ],
+      "version": "1.1.2",
+      "url": "https://raw.githubusercontent.com/TheoEwzZer/GameZen/236b45fde996f58107142d22ffc564fe4842ca5f/GameZen.plugin.js",
+      "source": "https://github.com/TheoEwzZer/GameZen/blob/236b45fde996f58107142d22ffc564fe4842ca5f/GameZen.plugin.js",
+      "createdAt": 1719936010666
+    },
+    {
+      "id": 1461,
+      "name": "TwitchEmbeds",
+      "description": "Better embeds for Twitch links.",
+      "author": "Snues",
+      "downloads": 2128,
+      "likes": 1,
+      "tags": [
+        "enhancement",
+        "chat"
+      ],
+      "version": "3.0.4",
+      "url": "https://raw.githubusercontent.com/Snusene/BetterDiscordPlugins/ae2eabe43509e66ff7df5c5178fb9494e847b1f8/TwitchPreview/TwitchPreview.plugin.js",
+      "source": "https://github.com/Snusene/BetterDiscordPlugins/blob/ae2eabe43509e66ff7df5c5178fb9494e847b1f8/TwitchPreview/TwitchPreview.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1829",
+      "createdAt": 1768256351776
+    },
+    {
+      "id": 1487,
+      "name": "ToDoList",
+      "description": "ToDoList lets you create, manage, and track tasks with priorities, due dates, notes, and a clean inbox.",
+      "author": "DevEvil",
+      "downloads": 1977,
+      "likes": 4,
+      "tags": [
+        "shortcut",
+        "enhancement",
+        "organization",
+        "utility"
+      ],
+      "version": "1.1",
+      "url": "https://raw.githubusercontent.com/DevEvil99/ToDoList-BetterDiscord-Plugin/d16a41ba37ebef51487c8723702c04aa3c6e18f9/ToDoList.plugin.js",
+      "source": "https://github.com/DevEvil99/ToDoList-BetterDiscord-Plugin/blob/d16a41ba37ebef51487c8723702c04aa3c6e18f9/ToDoList.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1824",
+      "createdAt": 1771354959538
+    },
+    {
+      "id": 1078,
+      "name": "open in mpv",
+      "description": "Use the context menu to open a video in mpv.",
+      "author": "tv2000",
+      "downloads": 1860,
+      "likes": 1,
+      "tags": [
+        "shortcut",
+        "utility"
+      ],
+      "version": "2.4.0",
+      "url": "https://raw.githubusercontent.com/binarynoise/open-in-mpv/df97a2ed2ebe989ad53f687f7de1cf74046cc15d/open-in-mpv.plugin.js",
+      "source": "https://github.com/binarynoise/open-in-mpv/blob/df97a2ed2ebe989ad53f687f7de1cf74046cc15d/open-in-mpv.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1419",
+      "createdAt": 1708451644774
+    },
+    {
+      "id": 1425,
+      "name": "DynamicChatButtons",
+      "description": "Customize which chat buttons are visible in Discord by right clicking the chat area.",
+      "author": "Arven",
+      "downloads": 1780,
+      "likes": 1,
+      "tags": [
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/a3582983ca5013a19d375d58371fcc109c591ba8/Plugins/DynamicChatButtons/DynamicChatButtons.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/a3582983ca5013a19d375d58371fcc109c591ba8/Plugins/DynamicChatButtons/DynamicChatButtons.plugin.js",
+      "createdAt": 1761127907722
+    },
+    {
+      "id": 1565,
+      "name": "ActivityFeed",
+      "description": "A from-the-ground-up recreation of Discord's Activity Feed tab circa late 2018-early 2019, featuring game news, a quick launcher, and friend activity with modern touches.",
+      "author": "KingGamingYT",
+      "downloads": 1766,
+      "likes": 2,
+      "tags": [
+        "fun",
+        "activity",
+        "game",
+        "enhancement",
+        "friends"
+      ],
+      "version": "1.0.2",
+      "url": "https://raw.githubusercontent.com/KingGamingYT/ActivityFeed/21b78742f7c2a0e64a856e710b4b01fc1f74e627/dist/ActivityFeed.plugin.js",
+      "source": "https://github.com/KingGamingYT/ActivityFeed/blob/21b78742f7c2a0e64a856e710b4b01fc1f74e627/dist/ActivityFeed.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1891",
+      "createdAt": 1779164945185
+    },
+    {
+      "id": 1715,
+      "name": "BringBackTenor",
+      "description": "Brings back Tenor GIF search",
+      "author": "PurelyAndy",
+      "downloads": 1605,
+      "likes": 0,
+      "tags": [
+        "enhancement",
+        "chat",
+        "utility",
+        "search"
+      ],
+      "version": "1.1.3",
+      "url": "https://raw.githubusercontent.com/PurelyAndy/bdplugins/9e4e53c334fd911b8f8af588d18640611d8f063f/BringBackTenor/BringBackTenor.plugin.js",
+      "source": "https://github.com/PurelyAndy/bdplugins/blob/9e4e53c334fd911b8f8af588d18640611d8f063f/BringBackTenor/BringBackTenor.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1989",
+      "createdAt": 1791691373264
+    },
+    {
+      "id": 1385,
+      "name": "Vriska'sTypingQuirk",
+      "description": "Vriska's typing quirk. With 8 soundalikes! Now with URL protection.",
+      "author": "poff_null",
+      "downloads": 1513,
+      "likes": 3,
+      "tags": [
+        "fun",
+        "edit",
+        "text",
+        "chat",
+        "utility"
+      ],
+      "version": "1.3",
+      "url": "https://raw.githubusercontent.com/poff-null/discord-plugins/80e362d9133630e051953d43d001a2fca5a49c5f/VriskaTypingQuirk.plugin.js",
+      "source": "https://github.com/poff-null/discord-plugins/blob/80e362d9133630e051953d43d001a2fca5a49c5f/VriskaTypingQuirk.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1718",
+      "createdAt": 1753970126861
+    },
+    {
+      "id": 1556,
+      "name": "PasteAndSend",
+      "description": "Adds a \"Paste and Send\" button the message box's right click menu. Remake of the original by ak-tr",
+      "author": "TheLazySquid",
+      "downloads": 1497,
+      "likes": 1,
+      "tags": [
+        "chat",
+        "utility"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/TheLazySquid/BetterDiscordPlugins/9067e54bdab22b410cc18337c9aced00d8a2370d/plugins/PasteAndSend/PasteAndSend.plugin.js",
+      "source": "https://github.com/TheLazySquid/BetterDiscordPlugins/blob/9067e54bdab22b410cc18337c9aced00d8a2370d/plugins/PasteAndSend/PasteAndSend.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1887",
+      "createdAt": 1778873433253
+    },
+    {
+      "id": 1655,
+      "name": "CakeDay",
+      "description": "Birfdays in discord",
+      "author": "Arven",
+      "downloads": 1443,
+      "likes": 2,
+      "tags": [
+        "notifications",
+        "enhancement",
+        "friends"
+      ],
+      "version": "1.1.6",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/f32ac2036dffd48e20ae411569b3b5487d1b02b1/Plugins/CakeDay/CakeDay.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/f32ac2036dffd48e20ae411569b3b5487d1b02b1/Plugins/CakeDay/CakeDay.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1950",
+      "createdAt": 1785249181398
+    },
+    {
+      "id": 1696,
+      "name": "DeepTranslate",
+      "description": "Allow translations from DeepL, the best translator in existence. You can autotranslate selected users, and translate outgoing messages!",
+      "author": "Arven",
+      "downloads": 1403,
+      "likes": 1,
+      "tags": [
+        "enhancement",
+        "servers",
+        "chat",
+        "utility",
+        "text"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/DeepTranslate/DeepTranslate.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/DeepTranslate/DeepTranslate.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1975",
+      "createdAt": 1789421991337
+    },
+    {
+      "id": 1516,
+      "name": "CssSnippetRepo",
+      "description": "Easily manage CSS snippets that tweak how Discord looks",
+      "author": "TheLazySquid",
+      "downloads": 1392,
+      "likes": 3,
+      "tags": [
+        "edit",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.0.8",
+      "url": "https://raw.githubusercontent.com/TheLazySquid/BetterDiscordPlugins/c667994891992d74ca170a27a8dcc0292620def0/plugins/CssSnippetRepo/CssSnippetRepo.plugin.js",
+      "source": "https://github.com/TheLazySquid/BetterDiscordPlugins/blob/c667994891992d74ca170a27a8dcc0292620def0/plugins/CssSnippetRepo/CssSnippetRepo.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1843",
+      "createdAt": 1774615456966
+    },
+    {
+      "id": 1628,
+      "name": "Steam Workshop Embed",
+      "description": "Embed steam workshop items",
+      "author": "DoggyBootsy",
+      "downloads": 1133,
+      "likes": 0,
+      "tags": [
+        "enhancement",
+        "chat",
+        "utility"
+      ],
+      "version": "0.0.2",
+      "url": "https://raw.githubusercontent.com/doggybootsy/BDPlugins/71d18a13c4c99d32db754445f3a36ed68b52c39f/SteamWorkshopEmbedder/SteamWorkshopEmbedder.plugin.js",
+      "source": "https://github.com/doggybootsy/BDPlugins/blob/71d18a13c4c99d32db754445f3a36ed68b52c39f/SteamWorkshopEmbedder/SteamWorkshopEmbedder.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1923",
+      "createdAt": 1782618439483
+    },
+    {
+      "id": 1474,
+      "name": "TopPagination",
+      "description": "Adds search results pagination controls to the top of the search panel & Mod View messages list.",
+      "author": "gingerthedwarf",
+      "downloads": 1053,
+      "likes": 0,
+      "tags": [
+        "enhancement",
+        "organization",
+        "search"
+      ],
+      "version": "1.1.5",
+      "url": "https://raw.githubusercontent.com/GingerDeDwarf/BDplugs/555b9cb16f0de5991c1d90744da0f21190726c6e/TopPagination/TopPagination.plugin.js",
+      "source": "https://github.com/GingerDeDwarf/BDplugs/blob/555b9cb16f0de5991c1d90744da0f21190726c6e/TopPagination/TopPagination.plugin.js",
+      "createdAt": 1770181075683
+    },
+    {
+      "id": 1523,
+      "name": "foreignCopyHandler",
+      "description": "Get the channel/category name by right clicking them.",
+      "author": "metrodoporto",
+      "downloads": 932,
+      "likes": 1,
+      "tags": [
+        "edit",
+        "shortcut",
+        "servers",
+        "organization",
+        "utility"
+      ],
+      "version": "1.2.0",
+      "url": "https://raw.githubusercontent.com/foreignseal/BetterDiscord-plugins/0a25c44e24fa1990f31b17f154b5056b988656b4/src/foreignCopyHandler/foreignCopyHandler.plugin.js",
+      "source": "https://github.com/foreignseal/BetterDiscord-plugins/blob/0a25c44e24fa1990f31b17f154b5056b988656b4/src/foreignCopyHandler/foreignCopyHandler.plugin.js",
+      "createdAt": 1775790607740
+    },
+    {
+      "id": 1705,
+      "name": "LateAttachments",
+      "description": "Allows you to add attachments to messages when editing them",
+      "author": "domi.btnr",
+      "downloads": 775,
+      "likes": 1,
+      "tags": [
+        "edit",
+        "enhancement",
+        "utility",
+        "text"
+      ],
+      "version": "1.0.2",
+      "url": "https://raw.githubusercontent.com/domi-btnr/BetterDiscordStuff/434bc10a46eef6f0eb1157000cf20991c8c6d056/LateAttachments/LateAttachments.plugin.js",
+      "source": "https://github.com/domi-btnr/BetterDiscordStuff/blob/434bc10a46eef6f0eb1157000cf20991c8c6d056/LateAttachments/LateAttachments.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1979",
+      "createdAt": 1790106365782
+    },
+    {
+      "id": 1729,
+      "name": "PresenceForge",
+      "description": "The ultimate rich presence editor for BetterDiscord",
+      "author": "Arven",
+      "downloads": 677,
+      "likes": 1,
+      "tags": [
+        "activity",
+        "status",
+        "game",
+        "enhancement",
+        "servers"
+      ],
+      "version": "1.0.1",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/2212d26fbc1eb36ecb83f94d6da65b7d7d1232bc/Plugins/PresenceForge/PresenceForge.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/2212d26fbc1eb36ecb83f94d6da65b7d7d1232bc/Plugins/PresenceForge/PresenceForge.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1999",
+      "createdAt": 1793425057224
+    },
+    {
+      "id": 1719,
+      "name": "StreamingChannels",
+      "description": "When screensharing or live streaming, selected channels will hide and not load any messages visually. **Credit:** atomictyler give me this idea at a whopping 8am.",
+      "author": "Arven",
+      "downloads": 632,
+      "likes": 0,
+      "tags": [
+        "channels",
+        "servers",
+        "chat",
+        "security",
+        "utility"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/eb4f7b00585efa0928fab1e26dffbba2cafd160e/Plugins/StreamingChannels/StreamingChannels.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/eb4f7b00585efa0928fab1e26dffbba2cafd160e/Plugins/StreamingChannels/StreamingChannels.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1993",
+      "createdAt": 1792540918351
+    },
+    {
+      "id": 1673,
+      "name": "NoF1",
+      "description": "Disables F1 help bind",
+      "author": "Skamt",
+      "downloads": 476,
+      "likes": 0,
+      "tags": [
+        "utility"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/Skamt/BDAddons/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/NoF1/NoF1.plugin.js",
+      "source": "https://github.com/Skamt/BDAddons/blob/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/NoF1/NoF1.plugin.js",
+      "createdAt": 1788122046813
+    },
+    {
+      "id": 1676,
+      "name": "NoPushToTalk",
+      "description": "Bypasses the push-to-talk requirement for voice activity in channels that enforce it.",
+      "author": "Skamt",
+      "downloads": 441,
+      "likes": 0,
+      "tags": [
+        "servers",
+        "voice"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/Skamt/BDAddons/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/NoPushToTalk/NoPushToTalk.plugin.js",
+      "source": "https://github.com/Skamt/BDAddons/blob/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/NoPushToTalk/NoPushToTalk.plugin.js",
+      "createdAt": 1788122157049
+    },
+    {
+      "id": 1663,
+      "name": "ShowAllMessageButtons",
+      "description": "Always expands the message popover buttons",
+      "author": "DoggyBootsy",
+      "downloads": 414,
+      "likes": 0,
+      "tags": [
+        "utility"
+      ],
+      "version": "0.0.1",
+      "url": "https://raw.githubusercontent.com/doggybootsy/BDPlugins/f245e3122dbf2f11d4e651b0e1a55b5fc1186969/ShowAllMessageButtons/ShowAllMessageButtons.plugin.js",
+      "source": "https://github.com/doggybootsy/BDPlugins/blob/f245e3122dbf2f11d4e651b0e1a55b5fc1186969/ShowAllMessageButtons/ShowAllMessageButtons.plugin.js",
+      "createdAt": 1786831230949
+    },
+    {
+      "id": 1720,
+      "name": "OpenInApp",
+      "description": "Open links in the app instead of the browser",
+      "author": "Arven",
+      "downloads": 385,
+      "likes": 0,
+      "tags": [
+        "shortcut",
+        "enhancement",
+        "servers",
+        "chat",
+        "text"
+      ],
+      "version": "1.0.1",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/eb4f7b00585efa0928fab1e26dffbba2cafd160e/Plugins/OpenInApp/OpenInApp.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/eb4f7b00585efa0928fab1e26dffbba2cafd160e/Plugins/OpenInApp/OpenInApp.plugin.js",
+      "createdAt": 1792617286135
+    },
+    {
+      "id": 1713,
+      "name": "AllowedMentions",
+      "description": "Allows you to select various mentions like @everyone, @here, users, roles or add flags to the message!",
+      "author": "Arven",
+      "downloads": 355,
+      "likes": 0,
+      "tags": [
+        "notifications",
+        "servers",
+        "chat",
+        "utility",
+        "text"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/3c53d31b0e529f29c3006d473d399d4cd29dde94/Plugins/AllowedMentions/AllowedMentions.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/3c53d31b0e529f29c3006d473d399d4cd29dde94/Plugins/AllowedMentions/AllowedMentions.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1987",
+      "createdAt": 1791028431444
+    },
+    {
+      "id": 1669,
+      "name": "ColorTooltips",
+      "description": "A remaster of Pu's ColorTooltips plugin, allowing you to do color conversions in chat",
+      "author": "Arven",
+      "downloads": 285,
+      "likes": 0,
+      "tags": [
+        "enhancement",
+        "chat",
+        "utility",
+        "developers",
+        "text"
+      ],
+      "version": "1.1.0",
+      "url": "https://raw.githubusercontent.com/zrodevkaan/BDPlugins/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/ColorTooltips/ColorTooltips.plugin.js",
+      "source": "https://github.com/zrodevkaan/BDPlugins/blob/586d86b9df7d56a7cb11a80490f8f8db7f39bafa/Plugins/ColorTooltips/ColorTooltips.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1958",
+      "createdAt": 1788064367003
+    },
+    {
+      "id": 1672,
+      "name": "NoAutoUnread",
+      "description": "Stops Discord from automatically bumping a channels notification setting to All Messages",
+      "author": "Skamt",
+      "downloads": 270,
+      "likes": 0,
+      "tags": [
+        "notifications"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/Skamt/BDAddons/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/NoAutoUnread/NoAutoUnread.plugin.js",
+      "source": "https://github.com/Skamt/BDAddons/blob/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/NoAutoUnread/NoAutoUnread.plugin.js",
+      "createdAt": 1788122013879
+    },
+    {
+      "id": 1682,
+      "name": "NoConfirmPin",
+      "description": "Disables Conrimation prompt when pinning/unpinning messages",
+      "author": "Skamt",
+      "downloads": 268,
+      "likes": 0,
+      "tags": [
+        "shortcut"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/Skamt/BDAddons/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/NoConfirmPin/NoConfirmPin.plugin.js",
+      "source": "https://github.com/Skamt/BDAddons/blob/e4ffb7a34e7b2b6b7e57ae0f3426cc07d3ba8d4e/NoConfirmPin/NoConfirmPin.plugin.js",
+      "createdAt": 1788287909902
+    },
+    {
+      "id": 1711,
+      "name": "DontMaskPastedURLs",
+      "description": "Makes it so when you paste a link with some text selected, it just replaces the text rather than creating a [masked link](https://example.com)",
+      "author": "PurelyAndy",
+      "downloads": 261,
+      "likes": 0,
+      "tags": [
+        "edit",
+        "enhancement",
+        "chat",
+        "utility",
+        "text"
+      ],
+      "version": "1.1.1",
+      "url": "https://raw.githubusercontent.com/PurelyAndy/bdplugins/4146a796c7ceac3c4cd1620490818d7a8f757218/DontMaskPastedURLs/DontMaskPastedURLs.plugin.js",
+      "source": "https://github.com/PurelyAndy/bdplugins/blob/4146a796c7ceac3c4cd1620490818d7a8f757218/DontMaskPastedURLs/DontMaskPastedURLs.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1985",
+      "createdAt": 1790647362301
+    },
+    {
+      "id": 1574,
+      "name": "SpotifyKeybinds",
+      "description": "Control Spotify with custom keybinds from anywhere on your PC, even in-game.",
+      "author": "sewsho",
+      "downloads": 261,
+      "likes": 0,
+      "tags": [
+        "activity",
+        "game",
+        "shortcut",
+        "enhancement",
+        "utility"
+      ],
+      "version": "1.0.0",
+      "url": "https://raw.githubusercontent.com/sewsho/BetterDiscordAddons/2958c0e9e7d30fe069c95248c88d84a7223c9667/Plugins/SpotifyKeybinds/SpotifyKeybinds.plugin.js",
+      "source": "https://github.com/sewsho/BetterDiscordAddons/blob/2958c0e9e7d30fe069c95248c88d84a7223c9667/Plugins/SpotifyKeybinds/SpotifyKeybinds.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1897",
+      "createdAt": 1779474170077
+    },
+    {
+      "id": 1716,
+      "name": "QuickSwitcherPins",
+      "description": "Lets you specify search results to always show up at the top of the quick switcher",
+      "author": "PurelyAndy",
+      "downloads": 212,
+      "likes": 0,
+      "tags": [
+        "channels",
+        "enhancement",
+        "servers",
+        "utility",
+        "search"
+      ],
+      "version": "1.1.0",
+      "url": "https://raw.githubusercontent.com/PurelyAndy/bdplugins/f78615c633ab5b248a1bb409d5696fecdcb400d6/QuickSwitcherPins/QuickSwitcherPins.plugin.js",
+      "source": "https://github.com/PurelyAndy/bdplugins/blob/f78615c633ab5b248a1bb409d5696fecdcb400d6/QuickSwitcherPins/QuickSwitcherPins.plugin.js",
+      "thumbnail": "https://betterdiscord.app/image/1990",
+      "createdAt": 1791691459539
+    }
+  ]
+}

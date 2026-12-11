@@ -33,6 +33,7 @@ namespace RedTigerInstallerGui
         private readonly ComboBox branch = new ComboBox();
         private readonly TextBox customLocation = new TextBox();
         private readonly Button[] actionButtons = new Button[7];
+        private readonly CheckBox safeModeToggle = new CheckBox();
 
         private readonly string exeDir;
         private readonly string userDataDir;
@@ -46,7 +47,7 @@ namespace RedTigerInstallerGui
             cliPath = ExtractCli();
 
             Text = "Installer RedTiger";
-            Size = new Size(520, 230);
+            Size = new Size(520, 270);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -235,12 +236,71 @@ namespace RedTigerInstallerGui
             }
             actionButtons[0] = install;
 
+            safeModeToggle.Text = "Mode sans echec (aucun theme, QuickCSS ni plugin)";
+            safeModeToggle.Location = new Point(20, 204);
+            safeModeToggle.Size = new Size(470, 24);
+            safeModeToggle.Checked = IsSafeModeEnabled();
+            safeModeToggle.CheckedChanged += delegate { SetSafeMode(safeModeToggle.Checked); };
+
             Controls.Add(intro);
             Controls.Add(branch);
             Controls.Add(customLocation);
             Controls.Add(install);
             Controls.Add(status);
+            Controls.Add(safeModeToggle);
             AcceptButton = install;
+        }
+
+        private static string[] SafeModeFiles()
+        {
+            // RedTiger runs with Discord, whose userData lives in %APPDATA%\discord, so its
+            // data directory is %APPDATA%\RedTiger. We still cover LocalAppData and the
+            // historical RedTigerData folder so upgrades from older installs keep working.
+            string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
+            return new string[]
+            {
+                Path.Combine(roaming, "RedTiger", "SAFE_MODE"),
+                Path.Combine(local, "RedTiger", "SAFE_MODE"),
+                Path.Combine(roaming, "RedTigerData", "SAFE_MODE"),
+                Path.Combine(local, "RedTigerData", "SAFE_MODE")
+            };
+        }
+
+        private static bool IsSafeModeEnabled()
+        {
+            foreach (string marker in SafeModeFiles())
+                if (File.Exists(marker)) return true;
+
+            return false;
+        }
+
+        private void SetSafeMode(bool enabled)
+        {
+            try
+            {
+                if (enabled)
+                {
+                    string content = "enabled " + DateTime.Now.ToString("o") + Environment.NewLine;
+                    foreach (string marker in SafeModeFiles())
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(marker));
+                        File.WriteAllText(marker, content, Encoding.UTF8);
+                    }
+                    SetStatus("Mode sans echec active : Discord demarrera sans theme ni plugin.", Color.DarkOrange);
+                }
+                else
+                {
+                    foreach (string marker in SafeModeFiles())
+                        if (File.Exists(marker)) File.Delete(marker);
+                    SetStatus("Mode sans echec desactive : tes themes et plugins seront recharges.", Color.SeaGreen);
+                }
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Impossible de modifier le mode sans echec : " + ex.Message, Color.OrangeRed);
+            }
         }
 
         private Button MakeButton(string text)

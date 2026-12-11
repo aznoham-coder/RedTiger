@@ -9,6 +9,12 @@ import type { CspRequestResult } from "@main/csp/manager";
 import type { PluginIpcMappings } from "@main/ipcPlugins";
 import type { UserThemeHeader } from "@main/themes";
 import { IpcEvents } from "@shared/IpcEvents";
+import type {
+    ExternalPluginInstallResult,
+    ExternalPluginSource,
+    InstalledExternalPluginMeta,
+    LivePluginCatalog
+} from "@shared/plugins";
 import type { GithubThemeDetails, GithubThemeResolution, LiveShopCatalogs } from "@shared/shop";
 import type { IpcRes } from "@utils/types";
 import { ipcRenderer } from "electron/renderer";
@@ -59,6 +65,20 @@ export default {
             invoke<GithubThemeDetails | null>(IpcEvents.FETCH_GITHUB_THEME, repository, branch),
         resolveGithubCss: (repository: string, branch?: string) =>
             invoke<GithubThemeResolution>(IpcEvents.RESOLVE_GITHUB_THEME_CSS, repository, branch)
+    },
+
+    pluginShop: {
+        fetchCatalog: (force?: boolean) => invoke<LivePluginCatalog>(IpcEvents.FETCH_PLUGIN_CATALOG, force),
+        install: (url: string, name?: string) =>
+            invoke<ExternalPluginInstallResult>(IpcEvents.INSTALL_EXTERNAL_PLUGIN, url, name),
+        listInstalled: () => invoke<InstalledExternalPluginMeta[]>(IpcEvents.LIST_EXTERNAL_PLUGINS),
+        readInstalled: (fileName: string) => invoke<ExternalPluginSource | null>(IpcEvents.READ_EXTERNAL_PLUGIN, fileName),
+        removeInstalled: (fileName: string) => invoke<boolean>(IpcEvents.REMOVE_EXTERNAL_PLUGIN, fileName)
+    },
+
+    safeMode: {
+        get: () => sendSync<boolean>(IpcEvents.GET_SAFE_MODE),
+        set: (enabled: boolean) => invoke<boolean>(IpcEvents.SET_SAFE_MODE, enabled)
     },
 
     settings: {

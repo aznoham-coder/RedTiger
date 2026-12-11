@@ -38,11 +38,14 @@ import { StartAt } from "@utils/types";
 import { SettingsRouter } from "@webpack/common";
 
 import { get as dsGet } from "./api/DataStore";
+import { initExternalPlugins } from "./api/ExternalPlugins";
+import { showNotice } from "./api/Notices";
 import { NotificationData, showNotification } from "./api/Notifications";
 import { initPluginManager, PMLogger, startAllPlugins } from "./api/PluginManager";
 import { PlainSettings, Settings, SettingsStore } from "./api/Settings";
 import { areLocalSettingsDirty, getCloudSettings, getCloudSyncDirection, markLocalSettingsDirty, putCloudSettings, shouldCloudSync } from "./api/SettingsSync/cloudSync";
 import { relaunch } from "./utils/native";
+import { isSafeMode, setSafeMode } from "./utils/safeMode";
 import { checkForUpdates, update, UpdateLogger } from "./utils/updater";
 import { onceReady } from "./webpack";
 import { patches } from "./webpack/patchWebpack";
@@ -104,6 +107,18 @@ async function syncSettings() {
 
 let notifiedForUpdatesThisSession = false;
 
+function showSafeModeNotice() {
+    showNotice(
+        "Le mode sans échec RedTiger est actif : les thèmes, le QuickCSS et les plugins sont désactivés. " +
+        "Désactive-le puis redémarre Discord pour retrouver ta personnalisation.",
+        "Désactiver et redémarrer",
+        async () => {
+            await setSafeMode(false);
+            relaunch();
+        }
+    );
+}
+
 async function runUpdateCheck() {
     if (IS_UPDATER_DISABLED) return;
 
@@ -146,7 +161,10 @@ async function runUpdateCheck() {
 
 async function init() {
     await onceReady;
-    startAllPlugins(StartAt.WebpackReady);
+    if (!isSafeMode) {
+        startAllPlugins(StartAt.WebpackReady);
+        void initExternalPlugins();
+    }
 
     syncSettings();
 
@@ -157,6 +175,10 @@ async function init() {
         if (Settings.autoUpdate && !Settings.autoUpdateNotification) {
             setInterval(runUpdateCheck, 1000 * 60 * 30); // 30 minutes
         }
+    }
+
+    if (isSafeMode) {
+        showSafeModeNotice();
     }
 
     if (IS_DEV) {
@@ -173,13 +195,17 @@ async function init() {
     }
 }
 
-initPluginManager();
+if (!isSafeMode) {
+    initPluginManager();
+    startAllPlugins(StartAt.Init);
+}
 initStyles();
-startAllPlugins(StartAt.Init);
 init();
 
 document.addEventListener("DOMContentLoaded", () => {
-    startAllPlugins(StartAt.DOMContentLoaded);
+    if (!isSafeMode) {
+        startAllPlugins(StartAt.DOMContentLoaded);
+    }
 
     if (IS_DISCORD_DESKTOP && Settings.nativeTitleBar) {
         enableStyle(nativeTitleBarStyles);

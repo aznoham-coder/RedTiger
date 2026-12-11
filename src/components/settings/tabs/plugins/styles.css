@@ -23,6 +23,46 @@
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
 }
 
+.vc-plugins-view-switch {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: var(--background-modifier-hover);
+}
+
+.vc-plugins-view-button {
+    padding: 6px 16px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+        color: var(--text-normal);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--brand-500);
+        outline-offset: 2px;
+    }
+}
+
+.vc-plugins-view-button-active {
+    background: var(--brand-500);
+    color: var(--white-500);
+
+    &:hover {
+        color: var(--white-500);
+    }
+}
+
 .vc-plugins-info-button {
     height: 24px;
     width: 24px;

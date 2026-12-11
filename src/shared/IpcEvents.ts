@@ -58,5 +58,14 @@ export const enum IpcEvents {
     FETCH_GITHUB_THEME = "RedTigerFetchGithubTheme",
     RESOLVE_GITHUB_THEME_CSS = "RedTigerResolveGithubThemeCss",
 
+    GET_SAFE_MODE = "RedTigerGetSafeMode",
+    SET_SAFE_MODE = "RedTigerSetSafeMode",
+
+    FETCH_PLUGIN_CATALOG = "RedTigerFetchPluginCatalog",
+    INSTALL_EXTERNAL_PLUGIN = "RedTigerInstallExternalPlugin",
+    LIST_EXTERNAL_PLUGINS = "RedTigerListExternalPlugins",
+    READ_EXTERNAL_PLUGIN = "RedTigerReadExternalPlugin",
+    REMOVE_EXTERNAL_PLUGIN = "RedTigerRemoveExternalPlugin",
+
     SUPPORTS_WINDOWS_MATERIAL = "RedTigerSupportsWindowsMaterial",
 }

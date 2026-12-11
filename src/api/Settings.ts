@@ -47,6 +47,8 @@ export interface Settings {
     themeLinks: string[];
     shopFavorites: string[];
     shopRepos: string[];
+    pluginShopFavorites: string[];
+    externalPlugins: Record<string, boolean>;
     frameless: boolean;
     transparent: boolean;
     winCtrlQ: boolean;
@@ -102,6 +104,8 @@ const DefaultSettings: Settings = {
     themeLinks: [],
     shopFavorites: [],
     shopRepos: [],
+    pluginShopFavorites: [],
+    externalPlugins: {},
     eagerPatches: false, // Eagerly patching no longer works due to module factories with the same id being able to have different sources now.
     enabledThemes: [],
     enableReactDevtools: false,

@@ -1,0 +1,76 @@
+.vc-plugin-store-root {
+    display: flex;
+    flex-direction: column;
+}
+
+.vc-plugin-store-hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--background-modifier-hover), var(--background-secondary));
+}
+
+.vc-plugin-store-title {
+    margin: 0;
+    color: var(--header-primary);
+}
+
+.vc-plugin-store-subtitle {
+    margin: 4px 0 0 !important;
+    color: var(--text-muted);
+    font-size: 0.8125rem !important;
+}
+
+.vc-plugin-store-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.vc-plugin-store-error {
+    margin-top: 10px !important;
+    color: var(--text-warning, #f0b232);
+    font-size: 0.8125rem !important;
+}
+
+.vc-plugin-store-installed {
+    margin-top: 8px;
+}
+
+.vc-plugin-store-installed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.vc-plugin-store-installed-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--card-background-default);
+}
+
+.vc-plugin-store-installed-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    color: var(--text-normal);
+}
+
+.vc-plugin-store-installed-meta {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

@@ -20,6 +20,8 @@ import "./updater";
 import "./ipcPlugins";
 import "./settings";
 import "./shop";
+import "./safeMode";
+import "./plugins";
 
 import { debounce } from "@shared/debounce";
 import { IpcEvents } from "@shared/IpcEvents";

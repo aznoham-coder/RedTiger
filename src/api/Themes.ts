@@ -19,6 +19,7 @@
 import { Settings, SettingsStore } from "@api/Settings";
 import { createAndAppendStyle } from "@utils/css";
 import { isNonNullish } from "@utils/guards";
+import { isSafeMode } from "@utils/safeMode";
 import { ThemeStore } from "@redtiger/discord-types";
 import { PopoutWindowStore } from "@webpack/common";
 
@@ -30,6 +31,10 @@ let themesStyle: HTMLStyleElement;
 const themeChangeListeners = new Set<() => void>();
 
 async function toggle(isEnabled: boolean) {
+    if (isSafeMode) {
+        isEnabled = false;
+    }
+
     if (!style) {
         if (isEnabled) {
             style = createAndAppendStyle("redtiger-custom-css", userStyleRootNode);
@@ -49,6 +54,8 @@ async function toggle(isEnabled: boolean) {
 let previousThemeBlobObjectURLs = [] as string[];
 
 async function initThemes() {
+    if (isSafeMode) return;
+
     themesStyle ??= createAndAppendStyle("redtiger-themes", userStyleRootNode);
 
     const { themeLinks, enabledThemes } = Settings;
@@ -115,7 +122,7 @@ function updatePopoutWindows() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    if (IS_USERSCRIPT) return;
+    if (IS_USERSCRIPT || isSafeMode) return;
 
     initThemes();
 
@@ -138,7 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
 }, { once: true });
 
 export function initQuickCssThemeStore(themeStore: ThemeStore) {
-    if (IS_USERSCRIPT) return;
+    if (IS_USERSCRIPT || isSafeMode) return;
 
     initThemes();
 

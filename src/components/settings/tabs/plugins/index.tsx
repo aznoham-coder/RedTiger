@@ -37,13 +37,16 @@ import { classes } from "@utils/misc";
 import { PluginTarget } from "@utils/pluginTargets";
 import { promptToRestart } from "@utils/promptToRestart";
 import { useAwaiter, useCleanupEffect } from "@utils/react";
+import { isSafeMode, setSafeMode } from "@utils/safeMode";
 import { PluginTag, PluginTags } from "@utils/types";
 import { lodash, React, SearchableSelect, Select, TextInput, Tooltip, useMemo, useRef, useState } from "@webpack/common";
 import { JSX } from "react";
 
 import Plugins, { ExcludedPlugins, PluginMeta } from "~plugins";
 
+import { relaunch } from "@utils/native";
 import { PluginCard } from "./PluginCard";
+import { PluginStore } from "./PluginStore";
 import { UIElementsButton } from "./UIElements";
 
 export const cl = classNameFactory("vc-plugins-");
@@ -71,6 +74,27 @@ function ReloadRequiredCard({ required }: { required: boolean; }) {
                         <Paragraph>Plugins with a cog wheel have settings you can modify!</Paragraph>
                     </>
                 )}
+        </Card>
+    );
+}
+
+function SafeModeBanner() {
+    return (
+        <Card variant="warning" className={cl("info-card")}>
+            <Heading tag="h4">Mode sans échec actif</Heading>
+            <Paragraph className={cl("dep-text")}>
+                Les thèmes, le QuickCSS et les plugins sont désactivés pour te permettre de récupérer un Discord stable.
+                Désactive le mode sans échec puis redémarre Discord pour les réactiver.
+            </Paragraph>
+            <Button
+                onClick={async () => {
+                    await setSafeMode(false);
+                    relaunch();
+                }}
+                className={cl("restart-button")}
+            >
+                Désactiver et redémarrer
+            </Button>
         </Card>
     );
 }
@@ -123,6 +147,7 @@ function PluginSettings() {
     const settings = useSettings();
     const changeRef = useRef<ChangeList<string>>(null);
     const changes = changeRef.current ??= new ChangeList<string>();
+    const [view, setView] = useState<"mine" | "store">("mine");
 
     useCleanupEffect(() => {
         if (changes.hasChanges)
@@ -290,8 +315,43 @@ function PluginSettings() {
         }
     }
 
+    const viewSwitcher = (
+        <div className={cl("view-switch")} role="tablist" aria-label="Affichage des plugins">
+            <button
+                type="button"
+                role="tab"
+                aria-selected={view === "mine"}
+                className={cl("view-button", view === "mine" && "view-button-active")}
+                onClick={() => setView("mine")}
+            >
+                Mes plugins
+            </button>
+            <button
+                type="button"
+                role="tab"
+                aria-selected={view === "store"}
+                className={cl("view-button", view === "store" && "view-button-active")}
+                onClick={() => setView("store")}
+            >
+                Boutique BetterDiscord
+            </button>
+        </div>
+    );
+
+    if (view === "store") {
+        return (
+            <SettingsTab>
+                {viewSwitcher}
+                {isSafeMode && <SafeModeBanner />}
+                <PluginStore />
+            </SettingsTab>
+        );
+    }
+
     return (
         <SettingsTab>
+            {viewSwitcher}
+            {isSafeMode && <SafeModeBanner />}
             <ReloadRequiredCard required={changes.hasChanges} />
 
             <UIElementsButton />

@@ -85,6 +85,19 @@ window.RedTigerNative = {
         resolveGithubCss: async () => ({ branch: "main" })
     },
 
+    pluginShop: {
+        fetchCatalog: async () => ({ generatedAt: new Date().toISOString(), source: "web", count: 0, plugins: [] }),
+        install: async () => ({ ok: false, error: "Les plugins BetterDiscord ne sont pas disponibles sur le Web." }),
+        listInstalled: async () => [],
+        readInstalled: async () => null,
+        removeInstalled: async () => false
+    },
+
+    safeMode: {
+        get: () => false,
+        set: async () => false
+    },
+
     quickCss: {
         get: () => DataStore.get("RedTigerQuickCss").then(s => s ?? ""),
         set: async (css: string) => {

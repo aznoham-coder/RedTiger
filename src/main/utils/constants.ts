@@ -26,6 +26,13 @@ export const DATA_DIR = process.env.REDTIGER_USER_DATA_DIR ?? (
 );
 export const SETTINGS_DIR = join(DATA_DIR, "settings");
 export const THEMES_DIR = join(DATA_DIR, "themes");
+export const PLUGINS_DIR = join(DATA_DIR, "plugins");
+/**
+ * Presence of this file means Discord must start without any RedTiger theme or
+ * plugin. It is written by the installer GUI (or from Discord itself) so a broken
+ * addon can always be recovered, even when the renderer cannot boot its settings.
+ */
+export const SAFE_MODE_FILE = join(DATA_DIR, "SAFE_MODE");
 export const QUICK_CSS_PATH = join(SETTINGS_DIR, "quickCss.css");
 export const SETTINGS_FILE = join(SETTINGS_DIR, "settings.json");
 export const NATIVE_SETTINGS_FILE = join(SETTINGS_DIR, "native-settings.json");

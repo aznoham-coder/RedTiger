@@ -11,6 +11,7 @@ L'interface Vencord a été remplacée par le petit popup demandé :
 - choix de la branche Discord : `auto`, `stable`, `ptb`, `canary` ;
 - champ d'emplacement personnalisé optionnel ;
 - bouton **Installer** ;
+- case **Mode sans échec** pour démarrer Discord sans aucun thème ni plugin ;
 - boutons secondaires : Réparer, Désinstaller, OpenAsar, Retirer OpenAsar, Aide, Ouvrir Discord.
 
 Ferme Discord avant une installation ou une réparation, puis relance Discord.
@@ -20,6 +21,14 @@ L'EXE est autonome : le CLI et les fichiers de build sont intégrés en ressourc
 ## Boutique de thèmes
 
 Une catégorie **Boutique** est disponible dans les paramètres RedTiger : elle rassemble le catalogue de [betterdiscord.app](https://betterdiscord.app/themes) et une sélection de thèmes Discord trouvés sur GitHub. Recherche, filtres par tags, tri, étoiles/forks GitHub, favoris, aperçus en grand et installation/suppression en un clic. Le rafraîchissement interroge betterdiscord.app et la recherche GitHub en direct pour faire apparaître les thèmes publiés depuis le dernier snapshot ; un dépôt GitHub peut aussi être ajouté à la main (`owner/repo`) s'il n'est pas encore indexé. Voir [`src/components/settings/tabs/shop/README.md`](src/components/settings/tabs/shop/README.md).
+
+## Boutique de plugins
+
+La page **Plugins** propose une bascule entre tes plugins RedTiger et une boutique calquée sur [betterdiscord.app/plugins](https://betterdiscord.app/plugins) : vignettes et aperçus en grand, recherche, tri, filtres par tags, favoris et installation en un clic. Le catalogue est récupéré en direct (avec un snapshot local de secours), et les plugins BetterDiscord téléchargés sont chargés via une couche de compatibilité `BdApi` expérimentale. En cas de plugin récalcitrant, active le mode sans échec puis désactive ou supprime le plugin fautif.
+
+## Mode sans échec
+
+La case **Mode sans échec** de l'installateur (ou la bannière affichée en haut de Discord) laisse les thèmes et plugins installés mais empêche leur chargement au démarrage. C'est le moyen de récupérer un Discord qui plante à cause d'un thème, d'un QuickCSS ou d'un plugin : active le mode sans échec, relance Discord, puis désactive ou supprime le composant fautif. La bannière propose **Désactiver et redémarrer** pour revenir à la personnalisation normale.
 
 ## Mises à jour
 
