@@ -54,5 +54,9 @@ export const enum IpcEvents {
     RENDERER_CSS_UPDATE = "RedTigerRendererCssUpdate",
     PRELOAD_GET_RENDERER_JS = "RedTigerPreloadGetRendererJs",
 
+    FETCH_SHOP_CATALOGS = "RedTigerFetchShopCatalogs",
+    FETCH_GITHUB_THEME = "RedTigerFetchGithubTheme",
+    RESOLVE_GITHUB_THEME_CSS = "RedTigerResolveGithubThemeCss",
+
     SUPPORTS_WINDOWS_MATERIAL = "RedTigerSupportsWindowsMaterial",
 }

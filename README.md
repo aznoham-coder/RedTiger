@@ -18,7 +18,7 @@ L'EXE est autonome : le CLI et les fichiers de build sont intégrés en ressourc
 
 ## Boutique de thèmes
 
-Une catégorie **Boutique** est disponible dans les paramètres RedTiger : elle rassemble le catalogue de [betterdiscord.app](https://betterdiscord.app/themes) et une sélection de thèmes Discord trouvés sur GitHub. Recherche, filtres par tags, tri, étoiles/forks GitHub, favoris, aperçus en grand et installation/suppression en un clic. Voir [`src/components/settings/tabs/shop/README.md`](src/components/settings/tabs/shop/README.md).
+Une catégorie **Boutique** est disponible dans les paramètres RedTiger : elle rassemble le catalogue de [betterdiscord.app](https://betterdiscord.app/themes) et une sélection de thèmes Discord trouvés sur GitHub. Recherche, filtres par tags, tri, étoiles/forks GitHub, favoris, aperçus en grand et installation/suppression en un clic. Le rafraîchissement interroge betterdiscord.app et la recherche GitHub en direct pour faire apparaître les thèmes publiés depuis le dernier snapshot ; un dépôt GitHub peut aussi être ajouté à la main (`owner/repo`) s'il n'est pas encore indexé. Voir [`src/components/settings/tabs/shop/README.md`](src/components/settings/tabs/shop/README.md).
 
 ## Mises à jour
 

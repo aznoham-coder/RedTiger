@@ -416,6 +416,10 @@
     flex-wrap: wrap;
 }
 
+.vc-shop-manual-row + .vc-shop-manual-row {
+    margin-top: 10px;
+}
+
 .vc-shop-manual-input {
     flex: 1 1 260px;
 }

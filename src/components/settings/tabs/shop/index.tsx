@@ -24,8 +24,9 @@ import { Link } from "@components/Link";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
+import type { LiveGithubTheme, LiveShopCatalogs } from "@shared/shop";
 import { classNameFactory } from "@utils/css";
-import { ReactDOM, Select, showToast, TextInput, useEffect, useMemo, useState } from "@webpack/common";
+import { ReactDOM, Select, showToast, TextInput, useEffect, useMemo, useRef, useState } from "@webpack/common";
 
 // Both catalogues are bundled so the shop keeps working without a network connection.
 // The refresh button fetches newer versions from the repository when available.
@@ -75,20 +76,20 @@ interface GithubTheme {
     author: string;
     repository: string;
     pageUrl: string;
-    installUrl: string;
+    installUrl?: string;
     cssPath: string;
     branch: string;
     stars: number;
     forks: number;
     watchers: number;
     issues: number;
-    language: string;
-    license: string;
+    language?: string;
+    license?: string;
     tags: string[];
     thumbnail?: string;
     images?: string[];
     createdAt: number;
-    updatedAt: number;
+    updatedAt?: number;
     archived: boolean;
 }
 
@@ -128,6 +129,8 @@ interface ShopTheme {
     issues?: number;
     createdAt: number;
     updatedAt?: number;
+    repository?: string;
+    branch?: string;
 }
 
 type SortKey = "popular" | "likes" | "name" | "recent";
@@ -262,7 +265,9 @@ function fromGithub(theme: GithubTheme): ShopTheme {
         watchers: theme.watchers ?? 0,
         issues: theme.issues ?? 0,
         createdAt: theme.createdAt,
-        updatedAt: theme.updatedAt
+        updatedAt: theme.updatedAt,
+        repository: theme.repository,
+        branch: theme.branch
     };
 }
 
@@ -284,19 +289,87 @@ function themeTimestamp(theme: ShopTheme) {
     return theme.updatedAt ?? theme.createdAt;
 }
 
+function toGithubTheme(live: LiveGithubTheme | GithubTheme, previous?: GithubTheme): GithubTheme {
+    return {
+        id: live.id,
+        name: live.name,
+        description: live.description,
+        author: live.author,
+        repository: live.repository,
+        pageUrl: live.pageUrl,
+        installUrl: previous?.installUrl ?? live.installUrl,
+        cssPath: previous?.cssPath || live.cssPath || "",
+        branch: live.branch || previous?.branch || "main",
+        stars: live.stars,
+        forks: live.forks,
+        watchers: live.watchers,
+        issues: live.issues,
+        language: live.language ?? previous?.language,
+        license: live.license ?? previous?.license,
+        tags: live.tags?.length ? live.tags : previous?.tags ?? [],
+        thumbnail: previous?.thumbnail ?? live.thumbnail,
+        images: previous?.images?.length ? previous.images : live.images,
+        createdAt: live.createdAt || previous?.createdAt || 0,
+        updatedAt: live.updatedAt || previous?.updatedAt,
+        archived: live.archived
+    };
+}
+
+function mergeGithubCatalog(current: GithubCatalog, liveThemes: Array<LiveGithubTheme | GithubTheme>, generatedAt: number): GithubCatalog {
+    const existing = new Map(current.themes.map(theme => [theme.repository.toLowerCase(), theme]));
+    const merged = new Map(current.themes.map(theme => [theme.repository.toLowerCase(), theme] as const));
+
+    for (const live of liveThemes) {
+        const key = live.repository.toLowerCase();
+        merged.set(key, toGithubTheme(live, existing.get(key)));
+    }
+
+    const themes = [...merged.values()].sort((a, b) => (b.stars ?? 0) - (a.stars ?? 0));
+
+    return {
+        generatedAt: new Date(generatedAt).toISOString(),
+        source: "https://github.com/search?q=discord+theme&type=repositories",
+        count: themes.length,
+        themes
+    };
+}
+
+async function fetchLiveCatalogs(force = false): Promise<LiveShopCatalogs | null> {
+    if (typeof RedTigerNative === "undefined" || !RedTigerNative.shop) return null;
+
+    try {
+        return await RedTigerNative.shop.fetchCatalogs(force);
+    } catch {
+        return null;
+    }
+}
+
+async function fetchGithubTheme(repository: string, branch?: string) {
+    if (typeof RedTigerNative === "undefined" || !RedTigerNative.shop) return null;
+
+    try {
+        return await RedTigerNative.shop.fetchGithubTheme(repository, branch);
+    } catch {
+        return null;
+    }
+}
+
 interface ShopCardProps {
     theme: ShopTheme;
     installed: boolean;
     favorite: boolean;
+    resolving: boolean;
     onInstall: (theme: ShopTheme) => void;
     onUninstall: (theme: ShopTheme) => void;
     onPreview: (theme: ShopTheme) => void;
     onToggleFavorite: (theme: ShopTheme) => void;
 }
 
-function ShopCard({ theme, installed, favorite, onInstall, onUninstall, onPreview, onToggleFavorite }: ShopCardProps) {
+function ShopCard({ theme, installed, favorite, resolving, onInstall, onUninstall, onPreview, onToggleFavorite }: ShopCardProps) {
     const hasImages = theme.images.length > 0;
     const isGithub = theme.kind === "github";
+    const canResolveGithub = isGithub && !!theme.repository;
+    const installDisabled = !installed && !theme.installUrl && !canResolveGithub;
 
     return (
         <article className={cl("card", installed && "card-installed")}>
@@ -410,13 +483,15 @@ function ShopCard({ theme, installed, favorite, onInstall, onUninstall, onPrevie
                     <Button
                         size="small"
                         variant={installed ? "dangerSecondary" : "primary"}
-                        disabled={!installed && !theme.installUrl}
-                        title={!installed && !theme.installUrl
+                        disabled={installDisabled || resolving}
+                        title={installDisabled
                             ? "Aucun fichier CSS installable n'a été trouvé dans ce dépôt."
-                            : undefined}
+                            : canResolveGithub && !theme.installUrl
+                                ? "RedTiger va chercher le fichier CSS du dépôt puis l'installer."
+                                : undefined}
                         onClick={() => installed ? onUninstall(theme) : onInstall(theme)}
                     >
-                        {installed ? "Supprimer" : theme.installUrl ? "Installer" : "Indisponible"}
+                        {installed ? "Supprimer" : resolving ? "Recherche…" : theme.installUrl || canResolveGithub ? "Installer" : "Indisponible"}
                     </Button>
                     {hasImages && (
                         <Button size="small" variant="secondary" onClick={() => onPreview(theme)}>
@@ -441,6 +516,7 @@ interface LightboxProps {
     index: number;
     installed: boolean;
     favorite: boolean;
+    resolving: boolean;
     onIndex: (index: number) => void;
     onClose: () => void;
     onInstall: (theme: ShopTheme) => void;
@@ -448,7 +524,7 @@ interface LightboxProps {
     onToggleFavorite: (theme: ShopTheme) => void;
 }
 
-function Lightbox({ theme, index, installed, favorite, onIndex, onClose, onInstall, onUninstall, onToggleFavorite }: LightboxProps) {
+function Lightbox({ theme, index, installed, favorite, resolving, onIndex, onClose, onInstall, onUninstall, onToggleFavorite }: LightboxProps) {
     const { images } = theme;
     const total = images.length;
 
@@ -583,14 +659,15 @@ function Lightbox({ theme, index, installed, favorite, onIndex, onClose, onInsta
                         {total > 1 ? "← → pour naviguer · Échap pour fermer" : "Échap pour fermer"}
                     </span>
                     <div className={cl("lightbox-actions")}>
-                        {theme.installUrl
+                        {(theme.installUrl || ((theme.kind === "github") && theme.repository))
                             ? (
                                 <Button
                                     size="small"
                                     variant={installed ? "dangerSecondary" : "primary"}
+                                    disabled={resolving}
                                     onClick={() => installed ? onUninstall(theme) : onInstall(theme)}
                                 >
-                                    {installed ? "Supprimer" : "Installer"}
+                                    {installed ? "Supprimer" : resolving ? "Recherche…" : "Installer"}
                                 </Button>
                             )
                             : (
@@ -609,8 +686,11 @@ function Lightbox({ theme, index, installed, favorite, onIndex, onClose, onInsta
     );
 }
 
+const LIVE_REFRESH_INTERVAL = 60 * 60 * 1000;
+let lastLiveRefreshAt = 0;
+
 function ShopTab() {
-    const settings = useSettings(["themeLinks", "shopFavorites"]);
+    const settings = useSettings(["themeLinks", "shopFavorites", "shopRepos"]);
 
     const [catalog, setCatalog] = useState<CatalogState>(LOCAL_CATALOG);
     const [source, setSource] = useState<"all" | ThemeSource>("all");
@@ -620,9 +700,44 @@ function ShopTab() {
     const [onlyInstalled, setOnlyInstalled] = useState(false);
     const [onlyFavorites, setOnlyFavorites] = useState(false);
     const [manualUrl, setManualUrl] = useState("");
+    const [manualRepo, setManualRepo] = useState("");
+    const [addingRepo, setAddingRepo] = useState(false);
+    const [resolvingKey, setResolvingKey] = useState<string | null>(null);
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [preview, setPreview] = useState<{ theme: ShopTheme; index: number; } | null>(null);
+    const loadedRepos = useRef(new Set<string>());
+
+    useEffect(() => {
+        if (Date.now() - lastLiveRefreshAt < LIVE_REFRESH_INTERVAL) return;
+
+        lastLiveRefreshAt = Date.now();
+        void refresh(true);
+    }, []);
+
+    useEffect(() => {
+        const repositories = (settings.shopRepos ?? []).filter(repository => !loadedRepos.current.has(repository.toLowerCase()));
+        if (repositories.length === 0) return;
+
+        for (const repository of repositories) {
+            loadedRepos.current.add(repository.toLowerCase());
+        }
+
+        void (async () => {
+            const themes: LiveGithubTheme[] = [];
+            for (const repository of repositories) {
+                const details = await fetchGithubTheme(repository);
+                if (details?.theme) themes.push(details.theme);
+            }
+
+            if (themes.length > 0) {
+                setCatalog(current => ({
+                    ...current,
+                    github: mergeGithubCatalog(current.github, themes, Date.now())
+                }));
+            }
+        })();
+    }, [settings.shopRepos]);
 
     const installedLinks = new Set(settings.themeLinks.map(normalizeLink));
     const favoriteKeys = new Set(settings.shopFavorites ?? []);
@@ -712,15 +827,67 @@ function ShopTab() {
         });
     }
 
-    function install(theme: ShopTheme) {
-        if (!theme.installUrl) {
+    function updateGithubTheme(repository: string, patch: Partial<GithubTheme>) {
+        setCatalog(current => ({
+            ...current,
+            github: {
+                ...current.github,
+                themes: current.github.themes.map(theme =>
+                    theme.repository.toLowerCase() === repository.toLowerCase()
+                        ? { ...theme, ...patch }
+                        : theme
+                )
+            }
+        }));
+    }
+
+    async function install(theme: ShopTheme) {
+        if (isInstalled(theme)) return;
+
+        let installUrl = theme.installUrl;
+
+        if (!installUrl && theme.kind === "github" && theme.repository) {
+            if (resolvingKey) return;
+
+            setResolvingKey(theme.key);
+            try {
+                const resolved = typeof RedTigerNative === "undefined" || !RedTigerNative.shop
+                    ? null
+                    : await RedTigerNative.shop.resolveGithubCss(theme.repository, theme.branch);
+
+                if (!resolved?.installUrl) {
+                    showToast({
+                        text: resolved?.error ?? "Aucun fichier CSS installable n'a été trouvé dans ce dépôt.",
+                        variant: "critical"
+                    });
+                    return;
+                }
+
+                installUrl = resolved.installUrl;
+                updateGithubTheme(theme.repository, {
+                    installUrl,
+                    cssPath: resolved.cssPath ?? "",
+                    branch: resolved.branch ?? theme.branch
+                });
+            } catch {
+                showToast({ text: "Impossible de vérifier ce dépôt pour le moment.", variant: "critical" });
+                return;
+            } finally {
+                setResolvingKey(null);
+            }
+        }
+
+        if (!installUrl) {
             showToast({ text: "Ce dépôt ne fournit aucun fichier CSS installable.", variant: "critical" });
             return;
         }
 
-        if (isInstalled(theme)) return;
+        if (installedLinks.has(normalizeLink(installUrl))) {
+            showToast({ text: "Ce thème est déjà installé.", variant: "critical" });
+            return;
+        }
 
-        settings.themeLinks = [...settings.themeLinks, theme.installUrl];
+        settings.themeLinks = [...settings.themeLinks, installUrl];
         showToast({ text: `« ${theme.name} » a été installé et appliqué.`, variant: "success" });
     }
 
@@ -755,6 +922,57 @@ function ShopTab() {
         showToast({ text: "Thème ajouté et appliqué.", variant: "success" });
     }
 
+    async function addManualRepo() {
+        const raw = manualRepo.trim();
+        if (!raw || addingRepo) return;
+
+        const repository = raw
+            .replace(/^https?:\/\/github\.com\//i, "")
+            .replace(/\.git$/i, "")
+            .replace(/\/+$/, "");
+
+        if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
+            showToast({ text: "Format attendu : owner/repo ou https://github.com/owner/repo.", variant: "critical" });
+            return;
+        }
+
+        setAddingRepo(true);
+        try {
+            const details = await fetchGithubTheme(repository);
+            if (!details?.theme) {
+                showToast({ text: "Dépôt GitHub introuvable ou limite de requêtes atteinte.", variant: "critical" });
+                return;
+            }
+
+            const alreadyInCatalog = catalog.github.themes.some(theme => theme.repository.toLowerCase() === repository.toLowerCase());
+
+            setCatalog(current => ({
+                ...current,
+                github: mergeGithubCatalog(current.github, [details.theme], Date.now())
+            }));
+
+            const currentRepos = settings.shopRepos ?? [];
+            if (!currentRepos.some(value => value.toLowerCase() === repository.toLowerCase())) {
+                settings.shopRepos = [...currentRepos, repository];
+            }
+            loadedRepos.current.add(repository.toLowerCase());
+
+            setManualRepo("");
+            setSource("github");
+
+            showToast({
+                text: alreadyInCatalog
+                    ? `« ${details.theme.name} » est déjà dans la boutique.`
+                    : details.theme.installUrl
+                        ? `« ${details.theme.name} » a été ajouté à la boutique.`
+                        : `« ${details.theme.name} » a été ajouté, mais aucun fichier CSS n'a été trouvé.`,
+                variant: details.theme.installUrl ? "success" : "critical"
+            });
+        } finally {
+            setAddingRepo(false);
+        }
+    }
+
     async function fetchCatalog<T>(urls: string[], validate: (value: unknown) => value is T): Promise<T | null> {
         for (const url of urls) {
             try {
@@ -771,36 +989,59 @@ function ShopTab() {
         return null;
     }
 
-    async function refresh() {
+    async function refresh(silent = false) {
         if (refreshing) return;
 
         setRefreshing(true);
-        setError(null);
+        if (!silent) setError(null);
 
-        const [betterdiscord, github] = await Promise.all([
-            fetchCatalog(BETTERDISCORD_CATALOG_URLS, isBetterDiscordCatalog),
-            fetchCatalog(GITHUB_CATALOG_URLS, isGithubCatalog)
-        ]);
+        const live = await fetchLiveCatalogs(!silent);
+        const errors: string[] = [...(live?.errors ?? [])];
+
+        let betterdiscord = live?.betterdiscord ?? null;
+        let githubThemes: Array<LiveGithubTheme | GithubTheme> | null = live?.github ?? null;
+        let githubGeneratedAt = live?.fetchedAt ?? Date.now();
+
+        if (!betterdiscord) {
+            betterdiscord = await fetchCatalog(BETTERDISCORD_CATALOG_URLS, isBetterDiscordCatalog);
+        }
+
+        if (!githubThemes || githubThemes.length === 0) {
+            const fallback = await fetchCatalog(GITHUB_CATALOG_URLS, isGithubCatalog);
+            if (fallback) {
+                githubThemes = fallback.themes;
+                githubGeneratedAt = Date.parse(fallback.generatedAt) || Date.now();
+            }
+        }
 
         setRefreshing(false);
 
-        if (!betterdiscord && !github) {
-            setError("Impossible de joindre les catalogues en ligne.");
-            showToast({ text: "Impossible de rafraîchir les catalogues. Vérifie ta connexion.", variant: "critical" });
+        if (!betterdiscord && (!githubThemes || githubThemes.length === 0)) {
+            setError(errors.join(" · ") || "Impossible de joindre les catalogues en ligne.");
+            if (!silent) {
+                showToast({ text: "Impossible de rafraîchir les catalogues. Vérifie ta connexion.", variant: "critical" });
+            }
             return;
         }
 
         setCatalog(current => ({
             betterdiscord: betterdiscord ?? current.betterdiscord,
-            github: github ?? current.github
+            github: githubThemes && githubThemes.length > 0
+                ? mergeGithubCatalog(current.github, githubThemes, githubGeneratedAt)
+                : current.github
         }));
 
-        const parts = [
-            betterdiscord && `${betterdiscord.themes.length} BetterDiscord`,
-            github && `${github.themes.length} GitHub`
-        ].filter(Boolean);
+        lastLiveRefreshAt = Date.now();
+        if (!silent) setError(errors.length > 0 ? errors.join(" · ") : null);
 
-        showToast({ text: `Catalogues mis à jour : ${parts.join(" et ")} thèmes.`, variant: "success" });
+        if (!silent) {
+            const parts = [
+                betterdiscord && `${betterdiscord.themes.length} BetterDiscord`,
+                githubThemes && githubThemes.length > 0 && `${githubThemes.length} GitHub`
+            ].filter(Boolean);
+
+            showToast({ text: `Catalogues mis à jour : ${parts.join(" et ")} thèmes.`, variant: "success" });
+        }
     }
 
     function changeSource(nextSource: "all" | ThemeSource) {
@@ -908,7 +1149,7 @@ function ShopTab() {
                         isSelected={value => value === sort}
                         serialize={value => String(value)}
                     />
-                    <Button size="small" variant="secondary" disabled={refreshing} onClick={refresh}>
+                    <Button size="small" variant="secondary" disabled={refreshing} onClick={() => refresh()}>
                         {refreshing ? "Rafraîchissement…" : "Rafraîchir"}
                     </Button>
                 </div>
@@ -991,6 +1232,7 @@ function ShopTab() {
                                     theme={theme}
                                     installed={isInstalled(theme)}
                                     favorite={isFavorite(theme)}
+                                    resolving={resolvingKey === theme.key}
                                     onInstall={install}
                                     onUninstall={uninstall}
                                     onPreview={openPreview}
@@ -1019,6 +1261,28 @@ function ShopTab() {
                         />
                         <Button size="small" disabled={!manualUrl.trim()} onClick={addManual}>Ajouter</Button>
                     </div>
+
+                    <Heading className={Margins.bottom8}>Ajouter un dépôt GitHub</Heading>
+                    <Paragraph className={Margins.bottom8}>
+                        Tu viens de publier un thème sur GitHub ? Ajoute son dépôt pour qu'il apparaisse dans la boutique,
+                        même s'il n'est pas encore indexé par la recherche GitHub.
+                    </Paragraph>
+                    <div className={cl("manual-row")}>
+                        <TextInput
+                            className={cl("manual-input")}
+                            type="text"
+                            value={manualRepo}
+                            onChange={setManualRepo}
+                            placeholder="owner/repo ou https://github.com/owner/repo"
+                            spellCheck={false}
+                            onKeyDown={event => {
+                                if (event.key === "Enter") void addManualRepo();
+                            }}
+                        />
+                        <Button size="small" disabled={!manualRepo.trim() || addingRepo} onClick={() => void addManualRepo()}>
+                            {addingRepo ? "Ajout…" : "Ajouter le dépôt"}
+                        </Button>
+                    </div>
                 </Card>
             </Flex>
 
@@ -1028,6 +1292,7 @@ function ShopTab() {
                     index={Math.min(preview.index, preview.theme.images.length - 1)}
                     installed={isInstalled(preview.theme)}
                     favorite={isFavorite(preview.theme)}
+                    resolving={resolvingKey === preview.theme.key}
                     onIndex={index => setPreview(current => current && { ...current, index })}
                     onClose={() => setPreview(null)}
                     onInstall={install}

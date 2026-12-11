@@ -79,6 +79,12 @@ window.RedTigerNative = {
         rebuild: async () => ({ ok: true, value: true }),
     },
 
+    shop: {
+        fetchCatalogs: async () => ({ betterdiscord: null, github: null, fetchedAt: Date.now(), errors: [] }),
+        fetchGithubTheme: async () => null,
+        resolveGithubCss: async () => ({ branch: "main" })
+    },
+
     quickCss: {
         get: () => DataStore.get("RedTigerQuickCss").then(s => s ?? ""),
         set: async (css: string) => {

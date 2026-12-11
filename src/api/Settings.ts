@@ -46,6 +46,7 @@ export interface Settings {
     enableReactDevtools: boolean;
     themeLinks: string[];
     shopFavorites: string[];
+    shopRepos: string[];
     frameless: boolean;
     transparent: boolean;
     winCtrlQ: boolean;
@@ -100,6 +101,7 @@ const DefaultSettings: Settings = {
     useQuickCss: true,
     themeLinks: [],
     shopFavorites: [],
+    shopRepos: [],
     eagerPatches: false, // Eagerly patching no longer works due to module factories with the same id being able to have different sources now.
     enabledThemes: [],
     enableReactDevtools: false,

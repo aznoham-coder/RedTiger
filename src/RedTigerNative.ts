@@ -9,6 +9,7 @@ import type { CspRequestResult } from "@main/csp/manager";
 import type { PluginIpcMappings } from "@main/ipcPlugins";
 import type { UserThemeHeader } from "@main/themes";
 import { IpcEvents } from "@shared/IpcEvents";
+import type { GithubThemeDetails, GithubThemeResolution, LiveShopCatalogs } from "@shared/shop";
 import type { IpcRes } from "@utils/types";
 import { ipcRenderer } from "electron/renderer";
 
@@ -50,6 +51,14 @@ export default {
         update: () => invoke<IpcRes<boolean>>(IpcEvents.UPDATE),
         rebuild: () => invoke<IpcRes<boolean>>(IpcEvents.BUILD),
         getRepo: () => invoke<IpcRes<string>>(IpcEvents.GET_REPO),
+    },
+
+    shop: {
+        fetchCatalogs: (force?: boolean) => invoke<LiveShopCatalogs>(IpcEvents.FETCH_SHOP_CATALOGS, force),
+        fetchGithubTheme: (repository: string, branch?: string) =>
+            invoke<GithubThemeDetails | null>(IpcEvents.FETCH_GITHUB_THEME, repository, branch),
+        resolveGithubCss: (repository: string, branch?: string) =>
+            invoke<GithubThemeResolution>(IpcEvents.RESOLVE_GITHUB_THEME_CSS, repository, branch)
     },
 
     settings: {
