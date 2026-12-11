@@ -1,4 +1,5 @@
-<img width="1395" height="846" alt="Capture d&#39;écran 2026-11-28 180700" src="https://github.com/user-attachments/assets/f84ee6ea-c0ae-449e-b919-e65aa840ff75" />
+<img width="1395" height="794" alt="image" src="https://github.com/user-attachments/assets/1594643c-0123-446f-a059-dc418b20c4fe" />
+
 
 # RedTiger
 
