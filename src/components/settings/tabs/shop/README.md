@@ -18,6 +18,7 @@ Chaque thème peut être installé ou supprimé en un clic.
 - **Tri** : populaires (téléchargements ou étoiles), likes/forks, nom (A → Z), récents/mis à jour.
 - **Aperçus visuels** : miniature sur chaque carte, galerie plein écran au clic avec navigation clavier (← →), miniatures et fermeture par `Échap` ou clic extérieur.
 - **Installer / Supprimer** en un clic, avec badge « Installé » et compteur global.
+- **Favoris** : clique sur l'étoile d'une carte (ou dans l'aperçu) pour enregistrer un thème, puis active le filtre **Favoris** pour le retrouver et l'installer plus tard. Les favoris sont conservés dans `Settings.shopFavorites`.
 - **Filtre « Installés uniquement »** pour retrouver rapidement ce qui est actif.
 - **Rafraîchir** : recharge les deux catalogues depuis le dépôt GitHub (les catalogues embarqués restent disponibles hors ligne).
 - **Ajout manuel** d'un lien direct vers un fichier `.css`.

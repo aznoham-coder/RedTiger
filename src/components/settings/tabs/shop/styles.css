@@ -81,6 +81,15 @@
     border-style: dashed;
 }
 
+.vc-shop-chip-favorites {
+    gap: 5px;
+
+    svg {
+        flex: 0 0 auto;
+        color: var(--yellow-300, #f0b232);
+    }
+}
+
 .vc-shop-chip-count {
     padding: 0 5px;
     border-radius: 999px;
@@ -284,6 +293,46 @@
     white-space: nowrap;
 }
 
+.vc-shop-title-side {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+}
+
+.vc-shop-fav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+
+    &:hover {
+        background: var(--background-modifier-hover);
+        color: var(--yellow-300, #f0b232);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--brand-500);
+        outline-offset: 2px;
+    }
+}
+
+.vc-shop-fav-active {
+    color: var(--yellow-300, #f0b232);
+
+    &:hover {
+        color: var(--yellow-300, #f0b232);
+    }
+}
+
 .vc-shop-version {
     flex-shrink: 0;
     color: var(--text-muted);
@@ -421,6 +470,46 @@
     margin-top: 2px;
     color: var(--text-muted);
     font-size: 0.8125rem;
+}
+
+.vc-shop-lightbox-head-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.vc-shop-lightbox-fav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--background-modifier-hover);
+    color: var(--text-normal);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+        background: var(--background-modifier-active);
+        color: var(--yellow-300, #f0b232);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--brand-500);
+        outline-offset: 2px;
+    }
+}
+
+.vc-shop-lightbox-fav-active {
+    color: var(--yellow-300, #f0b232);
+
+    &:hover {
+        color: var(--yellow-300, #f0b232);
+    }
 }
 
 .vc-shop-lightbox-close {

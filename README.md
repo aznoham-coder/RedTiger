@@ -18,4 +18,9 @@ L'EXE est autonome : le CLI et les fichiers de build sont intégrés en ressourc
 
 ## Boutique de thèmes
 
-Une catégorie **Boutique** est disponible dans les paramètres RedTiger : elle rassemble le catalogue de [betterdiscord.app](https://betterdiscord.app/themes) et une sélection de thèmes Discord trouvés sur GitHub. Recherche, filtres par tags, tri, étoiles/forks GitHub, aperçus en grand et installation/suppression en un clic. Voir [`src/components/settings/tabs/shop/README.md`](src/components/settings/tabs/shop/README.md).
+Une catégorie **Boutique** est disponible dans les paramètres RedTiger : elle rassemble le catalogue de [betterdiscord.app](https://betterdiscord.app/themes) et une sélection de thèmes Discord trouvés sur GitHub. Recherche, filtres par tags, tri, étoiles/forks GitHub, favoris, aperçus en grand et installation/suppression en un clic. Voir [`src/components/settings/tabs/shop/README.md`](src/components/settings/tabs/shop/README.md).
+
+## Mises à jour
+
+L'updater intégré télécharge les fichiers de la dernière release GitHub et les applique au redémarrage. Depuis la v1.15.22, il compare le hash de la release au hash réellement installé (et non plus seulement à celui compilé dans le processus en cours) : une mise à jour appliquée n'est donc plus proposée en boucle. Si une mise à jour vient d'être téléchargée, quitte complètement Discord (y compris l'icône dans la zone de notification) puis relance-le.
+

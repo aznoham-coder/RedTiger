@@ -17,7 +17,8 @@ import {
     GithubIcon,
     PaintbrushIcon,
     SearchIcon,
-    StarFilled
+    StarFilled,
+    StarOutlined
 } from "@components/Icons";
 import { Link } from "@components/Link";
 import { Margins } from "@components/margins";
@@ -286,12 +287,14 @@ function themeTimestamp(theme: ShopTheme) {
 interface ShopCardProps {
     theme: ShopTheme;
     installed: boolean;
+    favorite: boolean;
     onInstall: (theme: ShopTheme) => void;
     onUninstall: (theme: ShopTheme) => void;
     onPreview: (theme: ShopTheme) => void;
+    onToggleFavorite: (theme: ShopTheme) => void;
 }
 
-function ShopCard({ theme, installed, onInstall, onUninstall, onPreview }: ShopCardProps) {
+function ShopCard({ theme, installed, favorite, onInstall, onUninstall, onPreview, onToggleFavorite }: ShopCardProps) {
     const hasImages = theme.images.length > 0;
     const isGithub = theme.kind === "github";
 
@@ -350,9 +353,21 @@ function ShopCard({ theme, installed, onInstall, onUninstall, onPreview }: ShopC
             <div className={cl("body")}>
                 <div className={cl("title-row")}>
                     <Heading tag="h3" className={cl("title")}>{theme.name}</Heading>
-                    {isGithub
-                        ? theme.language && <span className={cl("version")}>{theme.language}</span>
-                        : theme.version && <span className={cl("version")}>v{theme.version}</span>}
+                    <div className={cl("title-side")}>
+                        <button
+                            type="button"
+                            className={cl("fav", favorite && "fav-active")}
+                            onClick={() => onToggleFavorite(theme)}
+                            aria-label={favorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+                            aria-pressed={favorite}
+                            title={favorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+                        >
+                            {favorite ? <StarFilled width={16} height={16} /> : <StarOutlined width={16} height={16} />}
+                        </button>
+                        {isGithub
+                            ? theme.language && <span className={cl("version")}>{theme.language}</span>
+                            : theme.version && <span className={cl("version")}>v{theme.version}</span>}
+                    </div>
                 </div>
 
                 <div className={cl("author")}>
@@ -425,13 +440,15 @@ interface LightboxProps {
     theme: ShopTheme;
     index: number;
     installed: boolean;
+    favorite: boolean;
     onIndex: (index: number) => void;
     onClose: () => void;
     onInstall: (theme: ShopTheme) => void;
     onUninstall: (theme: ShopTheme) => void;
+    onToggleFavorite: (theme: ShopTheme) => void;
 }
 
-function Lightbox({ theme, index, installed, onIndex, onClose, onInstall, onUninstall }: LightboxProps) {
+function Lightbox({ theme, index, installed, favorite, onIndex, onClose, onInstall, onUninstall, onToggleFavorite }: LightboxProps) {
     const { images } = theme;
     const total = images.length;
 
@@ -485,15 +502,27 @@ function Lightbox({ theme, index, installed, onIndex, onClose, onInstall, onUnin
                             {index + 1} / {total}
                         </div>
                     </div>
-                    <button
-                        type="button"
-                        className={cl("lightbox-close")}
-                        onClick={onClose}
-                        aria-label="Fermer l'aperçu"
-                        title="Fermer (Échap)"
-                    >
-                        ×
-                    </button>
+                    <div className={cl("lightbox-head-actions")}>
+                        <button
+                            type="button"
+                            className={cl("lightbox-fav", favorite && "lightbox-fav-active")}
+                            onClick={() => onToggleFavorite(theme)}
+                            aria-label={favorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+                            aria-pressed={favorite}
+                            title={favorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+                        >
+                            {favorite ? <StarFilled width={20} height={20} /> : <StarOutlined width={20} height={20} />}
+                        </button>
+                        <button
+                            type="button"
+                            className={cl("lightbox-close")}
+                            onClick={onClose}
+                            aria-label="Fermer l'aperçu"
+                            title="Fermer (Échap)"
+                        >
+                            ×
+                        </button>
+                    </div>
                 </div>
 
                 <div className={cl("lightbox-stage")}>
@@ -581,7 +610,7 @@ function Lightbox({ theme, index, installed, onIndex, onClose, onInstall, onUnin
 }
 
 function ShopTab() {
-    const settings = useSettings(["themeLinks"]);
+    const settings = useSettings(["themeLinks", "shopFavorites"]);
 
     const [catalog, setCatalog] = useState<CatalogState>(LOCAL_CATALOG);
     const [source, setSource] = useState<"all" | ThemeSource>("all");
@@ -589,13 +618,16 @@ function ShopTab() {
     const [sort, setSort] = useState<SortKey>("popular");
     const [selectedTags, setSelectedTags] = useState<string[]>([]);
     const [onlyInstalled, setOnlyInstalled] = useState(false);
+    const [onlyFavorites, setOnlyFavorites] = useState(false);
     const [manualUrl, setManualUrl] = useState("");
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [preview, setPreview] = useState<{ theme: ShopTheme; index: number; } | null>(null);
 
     const installedLinks = new Set(settings.themeLinks.map(normalizeLink));
+    const favoriteKeys = new Set(settings.shopFavorites ?? []);
     const installedCount = settings.themeLinks.length;
+    const favoriteCount = favoriteKeys.size;
 
     const allThemes = useMemo(() => [
         ...catalog.betterdiscord.themes.map(fromBetterDiscord),
@@ -632,7 +664,9 @@ function ShopTab() {
 
         const filtered = sourceThemes.filter(theme => {
             const isThemeInstalled = !!theme.installUrl && installedLinks.has(normalizeLink(theme.installUrl));
+            const isFavorite = favoriteKeys.has(theme.key);
             if (onlyInstalled && !isThemeInstalled) return false;
+            if (onlyFavorites && !isFavorite) return false;
             if (selectedTags.length > 0 && !selectedTags.every(tag => theme.tags.includes(tag))) return false;
             if (!needle) return true;
 
@@ -656,10 +690,26 @@ function ShopTab() {
                     return (b.downloads ?? b.stars ?? 0) - (a.downloads ?? a.stars ?? 0);
             }
         });
-    }, [sourceThemes, query, sort, selectedTags, onlyInstalled, source, settings.themeLinks]);
+    }, [sourceThemes, query, sort, selectedTags, onlyInstalled, onlyFavorites, source, settings.themeLinks, settings.shopFavorites]);
 
     function isInstalled(theme: ShopTheme) {
         return !!theme.installUrl && installedLinks.has(normalizeLink(theme.installUrl));
+    }
+
+    function isFavorite(theme: ShopTheme) {
+        return favoriteKeys.has(theme.key);
+    }
+
+    function toggleFavorite(theme: ShopTheme) {
+        const current = settings.shopFavorites ?? [];
+        const exists = current.includes(theme.key);
+        settings.shopFavorites = exists
+            ? current.filter(key => key !== theme.key)
+            : [...current, theme.key];
+        showToast({
+            text: exists ? `« ${theme.name} » retiré des favoris.` : `« ${theme.name} » ajouté aux favoris.`,
+            variant: "success"
+        });
     }
 
     function install(theme: ShopTheme) {
@@ -799,6 +849,7 @@ function ShopTab() {
                         <div className={cl("stats")}>
                             <span><strong>{allThemes.length}</strong> thèmes</span>
                             <span><strong>{installedCount}</strong> installés</span>
+                            <span><strong>{favoriteCount}</strong> favoris</span>
                         </div>
                     </Flex>
                     <div className={cl("meta")}>
@@ -865,10 +916,20 @@ function ShopTab() {
                 <div className={cl("chips")}>
                     <button
                         type="button"
-                        className={cl("chip", selectedTags.length === 0 && !onlyInstalled && "chip-active")}
-                        onClick={() => { setSelectedTags([]); setOnlyInstalled(false); }}
+                        className={cl("chip", selectedTags.length === 0 && !onlyInstalled && !onlyFavorites && "chip-active")}
+                        onClick={() => { setSelectedTags([]); setOnlyInstalled(false); setOnlyFavorites(false); }}
                     >
                         Tous
+                    </button>
+                    <button
+                        type="button"
+                        className={cl("chip", "chip-favorites", onlyFavorites && "chip-active")}
+                        onClick={() => setOnlyFavorites(value => !value)}
+                        aria-pressed={onlyFavorites}
+                    >
+                        <StarFilled width={13} height={13} />
+                        Favoris
+                        <span className={cl("chip-count")}>{favoriteCount}</span>
                     </button>
                     <button
                         type="button"
@@ -895,11 +956,11 @@ function ShopTab() {
                         {themes.length} thème{themes.length > 1 ? "s" : ""} affiché{themes.length > 1 ? "s" : ""}
                         {source !== "all" && ` · ${SOURCE_LABELS[source]}`}
                     </span>
-                    {(selectedTags.length > 0 || onlyInstalled) && (
+                    {(selectedTags.length > 0 || onlyInstalled || onlyFavorites) && (
                         <button
                             type="button"
                             className={cl("clear-filters")}
-                            onClick={() => { setSelectedTags([]); setOnlyInstalled(false); }}
+                            onClick={() => { setSelectedTags([]); setOnlyInstalled(false); setOnlyFavorites(false); }}
                         >
                             Effacer les filtres
                         </button>
@@ -915,7 +976,11 @@ function ShopTab() {
                 {themes.length === 0
                     ? (
                         <Card defaultPadding>
-                            <Paragraph>Aucun thème ne correspond à ta recherche.</Paragraph>
+                            <Paragraph>
+                                {onlyFavorites
+                                    ? "Aucun favori ne correspond à ta recherche. Clique sur l'étoile d'un thème pour l'enregistrer ici."
+                                    : "Aucun thème ne correspond à ta recherche."}
+                            </Paragraph>
                         </Card>
                     )
                     : (
@@ -925,9 +990,11 @@ function ShopTab() {
                                     key={theme.key}
                                     theme={theme}
                                     installed={isInstalled(theme)}
+                                    favorite={isFavorite(theme)}
                                     onInstall={install}
                                     onUninstall={uninstall}
                                     onPreview={openPreview}
+                                    onToggleFavorite={toggleFavorite}
                                 />
                             ))}
                         </div>
@@ -960,10 +1027,12 @@ function ShopTab() {
                     theme={preview.theme}
                     index={Math.min(preview.index, preview.theme.images.length - 1)}
                     installed={isInstalled(preview.theme)}
+                    favorite={isFavorite(preview.theme)}
                     onIndex={index => setPreview(current => current && { ...current, index })}
                     onClose={() => setPreview(null)}
                     onInstall={install}
                     onUninstall={uninstall}
+                    onToggleFavorite={toggleFavorite}
                 />
             )}
         </SettingsTab>
