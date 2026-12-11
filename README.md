@@ -22,5 +22,5 @@ Une catégorie **Boutique** est disponible dans les paramètres RedTiger : elle 
 
 ## Mises à jour
 
-L'updater intégré télécharge les fichiers de la dernière release GitHub et les applique au redémarrage. Depuis la v1.15.22, il compare le hash de la release au hash réellement installé (et non plus seulement à celui compilé dans le processus en cours) : une mise à jour appliquée n'est donc plus proposée en boucle. Si une mise à jour vient d'être téléchargée, quitte complètement Discord (y compris l'icône dans la zone de notification) puis relance-le.
+L'updater intégré télécharge les fichiers de la dernière release GitHub et les applique au redémarrage. Depuis la v1.15.23, il compare le hash de la release au hash réellement installé (et non plus seulement à celui compilé dans le processus en cours) : une mise à jour appliquée n'est donc plus proposée en boucle. Si une mise à jour vient d'être téléchargée, quitte complètement Discord (y compris l'icône dans la zone de notification) puis relance-le.
 

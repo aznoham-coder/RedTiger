@@ -67,10 +67,13 @@ function getReleaseHash(data: any): string {
 
 async function getInstalledRendererHash() {
     // RedTiger installs runtime files in the "dist" folder under user data.
-    // The real running renderer may be renderer.js or redtigerDesktopRenderer.js,
-    // so detect the compiled hash from those files instead of trusting the main
-    // process hash (which can stay unchanged across runtime-file updates).
-    const candidates = ["renderer.js", "redtigerDesktopRenderer.js"];
+    // Read the renderer that matches the current platform first: a Discord
+    // desktop install can also keep a stale redtigerDesktopRenderer.js (and
+    // vice versa) inside the same dist folder.
+    const expected = IS_DISCORD_DESKTOP ? "renderer.js" : "redtigerDesktopRenderer.js";
+    const candidates = [expected, "renderer.js", "redtigerDesktopRenderer.js"]
+        .filter((name, index, all) => all.indexOf(name) === index);
+
     for (const name of candidates) {
         try {
             const content = await readFile(join(__dirname, name), "utf8");
