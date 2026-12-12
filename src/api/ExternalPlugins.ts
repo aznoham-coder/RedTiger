@@ -198,8 +198,8 @@ function matchModule(exports: any, filter: WebpackFilter, options: any = {}): Om
     if (exports == null) return undefined;
 
     try {
-        if (filter(exports)) return { value: exports, exports, prop: null };
-
+        // BetterDiscord searches the default export first, then the module
+        // namespace, then every named export when `searchExports` is set.
         if (options.searchDefault !== false && exports.default != null && filter(exports.default)) {
             return {
                 value: options.defaultExport === false ? exports : exports.default,
@@ -207,6 +207,8 @@ function matchModule(exports: any, filter: WebpackFilter, options: any = {}): Om
                 prop: "default"
             };
         }
+
+        if (filter(exports)) return { value: exports, exports, prop: null };
 
         if (options.searchExports && typeof exports === "object") {
             for (const prop of Object.keys(exports)) {
@@ -481,7 +483,7 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
         getModule,
         getModules,
         getByKeys: (...keys: string[]) => getModule(bdFilters.byKeys(...keys), { searchExports: true }),
-        getByProps: (...props: string[]) => getModule(bdFilters.byKeys(...props), { searchExports: true }),
+        getByProps: (...props: string[]) => getModule(bdFilters.byProps(...props), { searchExports: true }),
         getByStrings: (...strings: Array<string | RegExp>) => getModule(bdFilters.byStrings(...strings), { searchExports: true }),
         getBySource: (...strings: Array<string | RegExp>) => getModule(bdFilters.byStrings(...strings), { searchExports: true }),
         getByPrototypeKeys: (...keys: string[]) => getModule(bdFilters.byPrototypeKeys(...keys), { searchExports: true }),
@@ -490,7 +492,7 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
         getModuleByDisplayName: (name: string | RegExp) => getModule(bdFilters.byDisplayName(name), { searchExports: true }),
         getModuleByPrototypes: (...keys: string[]) => getModule(bdFilters.byPrototypeKeys(...keys), { searchExports: true }),
         getAllByKeys: (...keys: string[]) => getModules(bdFilters.byKeys(...keys)),
-        getAllByProps: (...props: string[]) => getModules(bdFilters.byKeys(...props)),
+        getAllByProps: (...props: string[]) => getModules(bdFilters.byProps(...props)),
         getAllByStrings: (...strings: Array<string | RegExp>) => getModules(bdFilters.byStrings(...strings)),
         getWithKey,
         getBulk: (...queries: any[]) => queries.map(query => {
