@@ -41,6 +41,7 @@ export interface Settings {
     autoUpdate: boolean;
     autoUpdateNotification: boolean,
     useQuickCss: boolean;
+    autoUpdateThemes: boolean;
     eagerPatches: boolean;
     enabledThemes: string[];
     enableReactDevtools: boolean;
@@ -101,6 +102,7 @@ const DefaultSettings: Settings = {
     autoUpdate: true,
     autoUpdateNotification: true,
     useQuickCss: true,
+    autoUpdateThemes: true,
     themeLinks: [],
     shopFavorites: [],
     shopRepos: [],

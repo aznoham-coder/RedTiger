@@ -30,6 +30,19 @@ let themesStyle: HTMLStyleElement;
 
 const themeChangeListeners = new Set<() => void>();
 
+// Fresh token per Discord session. Appending it to remote theme URLs forces the
+// browser to re-download the CSS instead of reusing a stale HTTP cache entry,
+// which is what makes online themes update automatically on each launch.
+const themeCacheBustToken = Date.now();
+
+function withThemeCacheBust(link: string) {
+    const trimmed = link.trim();
+    if (!Settings.autoUpdateThemes || !/^https?:\/\//i.test(trimmed)) return trimmed;
+
+    const separator = trimmed.includes("?") ? "&" : "?";
+    return `${trimmed}${separator}redtiger_v=${themeCacheBustToken}`;
+}
+
 async function toggle(isEnabled: boolean) {
     if (isSafeMode) {
         isEnabled = false;
@@ -96,7 +109,7 @@ async function initThemes() {
         links.push(...localThemes);
     }
 
-    themesStyle.textContent = links.map(link => `@import url("${link.trim()}");`).join("\n");
+    themesStyle.textContent = links.map(link => `@import url("${withThemeCacheBust(link)}");`).join("\n");
     updatePopoutWindows();
     themeChangeListeners.forEach(listener => listener());
 }
@@ -131,6 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     SettingsStore.addChangeListener("themeLinks", initThemes);
     SettingsStore.addChangeListener("enabledThemes", initThemes);
+    SettingsStore.addChangeListener("autoUpdateThemes", initThemes);
 
     window.addEventListener("message", event => {
         const { discordPopoutEvent } = event.data || {};

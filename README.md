@@ -20,11 +20,11 @@ L'EXE est autonome : le CLI et les fichiers de build sont intégrés en ressourc
 
 ## Boutique de thèmes
 
-Une catégorie **Boutique** est disponible dans les paramètres RedTiger : elle rassemble le catalogue de [betterdiscord.app](https://betterdiscord.app/themes) et une sélection de thèmes Discord trouvés sur GitHub. Recherche, filtres par tags, tri, étoiles/forks GitHub, favoris, aperçus en grand et installation/suppression en un clic. Le rafraîchissement interroge betterdiscord.app et la recherche GitHub en direct pour faire apparaître les thèmes publiés depuis le dernier snapshot ; un dépôt GitHub peut aussi être ajouté à la main (`owner/repo`) s'il n'est pas encore indexé. Voir [`src/components/settings/tabs/shop/README.md`](src/components/settings/tabs/shop/README.md).
+Une catégorie **Boutique** est disponible dans les paramètres RedTiger : elle rassemble le catalogue de [betterdiscord.app](https://betterdiscord.app/themes) et une sélection de thèmes Discord trouvés sur GitHub. Recherche, filtres par tags, tri, étoiles/forks GitHub, favoris, aperçus en grand et installation/suppression en un clic. Le rafraîchissement interroge betterdiscord.app et la recherche GitHub en direct pour faire apparaître les thèmes publiés depuis le dernier snapshot ; un dépôt GitHub peut aussi être ajouté à la main (`owner/repo`) s'il n'est pas encore indexé. Depuis la v1.15.27, les thèmes en ligne sont rechargés à chaque démarrage pour récupérer automatiquement leur dernière version (option **Mettre à jour automatiquement les thèmes en ligne** dans les paramètres RedTiger). Voir [`src/components/settings/tabs/shop/README.md`](src/components/settings/tabs/shop/README.md).
 
 ## Boutique de plugins
 
-La page **Plugins** propose une bascule entre tes plugins RedTiger et une boutique calquée sur [betterdiscord.app/plugins](https://betterdiscord.app/plugins) : vignettes et aperçus en grand, recherche, tri, filtres par tags, favoris et installation en un clic. Le catalogue est récupéré en direct (avec un snapshot local de secours), et les plugins BetterDiscord téléchargés sont chargés via une couche de compatibilité `BdApi` expérimentale. En cas de plugin récalcitrant, active le mode sans échec puis désactive ou supprime le plugin fautif.
+La page **Plugins** propose une bascule entre tes plugins RedTiger et une boutique calquée sur [betterdiscord.app/plugins](https://betterdiscord.app/plugins) : vignettes et aperçus en grand, recherche, tri, filtres par tags, favoris et installation en un clic. Le catalogue est récupéré en direct (avec un snapshot local de secours), et les plugins BetterDiscord téléchargés sont chargés via une couche de compatibilité `BdApi`. Depuis la v1.15.27, cette couche fournit `Webpack.getModule`/`getByProps`, `React`/`ReactDOM`, `Patcher.instead`, `DOM.addStyle`/`onRemoved`, `Data`, `UI.showToast`/`showModal`, `Net.fetch` et `ContextMenu` ; un plugin qui lève une erreur est isolé (toast + journal) au lieu de casser tout Discord, et un bouton **Recharger** relance un plugin sans redémarrer Discord. En cas de plugin récalcitrant, active le mode sans échec puis désactive ou supprime le plugin fautif.
 
 ## Mode sans échec
 
@@ -37,6 +37,8 @@ Discord peut démarrer soit le client classique Electron (`app-*`, compatible Re
 ## Dépannage
 
 - `TypeError: ... .resolveLang is not a function` : corrigé en v1.15.26. Le plugin Shiki utilisait un module interne de Discord qui a changé de forme ; il retombe désormais proprement sur son propre surligneur au lieu de casser l'interface.
+- Un plugin BetterDiscord plante : ouvre **Paramètres → Plugins → Boutique**, puis clique **Recharger** sur le plugin concerné. Un message d'erreur s'affiche sans faire tomber le reste de Discord. Si le problème persiste, active le mode sans échec et désactive le plugin.
+- Un thème en ligne ne se met pas à jour : vérifie que **Mettre à jour automatiquement les thèmes en ligne** est activé, puis relance Discord. Le thème est rechargé depuis sa source à chaque démarrage.
 
 ## Mises à jour
 

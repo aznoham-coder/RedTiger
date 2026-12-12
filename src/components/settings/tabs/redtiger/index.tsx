@@ -45,7 +45,7 @@ type KeysOfType<Object, Type> = {
 }[keyof Object];
 
 function Switches() {
-    const settings = useSettings(["useQuickCss", "enableReactDevtools", "frameless", "nativeTitleBar", "transparent", "winCtrlQ", "disableMinSize"]);
+    const settings = useSettings(["useQuickCss", "autoUpdateThemes", "enableReactDevtools", "frameless", "nativeTitleBar", "transparent", "winCtrlQ", "disableMinSize"]);
     const { disableAnalytics } = NoTrack.settings.use(["disableAnalytics"]);
 
     const Switches = [
@@ -53,6 +53,11 @@ function Switches() {
             key: "useQuickCss",
             title: "Enable Custom CSS",
             description: "Apply your configured QuickCSS"
+        },
+        {
+            key: "autoUpdateThemes",
+            title: "Mettre à jour automatiquement les thèmes en ligne",
+            description: "Recharge les thèmes à chaque démarrage pour récupérer leurs dernières versions"
         },
         {
             value: disableAnalytics,

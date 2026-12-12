@@ -7,7 +7,7 @@
 import "../shop/styles.css";
 import "./PluginStore.css";
 
-import { isExternalPluginEnabled, startExternalPlugin, stopExternalPlugin, toggleExternalPlugin } from "@api/ExternalPlugins";
+import { isExternalPluginEnabled, reloadExternalPlugin, startExternalPlugin, stopExternalPlugin, toggleExternalPlugin } from "@api/ExternalPlugins";
 import { useSettings } from "@api/Settings";
 import { Button, LinkButton } from "@components/Button";
 import { Heading } from "@components/Heading";
@@ -240,6 +240,24 @@ export function PluginStore({ onCount }: PluginStoreProps) {
         });
     }
 
+    async function reload(entry: InstalledExternalPluginMeta) {
+        if (busy) return;
+
+        setBusy(`reload:${entry.fileName}`);
+        try {
+            const started = await reloadExternalPlugin(entry.fileName);
+            setInstalled(current => [...current]);
+            showToast({
+                text: started
+                    ? `« ${entry.name} » rechargé sans redémarrer Discord.`
+                    : `« ${entry.name} » n'a pas pu redémarrer.`,
+                variant: started ? "success" : "critical"
+            });
+        } finally {
+            setBusy(null);
+        }
+    }
+
     const installedCount = installed.length;
     const favoriteCount = favoriteKeys.size;
 
@@ -356,6 +374,16 @@ export function PluginStore({ onCount }: PluginStoreProps) {
                                     >
                                         {enabled ? "Désactiver" : "Activer"}
                                     </Button>
+                                    {enabled && (
+                                        <Button
+                                            size="small"
+                                            variant="secondary"
+                                            disabled={busy === `reload:${entry.fileName}`}
+                                            onClick={() => void reload(entry)}
+                                        >
+                                            {busy === `reload:${entry.fileName}` ? "Rechargement…" : "Recharger"}
+                                        </Button>
+                                    )}
                                     <Button
                                         size="small"
                                         variant="dangerSecondary"

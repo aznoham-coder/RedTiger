@@ -5,6 +5,7 @@
  */
 
 import { get as dataGet, del as dataDel, set as dataSet } from "@api/DataStore";
+import { addContextMenuPatch, removeContextMenuPatch } from "@api/ContextMenu";
 import { showNotice } from "@api/Notices";
 import { Settings } from "@api/Settings";
 import { managedStyleRootNode } from "@api/Styles";
@@ -13,9 +14,25 @@ import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
 import { isSafeMode } from "@utils/safeMode";
 import { findAll, find, findByCode, findByProps, findStore, filters, waitFor } from "@webpack";
-import { React, ReactDOM, showToast } from "@webpack/common";
+import { closeModal, Modal, openModal, React, ReactDOM, showToast } from "@webpack/common";
 
 const logger = new Logger("ExternalPlugins", "#f0b232");
+
+const recentlyReportedPluginErrors = new Map<string, number>();
+
+function reportPluginError(pluginName: string, error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    logger.error(`[${pluginName}] ${message}`, error);
+
+    const key = `${pluginName}:${message.slice(0, 80)}`;
+    const now = Date.now();
+    if (now - (recentlyReportedPluginErrors.get(key) ?? 0) < 10_000) return;
+
+    recentlyReportedPluginErrors.set(key, now);
+    try {
+        showToast({ text: `Plugin « ${pluginName} » : ${message}`, variant: "critical" });
+    } catch { /* ignore */ }
+}
 
 interface ExternalPluginInstance {
     fileName: string;
@@ -80,18 +97,33 @@ function makePatcher(pluginName: string) {
         let replacement: (...args: any[]) => any;
         if (kind === "before") {
             replacement = function (this: any, ...args: any[]) {
-                callback.call(this, this, args);
+                try {
+                    callback.call(this, this, args);
+                } catch (error) {
+                    reportPluginError(pluginName, error);
+                }
                 return original.apply(this, args);
             };
         } else if (kind === "after") {
             replacement = function (this: any, ...args: any[]) {
                 const result = original.apply(this, args);
-                callback.call(this, this, args, result);
+                try {
+                    callback.call(this, this, args, result);
+                } catch (error) {
+                    reportPluginError(pluginName, error);
+                }
                 return result;
             };
         } else {
             replacement = function (this: any, ...args: any[]) {
-                return callback.call(this, this, args);
+                try {
+                    return callback.call(this, this, args);
+                } catch (error) {
+                    reportPluginError(pluginName, error);
+                    // A failing "instead" hook must not take the whole Discord UI down:
+                    // fall back to the original implementation.
+                    return original.apply(this, args);
+                }
             };
         }
 
@@ -157,6 +189,65 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
     const react = React;
     const ReactDOMApi = ReactDOM;
 
+    const modalKeys = new Map<string, any>();
+    let modalCounter = 0;
+
+    function openPluginModal(title: any, content: any, options: any = {}) {
+        const id = `bdapi-modal-${pluginName.replace(/\W+/g, "-")}-${++modalCounter}`;
+        const actions = Array.isArray(options?.actions) && options.actions.length > 0
+            ? options.actions.map((action: any) => ({
+                text: String(action?.label ?? action?.text ?? "OK"),
+                variant: action?.variant ?? "primary",
+                onClick: () => {
+                    try { action?.onClick?.(); } catch (error) { reportPluginError(pluginName, error); }
+                }
+            }))
+            : undefined;
+
+        try {
+            const handle = openModal((props: any) => React.createElement(
+                Modal,
+                { ...props, title: String(title ?? ""), actions },
+                typeof content === "string" ? React.createElement("p", null, content) : content
+            ));
+            modalKeys.set(id, handle ?? id);
+        } catch (error) {
+            reportPluginError(pluginName, error);
+            const text = typeof content === "string" ? content : "";
+            showNotice([title, text].filter(Boolean).join(" — ") || "Plugin", "OK", () => void 0);
+        }
+
+        return id;
+    }
+
+    function closePluginModal(id: string) {
+        const handle = modalKeys.get(id) ?? id;
+        modalKeys.delete(id);
+        try { closeModal(handle); } catch (error) { reportPluginError(pluginName, error); }
+    }
+
+    const contextMenuPatches: Array<{ navId: string | string[]; patch: (children: any[], ...args: any[]) => void; }> = [];
+    const contextMenu = {
+        patch(navId: string | string[], callback: (children: any[], ...args: any[]) => void) {
+            try {
+                const wrapped = (children: any[], ...args: any[]) => {
+                    try { callback(children, ...args); } catch (error) { reportPluginError(pluginName, error); }
+                };
+                addContextMenuPatch(navId, wrapped as any);
+                contextMenuPatches.push({ navId, patch: wrapped });
+                return true;
+            } catch (error) {
+                reportPluginError(pluginName, error);
+                return false;
+            }
+        },
+        unpatchAll() {
+            for (const entry of contextMenuPatches.splice(0)) {
+                try { removeContextMenuPatch(entry.navId, entry.patch as any); } catch { /* ignore */ }
+            }
+        }
+    };
+
     const ui = {
         showToast(content: any, options: any = {}) {
             const text = typeof content === "string" ? content : content?.content ?? content?.message ?? "";
@@ -170,12 +261,23 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
             });
         },
         showConfirmationModal(title: string, content: any, options: any = {}) {
-            const text = [title, typeof content === "string" ? content : content?.props?.children].filter(Boolean).join(" — ");
-            showNotice(text, options.confirmText ?? "Confirmer", () => {
-                try { options.onConfirm?.(); } catch (error) { logger.error("Plugin confirmation failed", error); }
+            return openPluginModal(title, content, {
+                actions: [
+                    {
+                        label: options.cancelText ?? "Annuler",
+                        variant: "secondary",
+                        onClick: () => { try { options.onCancel?.(); } catch (error) { reportPluginError(pluginName, error); } }
+                    },
+                    {
+                        label: options.confirmText ?? "Confirmer",
+                        variant: options.danger ? "critical" : "primary",
+                        onClick: () => { try { options.onConfirm?.(); } catch (error) { reportPluginError(pluginName, error); } }
+                    }
+                ]
             });
-            return { close() { /* notices close themselves */ } };
         },
+        showModal: openPluginModal,
+        closeModal: closePluginModal,
         showInviteModal() { /* not supported */ },
         alert(text: any) { window.alert(String(text)); }
     };
@@ -295,10 +397,7 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
         Themes,
         Logger: PluginLogger,
         Components: {},
-        ContextMenu: {
-            patch: () => false,
-            unpatchAll: () => void 0
-        },
+        ContextMenu: contextMenu,
         _fileName: fileName
     };
 }
@@ -386,6 +485,7 @@ export async function stopExternalPlugin(fileName: string) {
 
     try {
         entry.api.Patcher.unpatchAll();
+        entry.api.ContextMenu?.unpatchAll?.();
     } catch (error) {
         logger.error(`Failed to unpatch external plugin ${fileName}`, error);
     }
@@ -396,6 +496,11 @@ export async function stopExternalPlugin(fileName: string) {
     loaded.delete(fileName);
     logger.info(`Stopped external plugin ${entry.meta.name}`);
     return true;
+}
+
+export async function reloadExternalPlugin(fileName: string) {
+    await stopExternalPlugin(fileName);
+    return startExternalPlugin(fileName);
 }
 
 export async function toggleExternalPlugin(fileName: string, enabled: boolean) {
