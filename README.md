@@ -30,6 +30,14 @@ La page **Plugins** propose une bascule entre tes plugins RedTiger et une boutiq
 
 La case **Mode sans échec** de l'installateur (ou la bannière affichée en haut de Discord) laisse les thèmes et plugins installés mais empêche leur chargement au démarrage. C'est le moyen de récupérer un Discord qui plante à cause d'un thème, d'un QuickCSS ou d'un plugin : active le mode sans échec, relance Discord, puis désactive ou supprime le composant fautif. La bannière propose **Désactiver et redémarrer** pour revenir à la personnalisation normale.
 
+## Client Phoenix
+
+Discord peut démarrer soit le client classique Electron (`app-*`, compatible RedTiger), soit le nouveau client natif **Phoenix** (`phoenix-*`, écrit en Rust/C++, sans moteur JavaScript). L'installateur détecte Phoenix, permet de le sélectionner pour le prochain lancement (fichier `launcher_settings.toml`) ou de le lancer directement. **RedTiger et tes plugins ne se chargent pas dans Phoenix** : ce client n'exécute pas de JavaScript injectable. Pour revenir à RedTiger, décoche Phoenix ou relance le client classique.
+
+## Dépannage
+
+- `TypeError: ... .resolveLang is not a function` : corrigé en v1.15.26. Le plugin Shiki utilisait un module interne de Discord qui a changé de forme ; il retombe désormais proprement sur son propre surligneur au lieu de casser l'interface.
+
 ## Mises à jour
 
 L'updater intégré télécharge les fichiers de la dernière release GitHub et les applique au redémarrage. Depuis la v1.15.23, il compare le hash de la release au hash réellement installé (et non plus seulement à celui compilé dans le processus en cours) : une mise à jour appliquée n'est donc plus proposée en boucle. Si une mise à jour vient d'être téléchargée, quitte complètement Discord (y compris l'icône dans la zone de notification) puis relance-le.

@@ -22,7 +22,7 @@ import { shiki } from "@plugins/shikiCodeblocks.desktop/api/shiki";
 import { useShikiSettings } from "@plugins/shikiCodeblocks.desktop/hooks/useShikiSettings";
 import { useTheme } from "@plugins/shikiCodeblocks.desktop/hooks/useTheme";
 import { hex2Rgb } from "@plugins/shikiCodeblocks.desktop/utils/color";
-import { arboriumGrammars, arboriumLanguages, cl, shouldUseArborium } from "@plugins/shikiCodeblocks.desktop/utils/misc";
+import { cl, getArboriumGrammar, resolveArboriumLang, shouldUseArborium } from "@plugins/shikiCodeblocks.desktop/utils/misc";
 import { useAwaiter, useIntersection } from "@utils/react";
 import { React } from "@webpack/common";
 
@@ -66,7 +66,7 @@ export const Highlighter = ({
     const { id: currentThemeId, theme: currentTheme } = useTheme();
 
     const shikiLang = lang ? resolveLang(lang) : null;
-    const arboriumLang = lang ? arboriumLanguages.resolveLang(lang) : null;
+    const arboriumLang = lang ? resolveArboriumLang(lang) : null;
     const useArborium = shouldUseArborium({ lang, tryDiscordHighlighter });
 
     const [rootRef, isIntersecting] = useIntersection(true);
@@ -81,7 +81,7 @@ export const Highlighter = ({
 
     const [arboriumHtml] = useAwaiter(async () => {
         if (!useArborium || !isIntersecting) return null;
-        const grammar = await arboriumGrammars.getGrammar(arboriumLang);
+        const grammar = await getArboriumGrammar(arboriumLang);
         return grammar?.highlightToHtml(content).html;
     }, {
         fallbackValue: null,

@@ -34,6 +34,7 @@ namespace RedTigerInstallerGui
         private readonly TextBox customLocation = new TextBox();
         private readonly Button[] actionButtons = new Button[7];
         private readonly CheckBox safeModeToggle = new CheckBox();
+        private readonly CheckBox phoenixToggle = new CheckBox();
 
         private readonly string exeDir;
         private readonly string userDataDir;
@@ -47,7 +48,7 @@ namespace RedTigerInstallerGui
             cliPath = ExtractCli();
 
             Text = "Installer RedTiger";
-            Size = new Size(520, 270);
+            Size = new Size(520, 312);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -242,13 +243,129 @@ namespace RedTigerInstallerGui
             safeModeToggle.Checked = IsSafeModeEnabled();
             safeModeToggle.CheckedChanged += delegate { SetSafeMode(safeModeToggle.Checked); };
 
+            bool phoenixInstalled = IsPhoenixInstalled();
+            phoenixToggle.Text = phoenixInstalled
+                ? "Demarrer le client Phoenix (sans RedTiger) au prochain lancement"
+                : "Client Phoenix non installe sur ce PC";
+            phoenixToggle.Location = new Point(20, 232);
+            phoenixToggle.Size = new Size(365, 24);
+            phoenixToggle.Enabled = phoenixInstalled;
+            phoenixToggle.Checked = phoenixInstalled && IsPhoenixSelected();
+            phoenixToggle.CheckedChanged += delegate { SetPhoenixDistribution(phoenixToggle.Checked); };
+
+            Button launchPhoenix = MakeButton("Lancer Phoenix");
+            launchPhoenix.Location = new Point(390, 230);
+            launchPhoenix.Size = new Size(100, 26);
+            launchPhoenix.Font = new Font("Segoe UI", 8F);
+            launchPhoenix.Enabled = phoenixInstalled;
+            launchPhoenix.Click += delegate { LaunchPhoenix(); };
+
             Controls.Add(intro);
             Controls.Add(branch);
             Controls.Add(customLocation);
             Controls.Add(install);
             Controls.Add(status);
             Controls.Add(safeModeToggle);
+            Controls.Add(phoenixToggle);
+            Controls.Add(launchPhoenix);
             AcceptButton = install;
+        }
+
+        private static string DiscordRoot()
+        {
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Discord");
+        }
+
+        private static string LauncherSettingsPath()
+        {
+            return Path.Combine(DiscordRoot(), "launcher_settings.toml");
+        }
+
+        private static string ReadTextSafe(string path)
+        {
+            try { return File.Exists(path) ? File.ReadAllText(path) : null; }
+            catch { return null; }
+        }
+
+        private static string PhoenixVersion()
+        {
+            string state = ReadTextSafe(Path.Combine(DiscordRoot(), "install-state", "phoenix.toml"));
+            if (state == null) return null;
+            Match m = Regex.Match(state, "(?m)^\\s*next\\s*=\\s*\"([^\"]+)\"");
+            return m.Success ? m.Groups[1].Value : null;
+        }
+
+        private static string PhoenixExecutable()
+        {
+            string version = PhoenixVersion();
+            if (string.IsNullOrEmpty(version)) return null;
+            string dir = Path.Combine(DiscordRoot(), "phoenix-" + version);
+            string exe = Path.Combine(dir, "Discord.exe");
+            return File.Exists(exe) ? exe : null;
+        }
+
+        private static bool IsPhoenixInstalled()
+        {
+            return PhoenixExecutable() != null;
+        }
+
+        private static bool IsPhoenixSelected()
+        {
+            string text = ReadTextSafe(LauncherSettingsPath());
+            if (text == null) return false;
+            return Regex.IsMatch(text, "(?m)^\\s*distribution\\s*=\\s*\"phoenix\"");
+        }
+
+        private void SetPhoenixDistribution(bool phoenix)
+        {
+            try
+            {
+                string path = LauncherSettingsPath();
+                string line = "distribution = \"" + (phoenix ? "phoenix" : "app") + "\"";
+                string text = ReadTextSafe(path);
+                string updated;
+
+                if (text == null || text.Trim().Length == 0)
+                    updated = line + Environment.NewLine;
+                else if (Regex.IsMatch(text, "(?m)^\\s*distribution\\s*="))
+                    updated = Regex.Replace(text, "(?m)^\\s*distribution\\s*=.*$", line);
+                else
+                    updated = line + Environment.NewLine + text;
+
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path, updated, new UTF8Encoding(false));
+
+                if (phoenix)
+                    SetStatus("Phoenix selectionne : le lanceur Discord demarrera le client natif (sans RedTiger).", Color.DarkOrange);
+                else
+                    SetStatus("Client classique (Electron + RedTiger) selectionne pour le prochain lancement.", Color.SeaGreen);
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Impossible de changer de distribution : " + ex.Message, Color.OrangeRed);
+            }
+        }
+
+        private void LaunchPhoenix()
+        {
+            string exe = PhoenixExecutable();
+            if (exe == null)
+            {
+                MessageBox.Show(this, "Client Phoenix introuvable sur ce PC.", "RedTiger", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+                Process.Start(exe);
+                SetStatus("Phoenix lance. Attention : RedTiger et tes plugins ne s'y chargent pas.", Color.DarkOrange);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "RedTiger", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private static string[] SafeModeFiles()
