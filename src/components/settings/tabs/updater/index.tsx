@@ -34,6 +34,7 @@ import { React } from "@webpack/common";
 
 import gitHash from "~git-hash";
 
+import { PluginStore } from "../plugins/PluginStore";
 import { CommonProps, HashLink, Newer, Updatable } from "./Components";
 
 function VesktopSection() {
@@ -124,6 +125,10 @@ function Updater() {
                 ? <Newer {...commonProps} />
                 : <Updatable {...commonProps} />
             }
+
+            <Divider className={classes(Margins.top20, Margins.bottom16)} />
+
+            <PluginStore installedOnly />
         </SettingsTab>
     );
 }

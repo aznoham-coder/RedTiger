@@ -89,7 +89,7 @@ export function Updatable(props: CommonProps) {
                 <Paragraph className={Margins.bottom8}>
                     {isOutdated
                         ? (updates.length === 1 ? "1 mise à jour de RedTiger disponible" : `${updates.length} mises à jour de RedTiger disponibles`)
-                        : "RedTiger est à jour. Les mises à jour des plugins se font dans Paramètres → Plugins → Boutique."}
+                        : "RedTiger est à jour. Les mises à jour des plugins sont justes en dessous."}
                 </Paragraph>
             )}
 
@@ -125,7 +125,7 @@ export function Updatable(props: CommonProps) {
                         } else {
                             setUpdates([]);
 
-                            showToast({ text: "RedTiger est déjà à jour. Pour les plugins : Paramètres → Plugins → Boutique.", position: "bottom" });
+                            showToast({ text: "RedTiger est déjà à jour. Les plugins sont vérifiés dans la section ci-dessous.", position: "bottom" });
                         }
                     })}
                 >
