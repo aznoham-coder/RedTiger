@@ -494,6 +494,7 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
         getAllByKeys: (...keys: string[]) => getModules(bdFilters.byKeys(...keys)),
         getAllByProps: (...props: string[]) => getModules(bdFilters.byProps(...props)),
         getAllByStrings: (...strings: Array<string | RegExp>) => getModules(bdFilters.byStrings(...strings)),
+        getAllBySource: (...strings: Array<string | RegExp>) => getModules(bdFilters.byStrings(...strings)),
         getWithKey,
         getBulk: (...queries: any[]) => queries.map(query => {
             if (Array.isArray(query)) return getModule(query[0], query[1]);

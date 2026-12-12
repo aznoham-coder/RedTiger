@@ -752,6 +752,12 @@ export function PluginStore({ onCount, installedOnly = false }: PluginStoreProps
                                         </div>
                                     )}
 
+                                    {update?.updateAvailable && (
+                                        <span className={storeCl("update-tag")}>
+                                            v{plugin.version || entry?.version || "?"} → v{update.latestVersion}
+                                        </span>
+                                    )}
+
                                     <div className={cl("actions")}>
                                         {entry && update?.updateAvailable ? (
                                             <Button

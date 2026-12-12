@@ -75,6 +75,9 @@
 }
 
 .vc-plugin-store-update-tag {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-top: 4px;
     padding: 2px 8px;
     border-radius: 999px;
     background: var(--background-modifier-hover);
