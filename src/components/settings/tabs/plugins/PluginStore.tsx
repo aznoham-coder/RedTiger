@@ -84,9 +84,11 @@ function matchingInstalled(plugin: LiveBetterDiscordPlugin, installed: Installed
 
 interface PluginStoreProps {
     onCount?: (count: number) => void;
+    /** Only render the installed BetterDiscord plugins (used by the "Mes plugins" view). */
+    installedOnly?: boolean;
 }
 
-export function PluginStore({ onCount }: PluginStoreProps) {
+export function PluginStore({ onCount, installedOnly = false }: PluginStoreProps) {
     const settings = useSettings(["pluginShopFavorites", "externalPlugins.*"]);
 
     const [catalog, setCatalog] = useState<LivePluginCatalog>(LOCAL_CATALOG);
@@ -143,9 +145,11 @@ export function PluginStore({ onCount }: PluginStoreProps) {
         setRefreshing(true);
         setError(null);
         try {
-            const live = await fetchCatalog(force);
-            if (live) setCatalog(live);
-            else if (force) setError("Impossible de contacter betterdiscord.app. Le catalogue hors ligne est utilisé.");
+            if (!installedOnly) {
+                const live = await fetchCatalog(force);
+                if (live) setCatalog(live);
+                else if (force) setError("Impossible de contacter betterdiscord.app. Le catalogue hors ligne est utilisé.");
+            }
             await refreshInstalled();
         } finally {
             setRefreshing(false);
@@ -358,6 +362,7 @@ export function PluginStore({ onCount }: PluginStoreProps) {
 
     return (
         <div className={storeCl("root")}>
+            {!installedOnly && (<>
             <div className={storeCl("hero")}>
                 <div>
                     <Heading tag="h3" className={storeCl("title")}>Boutique de plugins BetterDiscord</Heading>
@@ -443,6 +448,13 @@ export function PluginStore({ onCount }: PluginStoreProps) {
                     </button>
                 )}
             </div>
+            </>)}
+
+            {installedOnly && installed.length === 0 && (
+                <Paragraph className={Margins.top20}>
+                    Aucun plugin BetterDiscord installé. Ouvre la Boutique BetterDiscord pour en installer un.
+                </Paragraph>
+            )}
 
             {installed.length > 0 && (
                 <section className={storeCl("installed")}>
@@ -537,7 +549,7 @@ export function PluginStore({ onCount }: PluginStoreProps) {
                 </section>
             )}
 
-            {plugins.length === 0 ? (
+            {!installedOnly && (plugins.length === 0 ? (
                 <Paragraph className={Margins.top20}>Aucun plugin ne correspond à la recherche.</Paragraph>
             ) : (
                 <div className={classes(cl("grid"), Margins.top16)}>
@@ -654,9 +666,9 @@ export function PluginStore({ onCount }: PluginStoreProps) {
                         );
                     })}
                 </div>
-            )}
+            ))}
 
-            {preview && <PluginPreview plugin={preview} onClose={() => setPreview(null)} />}
+            {!installedOnly && preview && <PluginPreview plugin={preview} onClose={() => setPreview(null)} />}
         </div>
     );
 }

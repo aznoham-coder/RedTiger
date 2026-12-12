@@ -356,6 +356,8 @@ function PluginSettings() {
 
             <UIElementsButton />
 
+            <PluginStore installedOnly />
+
             <Heading tag="h4" className={classes(Margins.top20, Margins.bottom8)}>
                 Filters
             </Heading>
