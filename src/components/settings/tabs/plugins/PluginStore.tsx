@@ -11,9 +11,10 @@ import { isExternalPluginEnabled, reloadExternalPlugin, startExternalPlugin, sto
 import { useSettings } from "@api/Settings";
 import { Button, LinkButton } from "@components/Button";
 import { Heading } from "@components/Heading";
-import { CloudDownloadIcon, EyeIcon, PluginsIcon, StarFilled, StarOutlined } from "@components/Icons";
+import { CloudDownloadIcon, EyeIcon, GithubIcon, PluginsIcon, StarFilled, StarOutlined } from "@components/Icons";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
+import { githubAvatarUrl, githubRepoFromUrl, githubThumbnailUrl } from "@shared/plugins";
 import type { ExternalPluginUpdateInfo, InstalledExternalPluginMeta, LiveBetterDiscordPlugin, LivePluginCatalog } from "@shared/plugins";
 import { classNameFactory } from "@utils/css";
 import { classes } from "@utils/misc";
@@ -108,8 +109,8 @@ function installedAsPlugin(entry: InstalledExternalPluginMeta, catalog: LivePlug
         tags: [],
         version: entry.version,
         url: entry.sourceUrl ?? "",
-        source: undefined,
-        thumbnail: undefined,
+        source: entry.sourceUrl,
+        thumbnail: entry.thumbnail ?? githubThumbnailUrl(entry.sourceUrl),
         createdAt: 0
     };
 }
@@ -131,30 +132,49 @@ function InstalledPluginCard({ entry, display, update, enabled, busy, onUpdate, 
     const reloading = busy === `reload:${entry.fileName}`;
     const anyBusy = busy !== null;
 
+    const github = githubRepoFromUrl(entry.sourceUrl);
+    const thumbnail = display.thumbnail ?? entry.thumbnail ?? githubThumbnailUrl(entry.sourceUrl);
+    const avatar = githubAvatarUrl(entry.sourceUrl);
+
     return (
         <article className={cl("card", "card-installed")}>
             <div className={cl("thumb", "thumb-static")}>
                 <div className={cl("thumb-fallback")} aria-hidden>
                     <PluginsIcon width={32} height={32} />
                 </div>
-                {display.thumbnail && (
+                {thumbnail && (
                     <img
                         className={cl("thumb-image")}
-                        src={display.thumbnail}
+                        src={thumbnail}
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        onError={event => { event.currentTarget.style.visibility = "hidden"; }}
+                        onError={event => {
+                            const img = event.currentTarget;
+                            if (avatar && img.dataset.fallback !== "1" && img.src !== avatar) {
+                                img.dataset.fallback = "1";
+                                img.src = avatar;
+                                return;
+                            }
+                            img.style.visibility = "hidden";
+                        }}
                     />
                 )}
                 <span className={cl("badge", "badge-installed")}>Installé</span>
                 {update?.updateAvailable && (
                     <span className={cl("badge", "badge-update")}>Mise à jour dispo</span>
                 )}
-                <span className={cl("badge", "badge-source", "badge-source-betterdiscord")}>
-                    <PluginsIcon width={13} height={13} />
-                    BetterDiscord
-                </span>
+                {github ? (
+                    <span className={cl("badge", "badge-source", "badge-source-github")}>
+                        <GithubIcon width={13} height={13} />
+                        GitHub
+                    </span>
+                ) : (
+                    <span className={cl("badge", "badge-source", "badge-source-betterdiscord")}>
+                        <PluginsIcon width={13} height={13} />
+                        BetterDiscord
+                    </span>
+                )}
                 {display.downloads > 0 && (
                     <span className={cl("badge", "badge-metric")} title={`${fullNumber.format(display.downloads)} téléchargements`}>
                         <CloudDownloadIcon width={14} height={14} />
@@ -674,30 +694,40 @@ export function PluginStore({ onCount, installedOnly = false }: PluginStoreProps
                         const installing = busy === `install:${plugin.id}`;
                         const removing = busy === `remove:${plugin.id}`;
                         const updating = entry ? busy === `update:${entry.fileName}` : false;
+                        const thumb = plugin.thumbnail ?? githubThumbnailUrl(plugin.source || plugin.url);
+                        const thumbFallback = githubAvatarUrl(plugin.source || plugin.url);
 
                         return (
                             <article key={plugin.id} className={cl("card", entry && "card-installed")}>
                                 <button
                                     type="button"
-                                    className={cl("thumb", !plugin.thumbnail && "thumb-static")}
-                                    onClick={() => plugin.thumbnail && setPreview(plugin)}
-                                    aria-label={plugin.thumbnail ? `Aperçu de ${plugin.name}` : undefined}
-                                    tabIndex={plugin.thumbnail ? 0 : -1}
+                                    className={cl("thumb", !thumb && "thumb-static")}
+                                    onClick={() => thumb && setPreview({ ...plugin, thumbnail: thumb })}
+                                    aria-label={thumb ? `Aperçu de ${plugin.name}` : undefined}
+                                    tabIndex={thumb ? 0 : -1}
                                 >
                                     <div className={cl("thumb-fallback")} aria-hidden>
                                         <PluginsIcon width={32} height={32} />
                                     </div>
-                                    {plugin.thumbnail && (
+                                    {thumb && (
                                         <img
                                             className={cl("thumb-image")}
-                                            src={plugin.thumbnail}
+                                            src={thumb}
                                             alt=""
                                             loading="lazy"
                                             decoding="async"
-                                            onError={event => { event.currentTarget.style.visibility = "hidden"; }}
+                                            onError={event => {
+                                                const img = event.currentTarget;
+                                                if (thumbFallback && img.dataset.fallback !== "1" && img.src !== thumbFallback) {
+                                                    img.dataset.fallback = "1";
+                                                    img.src = thumbFallback;
+                                                    return;
+                                                }
+                                                img.style.visibility = "hidden";
+                                            }}
                                         />
                                     )}
-                                    {plugin.thumbnail && (
+                                    {thumb && (
                                         <span className={cl("thumb-hint")}>
                                             <EyeIcon width={16} height={16} />
                                             Aperçu

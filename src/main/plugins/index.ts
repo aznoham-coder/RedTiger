@@ -14,7 +14,7 @@ import type {
     LiveBetterDiscordPlugin,
     LivePluginCatalog
 } from "@shared/plugins";
-import { comparePluginVersions } from "@shared/plugins";
+import { comparePluginVersions, githubThumbnailUrl } from "@shared/plugins";
 import { ipcMain } from "electron";
 import { mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "fs";
 import { join } from "path";
@@ -112,7 +112,10 @@ export function parsePluginMeta(source: string, fallbackName: string) {
         name: cleanText(read("name") || fallbackName, 80),
         version: cleanText(read("version"), 24),
         description: cleanText(read("description"), 240),
-        author: cleanText(read("author"), 120)
+        author: cleanText(read("author"), 120),
+        // Many plugins advertise their repository or update URL in their metadata.
+        // Used to show a preview image even for plugins missing from the catalogue.
+        source: cleanText(read("source") || read("updateUrl") || read("website") || read("authorLink"), 400)
     };
 }
 
@@ -135,6 +138,7 @@ function pluginMetaFromFile(fileName: string, sources = readPluginSources()): In
         const stat = statSync(safePath);
         const meta = parsePluginMeta(source, fileName.replace(/\.plugin\.js$/i, ""));
 
+        const sourceUrl = sources[fileName]?.url ?? (meta.source || undefined);
         return {
             fileName,
             name: meta.name,
@@ -143,7 +147,8 @@ function pluginMetaFromFile(fileName: string, sources = readPluginSources()): In
             author: meta.author,
             size: stat.size,
             modifiedAt: stat.mtimeMs,
-            sourceUrl: sources[fileName]?.url
+            sourceUrl,
+            thumbnail: githubThumbnailUrl(sourceUrl)
         };
     } catch {
         return null;
