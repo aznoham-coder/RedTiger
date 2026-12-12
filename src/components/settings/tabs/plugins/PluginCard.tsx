@@ -7,13 +7,19 @@
 import { showNotice } from "@api/Notices";
 import { hasAnyVisibleSettings, isPluginEnabled, pluginRequiresRestart, startDependenciesRecursive, startPlugin, stopPlugin } from "@api/PluginManager";
 import { Settings } from "@api/Settings";
-import { CogWheel, InfoIcon } from "@components/Icons";
-import { AddonCard } from "@components/settings/AddonCard";
+import { Button } from "@components/Button";
+import { Heading } from "@components/Heading";
+import { CogWheel, InfoIcon, PluginsIcon } from "@components/Icons";
+import { Paragraph } from "@components/Paragraph";
+import { Switch } from "@components/Switch";
+import { classNameFactory } from "@utils/css";
 import { Plugin } from "@utils/types";
 import { React, showToast } from "@webpack/common";
 
-import { cl, logger } from ".";
+import { logger } from ".";
 import { openPluginModal } from "./PluginModal";
+
+const shopCl = classNameFactory("vc-shop-");
 
 interface PluginCardProps extends React.HTMLProps<HTMLDivElement> {
     plugin: Plugin;
@@ -75,27 +81,74 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
         settings.enabled = !wasEnabled;
     }
 
+    const enabled = isEnabled();
+    const hasSettings = hasAnyVisibleSettings(plugin);
+    const authors = plugin.authors?.map(author => author.name).filter(Boolean).join(", ") || "RedTiger";
+    const openModal = () => openPluginModal(plugin, onRestartNeeded);
+
     return (
-        <AddonCard
-            name={plugin.name}
-            description={plugin.description}
-            isNew={isNew}
-            enabled={isEnabled()}
-            setEnabled={toggleEnabled}
-            disabled={disabled}
+        <article
+            className={shopCl("card", disabled && "plugin-card-disabled")}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            infoButton={
-                <button
-                    role="switch"
-                    onClick={() => openPluginModal(plugin, onRestartNeeded)}
-                    className={cl("info-button")}
-                >
-                    {hasAnyVisibleSettings(plugin)
-                        ? <CogWheel className={cl("info-icon")} />
-                        : <InfoIcon className={cl("info-icon")} />
-                    }
-                </button>
-            } />
+        >
+            <div className={shopCl("thumb", "thumb-static")}>
+                <div className={shopCl("thumb-fallback")} aria-hidden>
+                    <PluginsIcon width={40} height={40} />
+                </div>
+                {isNew && <span className={shopCl("badge", "badge-new")}>NOUVEAU</span>}
+                {!disabled && (
+                    <span className={shopCl("badge", "badge-state", enabled ? "badge-state-on" : "badge-state-off")}>
+                        {enabled ? "Activé" : "Désactivé"}
+                    </span>
+                )}
+                <span className={shopCl("badge", "badge-source")}>RedTiger</span>
+            </div>
+
+            <div className={shopCl("body")}>
+                <div className={shopCl("title-row")}>
+                    <Heading tag="h3" className={shopCl("title")}>{plugin.name}</Heading>
+                    <div className={shopCl("title-side")}>
+                        <button
+                            type="button"
+                            onClick={openModal}
+                            className={shopCl("fav")}
+                            title={hasSettings ? "Réglages du plugin" : "Informations sur le plugin"}
+                            aria-label={hasSettings ? `Réglages de ${plugin.name}` : `Informations sur ${plugin.name}`}
+                        >
+                            {hasSettings
+                                ? <CogWheel width={16} height={16} />
+                                : <InfoIcon width={16} height={16} />
+                            }
+                        </button>
+                    </div>
+                </div>
+
+                <div className={shopCl("author")}>
+                    par <strong>{authors}</strong>
+                </div>
+
+                <Paragraph className={shopCl("description")}>{plugin.description}</Paragraph>
+
+                {plugin.tags && plugin.tags.length > 0 && (
+                    <div className={shopCl("tags")}>
+                        {plugin.tags.slice(0, 5).map(tag => (
+                            <span key={tag} className={shopCl("tag")}>{tag}</span>
+                        ))}
+                    </div>
+                )}
+
+                <div className={shopCl("actions")}>
+                    <Button size="small" variant="secondary" onClick={openModal}>
+                        {hasSettings ? "Réglages" : "Infos"}
+                    </Button>
+                    <Switch
+                        checked={enabled}
+                        onChange={toggleEnabled}
+                        disabled={disabled}
+                    />
+                </div>
+            </div>
+        </article>
     );
 }

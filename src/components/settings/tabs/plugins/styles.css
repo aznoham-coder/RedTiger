@@ -20,7 +20,8 @@
     margin-top: 16px;
     display: grid;
     gap: 16px;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    align-items: stretch;
 }
 
 .vc-plugins-view-switch {
@@ -130,4 +131,35 @@
     display: flex;
     flex-direction: column;
     gap: 1.25em;
+}
+
+.vc-shop-plugin-card-disabled {
+    opacity: 0.75;
+}
+
+.vc-shop-plugin-card-disabled:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.vc-shop-badge-new {
+    top: 8px;
+    left: 8px;
+    background: var(--red-430, #ed4245);
+    color: var(--white-500);
+}
+
+.vc-shop-badge-state {
+    bottom: 8px;
+    left: 8px;
+    background: rgb(0 0 0 / 0.6);
+    color: var(--white-500);
+}
+
+.vc-shop-badge-state-on {
+    background: rgb(35 165 90 / 0.85);
+}
+
+.vc-shop-badge-state-off {
+    background: rgb(0 0 0 / 0.65);
 }
