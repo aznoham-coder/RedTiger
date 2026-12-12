@@ -90,7 +90,9 @@ window.RedTigerNative = {
         install: async () => ({ ok: false, error: "Les plugins BetterDiscord ne sont pas disponibles sur le Web." }),
         listInstalled: async () => [],
         readInstalled: async () => null,
-        removeInstalled: async () => false
+        removeInstalled: async () => false,
+        checkUpdates: async () => [],
+        update: async () => ({ ok: false, error: "Les plugins BetterDiscord ne sont pas disponibles sur le Web." })
     },
 
     safeMode: {

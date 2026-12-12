@@ -66,6 +66,8 @@ export const enum IpcEvents {
     LIST_EXTERNAL_PLUGINS = "RedTigerListExternalPlugins",
     READ_EXTERNAL_PLUGIN = "RedTigerReadExternalPlugin",
     REMOVE_EXTERNAL_PLUGIN = "RedTigerRemoveExternalPlugin",
+    CHECK_EXTERNAL_PLUGIN_UPDATES = "RedTigerCheckExternalPluginUpdates",
+    UPDATE_EXTERNAL_PLUGIN = "RedTigerUpdateExternalPlugin",
 
     SUPPORTS_WINDOWS_MATERIAL = "RedTigerSupportsWindowsMaterial",
 }

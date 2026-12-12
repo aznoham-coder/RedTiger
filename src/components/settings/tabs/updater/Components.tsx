@@ -87,7 +87,9 @@ export function Updatable(props: CommonProps) {
                 </>
             ) : (
                 <Paragraph className={Margins.bottom8}>
-                    {isOutdated ? (updates.length === 1 ? "There is 1 Update" : `There are ${updates.length} Updates`) : "Up to Date!"}
+                    {isOutdated
+                        ? (updates.length === 1 ? "1 mise à jour de RedTiger disponible" : `${updates.length} mises à jour de RedTiger disponibles`)
+                        : "RedTiger est à jour. Les mises à jour des plugins se font dans Paramètres → Plugins → Boutique."}
                 </Paragraph>
             )}
 
@@ -102,15 +104,15 @@ export function Updatable(props: CommonProps) {
                                 setUpdates([]);
 
                                 promptToRestart("relaunch", {
-                                    title: "Update Success!",
-                                    subtitle: "Successfully updated. Restart now to apply the changes?",
-                                    confirmText: "Restart",
-                                    cancelText: "Not now!"
+                                    title: "Mise à jour réussie !",
+                                    subtitle: "RedTiger a été mis à jour. Redémarrer maintenant pour appliquer les changements ?",
+                                    confirmText: "Redémarrer",
+                                    cancelText: "Plus tard"
                                 });
                             }
                         })}
                     >
-                        Update Now
+                        Mettre à jour
                     </Button>
                 )}
                 <Button
@@ -123,11 +125,11 @@ export function Updatable(props: CommonProps) {
                         } else {
                             setUpdates([]);
 
-                            showToast({ text: "No updates found!", position: "bottom" });
+                            showToast({ text: "RedTiger est déjà à jour. Pour les plugins : Paramètres → Plugins → Boutique.", position: "bottom" });
                         }
                     })}
                 >
-                    Check for Updates
+                    Vérifier les mises à jour
                 </Button>
             </Flex>
         </>

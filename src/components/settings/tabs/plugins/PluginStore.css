@@ -43,6 +43,41 @@
     margin-top: 8px;
 }
 
+.vc-plugin-store-installed-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.vc-plugin-store-installed-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+}
+
+.vc-plugin-store-update-count {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--brand-experiment, #5865f2);
+    color: var(--white-500);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.vc-plugin-store-update-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--background-modifier-hover);
+    color: var(--text-normal);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 .vc-plugin-store-installed-list {
     display: flex;
     flex-direction: column;
@@ -53,10 +88,18 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
     padding: 8px 12px;
     border: 1px solid var(--border-subtle);
     border-radius: 8px;
     background: var(--card-background-default);
+}
+
+.vc-shop-badge-update {
+    bottom: 8px;
+    left: 8px;
+    background: var(--brand-experiment, #5865f2);
+    color: var(--white-500);
 }
 
 .vc-plugin-store-installed-info {

@@ -14,7 +14,7 @@ import { Heading } from "@components/Heading";
 import { CloudDownloadIcon, EyeIcon, PluginsIcon, StarFilled, StarOutlined } from "@components/Icons";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
-import type { InstalledExternalPluginMeta, LiveBetterDiscordPlugin, LivePluginCatalog } from "@shared/plugins";
+import type { ExternalPluginUpdateInfo, InstalledExternalPluginMeta, LiveBetterDiscordPlugin, LivePluginCatalog } from "@shared/plugins";
 import { classNameFactory } from "@utils/css";
 import { classes } from "@utils/misc";
 import { ReactDOM, Select, showToast, TextInput, useEffect, useMemo, useState } from "@webpack/common";
@@ -100,11 +100,43 @@ export function PluginStore({ onCount }: PluginStoreProps) {
     const [busy, setBusy] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [preview, setPreview] = useState<LiveBetterDiscordPlugin | null>(null);
+    const [updates, setUpdates] = useState<Record<string, ExternalPluginUpdateInfo>>({});
+    const [checkingUpdates, setCheckingUpdates] = useState(false);
 
     const favoriteKeys = new Set(settings.pluginShopFavorites ?? []);
 
     async function refreshInstalled() {
         setInstalled(await listInstalled());
+    }
+
+    async function checkUpdates(force = false) {
+        if (checkingUpdates) return;
+        if (typeof RedTigerNative === "undefined" || !RedTigerNative.pluginShop) return;
+
+        setCheckingUpdates(true);
+        try {
+            const results = await RedTigerNative.pluginShop.checkUpdates(force);
+            const map: Record<string, ExternalPluginUpdateInfo> = {};
+            for (const info of results ?? []) map[info.fileName] = info;
+            setUpdates(map);
+
+            if (force) {
+                const count = (results ?? []).filter(info => info.updateAvailable).length;
+                const unknown = (results ?? []).filter(info => !info.checked).length;
+                showToast({
+                    text: count > 0
+                        ? `${count} mise${count > 1 ? "s" : ""} à jour disponible${count > 1 ? "s" : ""}.`
+                        : unknown > 0
+                            ? "Aucune mise à jour trouvée. Certains plugins n'ont pas de source connue."
+                            : "Tous les plugins installés sont à jour.",
+                    variant: count > 0 ? "success" : "default"
+                });
+            }
+        } catch {
+            if (force) showToast({ text: "Impossible de vérifier les mises à jour des plugins.", variant: "critical" });
+        } finally {
+            setCheckingUpdates(false);
+        }
     }
 
     async function refresh(force = false) {
@@ -121,7 +153,10 @@ export function PluginStore({ onCount }: PluginStoreProps) {
     }
 
     useEffect(() => {
-        void refresh();
+        void (async () => {
+            await refresh();
+            await checkUpdates(false);
+        })();
     }, []);
 
     useEffect(() => {
@@ -258,8 +293,68 @@ export function PluginStore({ onCount }: PluginStoreProps) {
         }
     }
 
+    async function updatePlugin(entry: InstalledExternalPluginMeta, notify = true) {
+        if (busy) return false;
+        if (typeof RedTigerNative === "undefined" || !RedTigerNative.pluginShop) return false;
+
+        const enabled = isExternalPluginEnabled(entry.fileName);
+        setBusy(`update:${entry.fileName}`);
+        try {
+            const result = await RedTigerNative.pluginShop.update(entry.fileName);
+            if (!result?.ok || !result.plugin) {
+                if (notify) showToast({ text: result?.error ?? "Mise à jour impossible.", variant: "critical" });
+                return false;
+            }
+
+            // The file on disk changed; restart the plugin so the new code is
+            // actually running (RedTiger reads the source again on start).
+            if (enabled) await reloadExternalPlugin(entry.fileName);
+
+            await refreshInstalled();
+            setUpdates(current => {
+                const next = { ...current };
+                delete next[entry.fileName];
+                return next;
+            });
+
+            if (notify) {
+                showToast({
+                    text: `« ${result.plugin.name} » mis à jour en v${result.plugin.version || "?"}${enabled ? " et rechargé" : ""}.`,
+                    variant: "success"
+                });
+            }
+            return true;
+        } catch {
+            if (notify) showToast({ text: "Mise à jour impossible.", variant: "critical" });
+            return false;
+        } finally {
+            setBusy(null);
+        }
+    }
+
+    async function updateAll() {
+        const targets = installed.filter(entry => updates[entry.fileName]?.updateAvailable);
+        if (targets.length === 0) return;
+
+        const count = targets.length;
+        let updated = 0;
+        for (const entry of targets) {
+            if (await updatePlugin(entry, false)) updated++;
+        }
+
+        showToast({
+            text: updated === count
+                ? `${updated} plugin${updated > 1 ? "s" : ""} mis à jour.`
+                : `${updated}/${count} plugin${count > 1 ? "s" : ""} mis à jour. Vérifie le journal pour les erreurs.`,
+            variant: updated > 0 ? (updated === count ? "success" : "default") : "critical"
+        });
+
+        await checkUpdates(true);
+    }
+
     const installedCount = installed.length;
     const favoriteCount = favoriteKeys.size;
+    const updateCount = Object.values(updates).filter(info => info.updateAvailable).length;
 
     return (
         <div className={storeCl("root")}>
@@ -351,12 +446,41 @@ export function PluginStore({ onCount }: PluginStoreProps) {
 
             {installed.length > 0 && (
                 <section className={storeCl("installed")}>
-                    <Heading tag="h4" className={classes(Margins.bottom8, Margins.top20)}>
-                        Plugins BetterDiscord installés
-                    </Heading>
+                    <div className={storeCl("installed-head")}>
+                        <Heading tag="h4" className={classes(Margins.bottom8, Margins.top20)}>
+                            Plugins BetterDiscord installés
+                        </Heading>
+                        <div className={storeCl("installed-head-actions")}>
+                            {updateCount > 0 && (
+                                <span className={storeCl("update-count")}>
+                                    {updateCount} mise{updateCount > 1 ? "s" : ""} à jour
+                                </span>
+                            )}
+                            <Button
+                                size="small"
+                                variant="secondary"
+                                disabled={checkingUpdates}
+                                onClick={() => void checkUpdates(true)}
+                            >
+                                {checkingUpdates ? "Vérification…" : "Vérifier les mises à jour"}
+                            </Button>
+                            {updateCount > 0 && (
+                                <Button
+                                    size="small"
+                                    variant="primary"
+                                    disabled={busy !== null || checkingUpdates}
+                                    onClick={() => void updateAll()}
+                                >
+                                    Tout mettre à jour
+                                </Button>
+                            )}
+                        </div>
+                    </div>
                     <div className={storeCl("installed-list")}>
                         {installed.map(entry => {
                             const enabled = isExternalPluginEnabled(entry.fileName);
+                            const update = updates[entry.fileName];
+                            const updating = busy === `update:${entry.fileName}`;
                             return (
                                 <div key={entry.fileName} className={storeCl("installed-row")}>
                                     <div className={storeCl("installed-info")}>
@@ -367,6 +491,21 @@ export function PluginStore({ onCount }: PluginStoreProps) {
                                             {entry.fileName ? ` · ${entry.fileName}` : ""}
                                         </span>
                                     </div>
+                                    {update?.updateAvailable && (
+                                        <span className={storeCl("update-tag")}>
+                                            v{entry.version || "?"} → v{update.latestVersion}
+                                        </span>
+                                    )}
+                                    {update?.updateAvailable && (
+                                        <Button
+                                            size="small"
+                                            variant="primary"
+                                            disabled={updating || busy !== null}
+                                            onClick={() => void updatePlugin(entry)}
+                                        >
+                                            {updating ? "Mise à jour…" : "Mettre à jour"}
+                                        </Button>
+                                    )}
                                     <Button
                                         size="small"
                                         variant={enabled ? "secondary" : "primary"}
@@ -404,10 +543,12 @@ export function PluginStore({ onCount }: PluginStoreProps) {
                 <div className={classes(cl("grid"), Margins.top16)}>
                     {plugins.map(plugin => {
                         const entry = matchingInstalled(plugin, installed);
+                        const update = entry ? updates[entry.fileName] : undefined;
                         const favorite = favoriteKeys.has(`betterdiscord:${plugin.id}`);
                         const page = pageUrl(plugin);
                         const installing = busy === `install:${plugin.id}`;
                         const removing = busy === `remove:${plugin.id}`;
+                        const updating = entry ? busy === `update:${entry.fileName}` : false;
 
                         return (
                             <article key={plugin.id} className={cl("card", entry && "card-installed")}>
@@ -438,6 +579,9 @@ export function PluginStore({ onCount }: PluginStoreProps) {
                                         </span>
                                     )}
                                     {entry && <span className={cl("badge", "badge-installed")}>Installé</span>}
+                                    {update?.updateAvailable && (
+                                        <span className={cl("badge", "badge-update")}>Mise à jour dispo</span>
+                                    )}
                                     <span className={cl("badge", "badge-source", "badge-source-betterdiscord")}>
                                         <PluginsIcon width={13} height={13} />
                                         BetterDiscord
@@ -484,14 +628,25 @@ export function PluginStore({ onCount }: PluginStoreProps) {
                                     )}
 
                                     <div className={cl("actions")}>
-                                        <Button
-                                            size="small"
-                                            variant={entry ? "dangerSecondary" : "primary"}
-                                            disabled={installing || removing}
-                                            onClick={() => entry ? void uninstall(plugin, entry) : void install(plugin)}
-                                        >
-                                            {entry ? (removing ? "Suppression…" : "Supprimer") : (installing ? "Installation…" : "Installer")}
-                                        </Button>
+                                        {entry && update?.updateAvailable ? (
+                                            <Button
+                                                size="small"
+                                                variant="primary"
+                                                disabled={updating || busy !== null}
+                                                onClick={() => void updatePlugin(entry)}
+                                            >
+                                                {updating ? "Mise à jour…" : "Mettre à jour"}
+                                            </Button>
+                                        ) : (
+                                            <Button
+                                                size="small"
+                                                variant={entry ? "dangerSecondary" : "primary"}
+                                                disabled={installing || removing || updating}
+                                                onClick={() => entry ? void uninstall(plugin, entry) : void install(plugin)}
+                                            >
+                                                {entry ? (removing ? "Suppression…" : "Supprimer") : (installing ? "Installation…" : "Installer")}
+                                            </Button>
+                                        )}
                                         <LinkButton size="small" href={page}>Détails</LinkButton>
                                     </div>
                                 </div>

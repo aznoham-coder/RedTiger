@@ -12,6 +12,8 @@ import { IpcEvents } from "@shared/IpcEvents";
 import type {
     ExternalPluginInstallResult,
     ExternalPluginSource,
+    ExternalPluginUpdateInfo,
+    ExternalPluginUpdateResult,
     InstalledExternalPluginMeta,
     LivePluginCatalog
 } from "@shared/plugins";
@@ -73,7 +75,9 @@ export default {
             invoke<ExternalPluginInstallResult>(IpcEvents.INSTALL_EXTERNAL_PLUGIN, url, name),
         listInstalled: () => invoke<InstalledExternalPluginMeta[]>(IpcEvents.LIST_EXTERNAL_PLUGINS),
         readInstalled: (fileName: string) => invoke<ExternalPluginSource | null>(IpcEvents.READ_EXTERNAL_PLUGIN, fileName),
-        removeInstalled: (fileName: string) => invoke<boolean>(IpcEvents.REMOVE_EXTERNAL_PLUGIN, fileName)
+        removeInstalled: (fileName: string) => invoke<boolean>(IpcEvents.REMOVE_EXTERNAL_PLUGIN, fileName),
+        checkUpdates: (force?: boolean) => invoke<ExternalPluginUpdateInfo[]>(IpcEvents.CHECK_EXTERNAL_PLUGIN_UPDATES, force),
+        update: (fileName: string) => invoke<ExternalPluginUpdateResult>(IpcEvents.UPDATE_EXTERNAL_PLUGIN, fileName)
     },
 
     safeMode: {
