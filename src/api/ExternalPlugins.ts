@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { get as dataGet, del as dataDel, set as dataSet } from "@api/DataStore";
 import { addContextMenuPatch, removeContextMenuPatch } from "@api/ContextMenu";
 import { showNotice } from "@api/Notices";
 import { Settings } from "@api/Settings";
@@ -13,7 +12,7 @@ import type { InstalledExternalPluginMeta } from "@shared/plugins";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
 import { isSafeMode } from "@utils/safeMode";
-import { findAll, find, findByCode, findByProps, findStore, filters, waitFor } from "@webpack";
+import { cache, findStore, waitFor } from "@webpack";
 import { closeModal, Modal, openModal, React, ReactDOM, showToast } from "@webpack/common";
 
 const logger = new Logger("ExternalPlugins", "#f0b232");
@@ -68,129 +67,472 @@ function parseHeader(source: string, fileName: string) {
     };
 }
 
-function findInTree(tree: any, filter: (node: any) => boolean, options: { walkable?: string[]; ignore?: string[]; maxDepth?: number; } = {}, depth = 0): any {
+/**
+ * BetterDiscord compatible tree walker. `searchFilter` may be a function or a
+ * property name, exactly like the original `BdApi.Utils.findInTree`.
+ */
+function findInTree(tree: any, searchFilter: ((node: any) => boolean) | string, options: { walkable?: string[]; ignore?: string[]; maxDepth?: number; } = {}, depth = 0): any {
     if (tree == null || depth > (options.maxDepth ?? 100)) return undefined;
-    if (filter(tree)) return tree;
+
+    const predicate = typeof searchFilter === "function"
+        ? searchFilter
+        : typeof searchFilter === "string"
+            ? (node: any) => node?.[searchFilter] != null
+            : () => false;
+
+    if (predicate(tree)) return tree;
 
     const ignore = new Set(options.ignore ?? ["_state", "__proto__", "constructor", "prototype"]);
     const keys = options.walkable ?? Object.keys(tree);
     for (const key of keys) {
         if (ignore.has(key)) continue;
-        const value = tree[key];
+
+        let value: any;
+        try { value = tree[key]; } catch { continue; }
         if (value == null || typeof value !== "object") continue;
-        const result = findInTree(value, filter, options, depth + 1);
+
+        const result = findInTree(value, predicate, options, depth + 1);
         if (result !== undefined) return result;
     }
+
     return undefined;
 }
 
-function makePatcher(pluginName: string) {
-    const restores: Array<() => void> = [];
+/* -------------------------------------------------------------------------- */
+/*                          BetterDiscord Webpack filters                     */
+/* -------------------------------------------------------------------------- */
 
-    function patch(target: any, method: string, kind: "before" | "after" | "instead", callback: (...args: any[]) => any) {
-        if (!target || typeof target[method] !== "function") return false;
+type WebpackFilter = (module: any) => boolean;
 
-        const original = target[method];
+function stringifySource(module: any) {
+    if (typeof module === "function") return Function.prototype.toString.call(module);
+    if (typeof module?.render === "function") return Function.prototype.toString.call(module.render);
+    return "";
+}
+
+function matchesSource(module: any, patterns: Array<string | RegExp>) {
+    const source = stringifySource(module);
+    if (!source) return false;
+
+    return patterns.every(pattern => {
+        if (typeof pattern === "string") return source.includes(pattern);
+        pattern.lastIndex = 0;
+        return pattern.test(source);
+    });
+}
+
+const bdFilters: Record<string, (...args: any[]) => WebpackFilter> = {
+    byProps: (...props: string[]) => (module: any) =>
+        props.every(prop => module?.[prop] !== undefined),
+
+    byKeys: (...keys: string[]) => (module: any) =>
+        module != null && keys.every(key => key in Object(module)),
+
+    byDisplayName: (name: string | RegExp) => (module: any) => {
+        const candidates = [
+            module?.displayName,
+            module?.type?.displayName,
+            module?.type?.name,
+            module?.render?.displayName,
+            module?.render?.name
+        ];
+
+        if (typeof name === "string") return candidates.includes(name);
+        return candidates.some(candidate => typeof candidate === "string" && (name.lastIndex = 0, name.test(candidate)));
+    },
+
+    byStrings: (...strings: Array<string | RegExp>) => (module: any) =>
+        matchesSource(module, strings),
+
+    bySource: (...strings: Array<string | RegExp>) => (module: any) =>
+        matchesSource(module, strings),
+
+    byRegex: (regex: RegExp) => (module: any) => {
+        if (typeof module !== "function") return false;
+        regex.lastIndex = 0;
+        return regex.test(Function.prototype.toString.call(module));
+    },
+
+    byPrototypeKeys: (...keys: string[]) => (module: any) =>
+        module?.prototype != null && keys.every(key => key in module.prototype),
+
+    byPrototypeFields: (...keys: string[]) => (module: any) =>
+        module?.prototype != null && keys.every(key => key in module.prototype),
+
+    byComponentType: (type: any) => (module: any) => module?.type === type,
+
+    byStoreName: (name: string) => (module: any) =>
+        module?.getName?.() === name
+        || module?.constructor?.displayName === name
+        || module?.constructor?.name === name
+};
+
+function toFilter(filter: any): WebpackFilter | null {
+    if (typeof filter === "function") return filter;
+
+    if (Array.isArray(filter))
+        return bdFilters.byProps(...filter);
+
+    if (filter && typeof filter === "object") {
+        const entries = Object.entries(filter);
+        return (module: any) => entries.every(([key, value]) => module?.[key] === value);
+    }
+
+    return null;
+}
+
+interface ModuleMatch {
+    value: any;
+    exports: any;
+    prop: string | null;
+    id: string;
+}
+
+/**
+ * BetterDiscord search semantics:
+ *  - the filter is run on the default export by default (`searchDefault`);
+ *  - `defaultExport: false` returns all exports instead of only the default;
+ *  - `searchExports: true` also runs the filter on every export of a module.
+ */
+function matchModule(exports: any, filter: WebpackFilter, options: any = {}): Omit<ModuleMatch, "id"> | undefined {
+    if (exports == null) return undefined;
+
+    try {
+        if (filter(exports)) return { value: exports, exports, prop: null };
+
+        if (options.searchDefault !== false && exports.default != null && filter(exports.default)) {
+            return {
+                value: options.defaultExport === false ? exports : exports.default,
+                exports,
+                prop: "default"
+            };
+        }
+
+        if (options.searchExports && typeof exports === "object") {
+            for (const prop of Object.keys(exports)) {
+                if (prop === "default") continue;
+
+                let value: any;
+                try { value = exports[prop]; } catch { continue; }
+                if (value == null) continue;
+
+                if (filter(value)) {
+                    return {
+                        value: options.defaultExport === false ? exports : value,
+                        exports,
+                        prop
+                    };
+                }
+            }
+        }
+    } catch { /* malformed module, ignore */ }
+
+    return undefined;
+}
+
+function collectModuleMatches(filter: WebpackFilter, options: any = {}): ModuleMatch[] {
+    const results: ModuleMatch[] = [];
+    const moduleCache = cache as any;
+    if (!moduleCache) return results;
+
+    for (const key in moduleCache) {
+        const module = moduleCache[key];
+        if (!module || module.exports == null) continue;
+
+        const match = matchModule(module.exports, filter, options);
+        if (match) results.push({ ...match, id: String(key) });
+    }
+
+    return results;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                   Patcher                                  */
+/* -------------------------------------------------------------------------- */
+
+interface PatchEntry {
+    caller: string;
+    target: any;
+    method: string;
+    kind: "before" | "after" | "instead";
+    original: any;
+    replacement: any;
+    descriptor?: PropertyDescriptor;
+}
+
+function makePatcher(defaultCaller: string) {
+    const patches: PatchEntry[] = [];
+
+    function normalize(args: any[]) {
+        if (typeof args[0] === "string") {
+            return {
+                caller: args[0],
+                target: args[1],
+                method: args[2],
+                callback: args[3]
+            };
+        }
+
+        return {
+            caller: defaultCaller,
+            target: args[0],
+            method: args[1],
+            callback: args[2]
+        };
+    }
+
+    function patch(kind: PatchEntry["kind"], args: any[]) {
+        const { caller, target, method, callback } = normalize(args);
+        if (target == null || typeof method !== "string" || typeof callback !== "function") return false;
+
         const descriptor = Object.getOwnPropertyDescriptor(target, method);
-        if (descriptor && !descriptor.configurable) return false;
+
+        // Patching a getter/setter property (used by a few BD plugins).
+        if (descriptor && (descriptor.get || descriptor.set) && typeof descriptor.get === "function") {
+            if (!descriptor.configurable) return false;
+
+            const originalGetter = descriptor.get;
+            const getter = function (this: any) {
+                if (kind === "before") {
+                    try { callback.call(this, this, []); } catch (error) { reportPluginError(caller, error); }
+                    return originalGetter.call(this);
+                }
+
+                if (kind === "after") {
+                    const value = originalGetter.call(this);
+                    try {
+                        const patched = callback.call(this, this, [], value);
+                        return patched === undefined ? value : patched;
+                    } catch (error) {
+                        reportPluginError(caller, error);
+                        return value;
+                    }
+                }
+
+                try {
+                    return callback.call(this, this, [], originalGetter.bind(this));
+                } catch (error) {
+                    reportPluginError(caller, error);
+                    return originalGetter.call(this);
+                }
+            };
+
+            try {
+                Object.defineProperty(target, method, { ...descriptor, get: getter });
+            } catch {
+                return false;
+            }
+
+            patches.push({ caller, target, method, kind, original: originalGetter, replacement: getter, descriptor });
+            return true;
+        }
+
+        const original = descriptor?.value ?? target[method];
+        if (typeof original !== "function") return false;
 
         let replacement: (...args: any[]) => any;
+
         if (kind === "before") {
             replacement = function (this: any, ...args: any[]) {
-                try {
-                    callback.call(this, this, args);
-                } catch (error) {
-                    reportPluginError(pluginName, error);
-                }
+                try { callback.call(this, this, args); } catch (error) { reportPluginError(caller, error); }
                 return original.apply(this, args);
             };
         } else if (kind === "after") {
             replacement = function (this: any, ...args: any[]) {
                 const result = original.apply(this, args);
                 try {
-                    callback.call(this, this, args, result);
+                    const patched = callback.call(this, this, args, result);
+                    return patched === undefined ? result : patched;
                 } catch (error) {
-                    reportPluginError(pluginName, error);
+                    reportPluginError(caller, error);
+                    return result;
                 }
-                return result;
             };
         } else {
             replacement = function (this: any, ...args: any[]) {
                 try {
-                    return callback.call(this, this, args);
+                    return callback.call(this, this, args, original.bind(this));
                 } catch (error) {
-                    reportPluginError(pluginName, error);
-                    // A failing "instead" hook must not take the whole Discord UI down:
-                    // fall back to the original implementation.
+                    reportPluginError(caller, error);
+                    // A failing "instead" hook must not take the whole Discord UI down.
                     return original.apply(this, args);
                 }
             };
         }
 
-        target[method] = replacement;
-        restores.push(() => {
-            if (target[method] === replacement) target[method] = original;
-        });
+        try {
+            target[method] = replacement;
+            if (target[method] !== replacement) {
+                Object.defineProperty(target, method, {
+                    ...(descriptor ?? { configurable: true, enumerable: false }),
+                    value: replacement
+                });
+            }
+        } catch {
+            return false;
+        }
+
+        patches.push({ caller, target, method, kind, original, replacement, descriptor });
         return true;
     }
 
-    return {
-        before: (target: any, method: string, callback: (...args: any[]) => any) => patch(target, method, "before", callback),
-        after: (target: any, method: string, callback: (...args: any[]) => any) => patch(target, method, "after", callback),
-        instead: (target: any, method: string, callback: (...args: any[]) => any) => patch(target, method, "instead", callback),
-        patch,
-        unpatchAll: (_name?: string) => {
-            for (const restore of restores.splice(0)) {
-                try { restore(); } catch { /* ignore */ }
+    function restore(entry: PatchEntry) {
+        try {
+            if (entry.descriptor) {
+                Object.defineProperty(entry.target, entry.method, entry.descriptor);
+            } else if (entry.target[entry.method] === entry.replacement) {
+                delete entry.target[entry.method];
             }
+        } catch { /* ignore */ }
+    }
+
+    return {
+        before: (...args: any[]) => patch("before", args),
+        after: (...args: any[]) => patch("after", args),
+        instead: (...args: any[]) => patch("instead", args),
+        patch: (target: any, method: string, callback: (...args: any[]) => any) => patch("instead", [target, method, callback]),
+        unpatchAll: (caller?: string) => {
+            const remaining: PatchEntry[] = [];
+            for (let i = patches.length - 1; i >= 0; i--) {
+                const entry = patches[i];
+                if (caller && entry.caller !== caller) {
+                    remaining.unshift(entry);
+                    continue;
+                }
+                restore(entry);
+            }
+            patches.length = 0;
+            patches.push(...remaining);
         },
-        getPatchesByCaller: () => []
+        getPatchesByCaller: (caller: string) => patches.filter(entry => entry.caller === caller)
     };
 }
+
+/* -------------------------------------------------------------------------- */
+/*                                   BdApi                                    */
+/* -------------------------------------------------------------------------- */
 
 function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginName: string) {
     const styleIds = new Set<string>();
     const patcher = makePatcher(pluginName);
     const domId = (id: string) => `${pluginName.replace(/\W+/g, "-")}-${id}`;
 
-    const webpack = {
-        getModule(filterFn: any, options?: { searchExports?: boolean; }) {
-            try {
-                if (Array.isArray(filterFn)) return findByProps(...filterFn);
-                if (filterFn && typeof filterFn === "object") return findByProps(...Object.keys(filterFn));
-                if (typeof filterFn === "function") return find(filterFn, { isIndirect: !!options?.searchExports });
-            } catch { /* not found */ }
-            return undefined;
-        },
-        getByProps: (...props: string[]) => {
-            try { return findByProps(...props); } catch { return undefined; }
-        },
-        getByKeys: (...props: string[]) => {
-            try { return findByProps(...props); } catch { return undefined; }
-        },
-        getByStrings: (...strings: string[]) => {
-            try { return findByCode(...strings); } catch { return undefined; }
-        },
-        getStore(name: string) {
-            try { return findStore(name); } catch { return undefined; }
-        },
-        getModules(filterFn: any) {
-            try { return findAll(typeof filterFn === "function" ? filterFn : filters.byProps(...Object.keys(filterFn ?? {}))); } catch { return []; }
-        },
-        waitForModule(filterFn: any, callback?: (module: any) => void) {
-            waitFor(filterFn, module => callback?.(module));
-        },
-        Filters: filters,
-        getModuleByDisplayName(name: string) {
-            try { return find(m => m?.displayName === name || m?.type?.displayName === name); } catch { return undefined; }
-        }
+    const getModule = (filter: any, options: any = {}) => {
+        const fn = toFilter(filter);
+        if (!fn) return undefined;
+        const [match] = collectModuleMatches(fn, options);
+        return match?.value;
     };
 
-    const react = React;
-    const ReactDOMApi = ReactDOM;
+    const getModules = (filter: any, options: any = {}) => {
+        const fn = toFilter(filter);
+        if (!fn) return [];
+        return collectModuleMatches(fn, { searchExports: true, ...options }).map(match => match.value);
+    };
+
+    const getWithKey = (filter: any, options: any = {}) => {
+        const fn = toFilter(filter);
+        if (!fn) return [undefined, undefined];
+
+        const [match] = collectModuleMatches(fn, options);
+        if (!match) return [undefined, undefined];
+
+        return [match.exports, match.prop ?? match.id];
+    };
+
+    function waitForModule(filter: any, callbackOrOptions?: any, maybeOptions?: any): Promise<any> {
+        const callback = typeof callbackOrOptions === "function" ? callbackOrOptions : undefined;
+        const options = callbackOrOptions && typeof callbackOrOptions === "object"
+            ? callbackOrOptions
+            : (maybeOptions ?? {});
+
+        const fn = toFilter(filter);
+        if (!fn) return Promise.resolve(undefined);
+
+        const existing = getModule(filter, options);
+        if (existing != null) {
+            callback?.(existing);
+            return Promise.resolve(existing);
+        }
+
+        return new Promise(resolve => {
+            let settled = false;
+            const finish = (value: any) => {
+                if (settled) return;
+                settled = true;
+                callback?.(value);
+                resolve(value);
+            };
+
+            try {
+                waitFor(module => {
+                    const match = matchModule(module, fn, options);
+                    if (!match) return false;
+                    finish(match.value);
+                    return true;
+                }, () => { }, { isIndirect: true });
+            } catch {
+                finish(undefined);
+            }
+        });
+    }
+
+    const webpack = {
+        getModule,
+        getModules,
+        getByKeys: (...keys: string[]) => getModule(bdFilters.byKeys(...keys), { searchExports: true }),
+        getByProps: (...props: string[]) => getModule(bdFilters.byKeys(...props), { searchExports: true }),
+        getByStrings: (...strings: Array<string | RegExp>) => getModule(bdFilters.byStrings(...strings), { searchExports: true }),
+        getBySource: (...strings: Array<string | RegExp>) => getModule(bdFilters.byStrings(...strings), { searchExports: true }),
+        getByPrototypeKeys: (...keys: string[]) => getModule(bdFilters.byPrototypeKeys(...keys), { searchExports: true }),
+        getByPrototypeFields: (...keys: string[]) => getModule(bdFilters.byPrototypeKeys(...keys), { searchExports: true }),
+        getByDisplayName: (name: string | RegExp) => getModule(bdFilters.byDisplayName(name), { searchExports: true }),
+        getModuleByDisplayName: (name: string | RegExp) => getModule(bdFilters.byDisplayName(name), { searchExports: true }),
+        getModuleByPrototypes: (...keys: string[]) => getModule(bdFilters.byPrototypeKeys(...keys), { searchExports: true }),
+        getAllByKeys: (...keys: string[]) => getModules(bdFilters.byKeys(...keys)),
+        getAllByProps: (...props: string[]) => getModules(bdFilters.byKeys(...props)),
+        getAllByStrings: (...strings: Array<string | RegExp>) => getModules(bdFilters.byStrings(...strings)),
+        getWithKey,
+        getBulk: (...queries: any[]) => queries.map(query => {
+            if (Array.isArray(query)) return getModule(query[0], query[1]);
+            if (query && typeof query === "object" && "filter" in query) return getModule(query.filter, query.options);
+            return undefined;
+        }),
+        getStore(name: string) {
+            try { return findStore(name) ?? undefined; } catch { return undefined; }
+        },
+        waitForModule,
+        Filters: bdFilters
+    };
 
     const modalKeys = new Map<string, any>();
     let modalCounter = 0;
+
+    function renderContent(content: any) {
+        if (content == null) return null;
+        if (typeof content === "function") return content();
+        if (typeof content === "string" || typeof content === "number") return React.createElement("p", null, String(content));
+        if (typeof Node !== "undefined" && content instanceof Node) {
+            return React.createElement("div", { dangerouslySetInnerHTML: { __html: (content as HTMLElement).outerHTML ?? content.textContent ?? "" } });
+        }
+        return content;
+    }
+
+    function reactNodeText(node: any, depth = 0): string {
+        if (node == null || depth > 8) return "";
+        if (typeof node === "string" || typeof node === "number") return String(node);
+        if (Array.isArray(node)) return node.map(child => reactNodeText(child, depth + 1)).join("");
+
+        if (typeof node === "object") {
+            if (typeof node.textContent === "string") return node.textContent;
+            if (node.content != null) return reactNodeText(node.content, depth + 1);
+            if (node.message != null) return reactNodeText(node.message, depth + 1);
+            if (node.text != null) return reactNodeText(node.text, depth + 1);
+            if (node.props?.children != null) return reactNodeText(node.props.children, depth + 1);
+        }
+
+        return "";
+    }
 
     function openPluginModal(title: any, content: any, options: any = {}) {
         const id = `bdapi-modal-${pluginName.replace(/\W+/g, "-")}-${++modalCounter}`;
@@ -208,7 +550,7 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
             const handle = openModal((props: any) => React.createElement(
                 Modal,
                 { ...props, title: String(title ?? ""), actions },
-                typeof content === "string" ? React.createElement("p", null, content) : content
+                renderContent(content)
             ));
             modalKeys.set(id, handle ?? id);
         } catch (error) {
@@ -226,38 +568,24 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
         try { closeModal(handle); } catch (error) { reportPluginError(pluginName, error); }
     }
 
-    const contextMenuPatches: Array<{ navId: string | string[]; patch: (children: any[], ...args: any[]) => void; }> = [];
-    const contextMenu = {
-        patch(navId: string | string[], callback: (children: any[], ...args: any[]) => void) {
-            try {
-                const wrapped = (children: any[], ...args: any[]) => {
-                    try { callback(children, ...args); } catch (error) { reportPluginError(pluginName, error); }
-                };
-                addContextMenuPatch(navId, wrapped as any);
-                contextMenuPatches.push({ navId, patch: wrapped });
-                return true;
-            } catch (error) {
-                reportPluginError(pluginName, error);
-                return false;
-            }
-        },
-        unpatchAll() {
-            for (const entry of contextMenuPatches.splice(0)) {
-                try { removeContextMenuPatch(entry.navId, entry.patch as any); } catch { /* ignore */ }
-            }
-        }
-    };
+    function showToastCompat(content: any, options: any = {}) {
+        const type = options?.type ?? content?.type;
+        const text = reactNodeText(content);
+        const variant = type === "success"
+            ? "success"
+            : type === "error" || type === "danger"
+                ? "critical"
+                : "default";
+
+        showToast({ text: text || String(content ?? ""), variant });
+    }
 
     const ui = {
-        showToast(content: any, options: any = {}) {
-            const text = typeof content === "string" ? content : content?.content ?? content?.message ?? "";
-            showToast({ text, variant: options.type === "error" ? "critical" : options.type === "success" ? "success" : "default" });
-        },
+        showToast: showToastCompat,
         showNotice(content: any, options: any = {}) {
-            const text = typeof content === "string" ? content : content?.content ?? content?.message ?? "";
             const button = options.buttons?.[0];
-            showNotice(text, button?.label ?? "OK", () => {
-                try { button?.callback?.(); } catch (error) { logger.error("Plugin notice callback failed", error); }
+            showNotice(reactNodeText(content) || "Plugin", button?.label ?? "OK", () => {
+                try { (button?.onClick ?? button?.callback)?.(); } catch (error) { logger.error("Plugin notice callback failed", error); }
             });
         },
         showConfirmationModal(title: string, content: any, options: any = {}) {
@@ -276,16 +604,74 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
                 ]
             });
         },
+        alert(titleOrContent: any, maybeContent?: any) {
+            const hasTitle = maybeContent !== undefined;
+            return openPluginModal(hasTitle ? titleOrContent : "", hasTitle ? maybeContent : titleOrContent, {
+                actions: [{ label: "OK", variant: "primary" }]
+            });
+        },
         showModal: openPluginModal,
         closeModal: closePluginModal,
         showInviteModal() { /* not supported */ },
-        alert(text: any) { window.alert(String(text)); }
+        createTooltip(node: HTMLElement, text: string, _options: any = {}) {
+            const labelElement = document.createElement("div");
+            labelElement.textContent = text;
+            labelElement.style.cssText = [
+                "position:fixed",
+                "z-index:10000",
+                "pointer-events:none",
+                "display:none",
+                "padding:4px 8px",
+                "border-radius:4px",
+                "background:var(--background-floating,#111214)",
+                "color:var(--white-500,#fff)",
+                "font-size:12px",
+                "box-shadow:var(--elevation-high)"
+            ].join(";");
+
+            const move = (event: MouseEvent) => {
+                labelElement.style.left = `${event.clientX + 12}px`;
+                labelElement.style.top = `${event.clientY + 12}px`;
+            };
+            const show = () => {
+                if (!labelElement.isConnected) document.body.append(labelElement);
+                labelElement.style.display = "block";
+            };
+            const hide = () => { labelElement.style.display = "none"; };
+            const destroy = () => {
+                node.removeEventListener("mouseenter", show);
+                node.removeEventListener("mouseleave", hide);
+                node.removeEventListener("mousemove", move);
+                labelElement.remove();
+            };
+
+            node.addEventListener("mouseenter", show);
+            node.addEventListener("mouseleave", hide);
+            node.addEventListener("mousemove", move);
+
+            return { labelElement, show, hide, destroy };
+        }
     };
 
     const dom = {
-        addStyle(id: string, css: string) {
+        addStyle(idOrCss: any, maybeCss?: string) {
+            let id: string;
+            let css: string;
+
+            if (typeof idOrCss === "object" && idOrCss != null) {
+                id = String(idOrCss.id ?? pluginName);
+                css = String(idOrCss.css ?? "");
+            } else if (typeof maybeCss === "string") {
+                id = String(idOrCss);
+                css = maybeCss;
+            } else {
+                id = pluginName;
+                css = String(idOrCss ?? "");
+            }
+
             const key = domId(id);
-            this.removeStyle(id);
+            dom.removeStyle(id);
+
             const style = document.createElement("style");
             style.id = key;
             style.dataset.redtigerName = `external:${pluginName}`;
@@ -293,12 +679,18 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
             managedStyleRootNode.append(style);
             styleIds.add(id);
         },
-        removeStyle(id: string) {
+        removeStyle(idOrArgs: any) {
+            const id = typeof idOrArgs === "object" && idOrArgs != null ? String(idOrArgs.id ?? pluginName) : String(idOrArgs);
             const style = document.getElementById(domId(id));
             if (style) style.remove();
             styleIds.delete(id);
         },
         createElement: (tag: any, props: any, ...children: any[]) => React.createElement(tag, props, ...children),
+        parseHTML(html: string) {
+            const template = document.createElement("template");
+            template.innerHTML = String(html).trim();
+            return template.content.firstElementChild;
+        },
         onRemoved(node: Node, callback: () => void) {
             const observer = new MutationObserver(() => {
                 if (!node.isConnected) {
@@ -311,35 +703,124 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
         }
     };
 
+    /* ------------------------------ Data (sync) ------------------------------ */
+
+    const dataKey = (scope: string, key: string) => `redtiger.bdapi.data.${encodeURIComponent(scope)}.${encodeURIComponent(key)}`;
+
+    function readDataRaw(scope: string, key: string): string | null {
+        try { return window.localStorage.getItem(dataKey(scope, key)); } catch { return null; }
+    }
+
+    function writeDataRaw(scope: string, key: string, value: string) {
+        try { window.localStorage.setItem(dataKey(scope, key), value); } catch { /* ignore quota errors */ }
+    }
+
+    function deleteDataRaw(scope: string, key: string) {
+        try { window.localStorage.removeItem(dataKey(scope, key)); } catch { /* ignore */ }
+    }
+
+    function parseData(raw: string | null) {
+        if (raw == null) return undefined;
+        try { return JSON.parse(raw); } catch { return raw; }
+    }
+
+    // BetterDiscord exposes a *synchronous* Data API. The old async DataStore
+    // implementation broke every plugin doing `const value = Data.load(...)`.
     const data = {
-        load: (key: string, fallback?: any) => dataGet(`externalPlugin:${pluginName}:${key}`).then(value => value ?? fallback),
-        save: (key: string, value: any) => dataSet(`externalPlugin:${pluginName}:${key}`, value),
-        delete: (key: string) => dataDel(`externalPlugin:${pluginName}:${key}`)
+        save(...args: any[]) {
+            const [first, second, third] = args;
+            if (args.length >= 3) {
+                writeDataRaw(String(first), String(second), JSON.stringify(third));
+            } else {
+                writeDataRaw(pluginName, String(first), JSON.stringify(second));
+            }
+        },
+        load(...args: any[]) {
+            const [first, second] = args;
+
+            if (args.length >= 2 && typeof second === "string") {
+                // Unbound signature: load(pluginName, key)
+                const scoped = readDataRaw(String(first), second);
+                if (scoped != null) return parseData(scoped);
+
+                if (first === pluginName || first === meta.name) return undefined;
+
+                // Bound signature with a string fallback: load(key, fallback)
+                const own = readDataRaw(pluginName, String(first));
+                if (own != null) return parseData(own);
+                return second;
+            }
+
+            const raw = readDataRaw(pluginName, String(first));
+            return raw == null ? second : parseData(raw);
+        },
+        delete(...args: any[]) {
+            const [first, second] = args;
+            if (typeof second === "string") deleteDataRaw(String(first), second);
+            else deleteDataRaw(pluginName, String(first));
+        }
     };
 
     const net = {
         fetch: (...args: any[]) => (globalThis as any).fetch(...args)
     };
 
-    const utils = {
-        findInTree,
-        getNestedProp: (obj: any, path: string) => path.split(".").reduce((value, key) => value?.[key], obj),
-        debounce(fn: (...args: any[]) => any, delay = 300) {
-            let timer: ReturnType<typeof setTimeout>;
-            return (...args: any[]) => {
-                clearTimeout(timer);
-                timer = setTimeout(() => fn(...args), delay);
-            };
-        },
-        throttle(fn: (...args: any[]) => any, delay = 300) {
-            let last = 0;
-            return (...args: any[]) => {
-                const now = Date.now();
-                if (now - last < delay) return;
+    function bdDebounce(fn: (...args: any[]) => any, delay = 300) {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const wrapped: any = (...args: any[]) => {
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(() => fn(...args), delay);
+        };
+        wrapped.cancel = () => {
+            if (timer) clearTimeout(timer);
+            timer = undefined;
+        };
+        return wrapped;
+    }
+
+    function bdThrottle(fn: (...args: any[]) => any, delay = 300) {
+        let last = 0;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const wrapped: any = (...args: any[]) => {
+            const now = Date.now();
+            const remaining = delay - (now - last);
+            if (remaining <= 0) {
+                if (timer) { clearTimeout(timer); timer = undefined; }
                 last = now;
                 return fn(...args);
-            };
+            }
+            if (!timer) {
+                timer = setTimeout(() => {
+                    timer = undefined;
+                    last = Date.now();
+                    fn(...args);
+                }, remaining);
+            }
+        };
+        wrapped.cancel = () => {
+            if (timer) clearTimeout(timer);
+            timer = undefined;
+        };
+        return wrapped;
+    }
+
+    const utils = {
+        findInTree,
+        findInReactTree: findInTree,
+        getNestedProp: (obj: any, path: string | string[]) => {
+            const parts = Array.isArray(path) ? path : String(path).split(".");
+            return parts.reduce((value, key) => value?.[key], obj);
         },
+        getNestedValue: (obj: any, path: string | string[]) => {
+            const parts = Array.isArray(path) ? path : String(path).split(".");
+            return parts.reduce((value, key) => value?.[key], obj);
+        },
+        extend(target: any, ...sources: any[]) {
+            return Object.assign(target, ...sources);
+        },
+        debounce: bdDebounce,
+        throttle: bdThrottle,
+        sleep: (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)),
         classNameFactory,
         copyToClipboard(text: string) {
             void navigator.clipboard?.writeText(text);
@@ -348,18 +829,183 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
             const div = document.createElement("div");
             div.textContent = text;
             return div.innerHTML;
+        },
+        semverCompare(a: string, b: string) {
+            const normalize = (value: string) => String(value).trim().replace(/^v/i, "").split(/[+-]/)[0].split(".").map(part => Number.parseInt(part, 10) || 0);
+            const left = normalize(a);
+            const right = normalize(b);
+            const length = Math.max(left.length, right.length);
+            for (let i = 0; i < length; i++) {
+                const diff = (left[i] ?? 0) - (right[i] ?? 0);
+                if (diff !== 0) return diff > 0 ? 1 : -1;
+            }
+            return 0;
         }
     };
 
+    /* ------------------------------- Components ------------------------------ */
+
+    function BdFlex(props: any) {
+        const { children, direction, justify, align, wrap, gap, className, style, ...rest } = props;
+        return React.createElement("div", {
+            ...rest,
+            className,
+            style: {
+                display: "flex",
+                flexDirection: direction === "vertical" ? "column" : direction === "horizontal" ? "row" : direction,
+                justifyContent: justify,
+                alignItems: align,
+                flexWrap: wrap,
+                gap,
+                ...style
+            }
+        }, children);
+    }
+
+    (BdFlex as any).Child = (props: any) => React.createElement(BdFlex, { grow: 1, ...props });
+
+    function BdText(props: any) {
+        const { children, size, color, weight, className, style, ...rest } = props;
+        return React.createElement("span", {
+            ...rest,
+            className,
+            style: {
+                fontSize: size,
+                color,
+                fontWeight: weight,
+                ...style
+            }
+        }, children);
+    }
+
+    function BdButton(props: any) {
+        const { children, onClick, disabled, color, look, size, fullWidth, className, style, ...rest } = props;
+        const background = color === "red"
+            ? "var(--red-430, #ed4245)"
+            : color === "green"
+                ? "var(--green-360, #23a55a)"
+                : color === "transparent" || look === "link"
+                    ? "transparent"
+                    : "var(--brand-experiment, #5865f2)";
+
+        return React.createElement("button", {
+            ...rest,
+            type: "button",
+            onClick,
+            disabled,
+            className,
+            style: {
+                padding: size === "small" ? "4px 10px" : size === "large" ? "10px 20px" : "8px 16px",
+                width: fullWidth ? "100%" : undefined,
+                border: look === "outlined" ? "1px solid currentColor" : "none",
+                borderRadius: 3,
+                background,
+                color: color === "transparent" || look === "link" ? "var(--text-link, #00a8fc)" : "var(--white-500, #fff)",
+                cursor: disabled ? "not-allowed" : "pointer",
+                opacity: disabled ? 0.5 : 1,
+                ...style
+            }
+        }, children);
+    }
+
+    const Components = {
+        Button: BdButton,
+        Flex: BdFlex,
+        Text: BdText,
+        Tooltip: (props: any) => {
+            const { children, text, ...rest } = props;
+            return React.createElement("div", { ...rest, title: typeof text === "string" ? text : undefined }, children);
+        },
+        FormSwitch: (props: any) => {
+            const { value, onChange, disabled, className, style } = props;
+            return React.createElement("input", {
+                type: "checkbox",
+                checked: !!value,
+                disabled,
+                className,
+                style: { cursor: disabled ? "not-allowed" : "pointer", ...style },
+                onChange: (event: any) => onChange?.(event.currentTarget.checked)
+            });
+        }
+    };
+
+    /* ------------------------------- ReactUtils ------------------------------ */
+
+    function getInternalInstance(node: any) {
+        if (!node) return null;
+        const key = Object.keys(node).find(key => key.startsWith("__reactFiber$") || key.startsWith("__reactInternalInstance$"));
+        return key ? node[key] : null;
+    }
+
+    function getOwnerInstance(node: any, options: any = {}) {
+        let fiber = getInternalInstance(node);
+        while (fiber) {
+            const type = fiber.type;
+            const name = type?.displayName ?? type?.name ?? type?.render?.displayName ?? type?.render?.name;
+
+            if (options.include && name && !options.include.includes(name)) {
+                fiber = fiber.return;
+                continue;
+            }
+            if (options.exclude && name && options.exclude.includes(name)) {
+                fiber = fiber.return;
+                continue;
+            }
+
+            const candidate = fiber.stateNode;
+            if (candidate && typeof candidate === "object" && candidate.props !== undefined && typeof candidate.setState === "function") {
+                if (!options.filter || options.filter(candidate)) return candidate;
+            }
+
+            fiber = fiber.return;
+        }
+        return undefined;
+    }
+
+    const ReactUtils = {
+        findInTree,
+        findInReactTree: findInTree,
+        getInternalInstance,
+        getOwnerInstance
+    };
+
+    /* --------------------------------- Plugins ------------------------------- */
+
+    function findExternal(name: string) {
+        for (const entry of loaded.values()) {
+            if (entry.fileName === name || entry.meta.name === name || entry.meta.name.toLowerCase() === name.toLowerCase())
+                return entry;
+        }
+        return undefined;
+    }
+
     const Plugins = {
-        isEnabled: (name: string) => !!Settings.plugins[name]?.enabled,
-        getAll: () => (window as any).RedTiger?.Plugins?.plugins ?? {},
-        get: (name: string) => (window as any).RedTiger?.Plugins?.plugins?.[name]
+        isEnabled(name: string) {
+            if (Settings.plugins?.[name]) return !!Settings.plugins[name].enabled;
+
+            const entry = findExternal(name);
+            if (entry) return isExternalPluginEnabled(entry.fileName);
+
+            return Settings.externalPlugins?.[name] === true;
+        },
+        getAll() {
+            const base = (window as any).RedTiger?.Plugins?.plugins ?? {};
+            const external: Record<string, any> = {};
+            for (const entry of loaded.values()) external[entry.meta.name] = entry.instance;
+            return { ...base, ...external };
+        },
+        get(name: string) {
+            return (window as any).RedTiger?.Plugins?.plugins?.[name] ?? findExternal(name)?.instance;
+        },
+        reload(name: string) {
+            const entry = findExternal(name);
+            return entry ? reloadExternalPlugin(entry.fileName) : Promise.resolve(false);
+        }
     };
 
     const Themes = {
-        isEnabled: () => false,
-        getAll: () => Settings.themeLinks ?? []
+        isEnabled: (name: string) => (Settings.enabledThemes ?? []).includes(name),
+        getAll: () => [...(Settings.enabledThemes ?? []), ...(Settings.themeLinks ?? [])]
     };
 
     class PluginLogger {
@@ -371,19 +1017,53 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
         debug(...args: any[]) { console.debug(`[${this.scope}]`, ...args); }
     }
 
+    /* -------------------------------- Context menu ---------------------------- */
+
+    const contextMenuPatches: Array<{ navId: string | string[]; patch: (children: any[], ...args: any[]) => void; }> = [];
+    const contextMenu = {
+        patch(navId: string | string[], callback: (children: any[], ...args: any[]) => void) {
+            try {
+                const wrapped = (children: any[], ...args: any[]) => {
+                    try { callback(children, ...args); } catch (error) { reportPluginError(pluginName, error); }
+                };
+                addContextMenuPatch(navId, wrapped as any);
+                contextMenuPatches.push({ navId, patch: wrapped });
+                return true;
+            } catch (error) {
+                reportPluginError(pluginName, error);
+                return false;
+            }
+        },
+        unpatch(navId: string | string[], callback?: (children: any[], ...args: any[]) => void) {
+            for (let i = contextMenuPatches.length - 1; i >= 0; i--) {
+                const entry = contextMenuPatches[i];
+                if (String(entry.navId) !== String(navId)) continue;
+                if (callback && entry.patch !== callback) continue;
+                try { removeContextMenuPatch(entry.navId, entry.patch as any); } catch { /* ignore */ }
+                contextMenuPatches.splice(i, 1);
+            }
+        },
+        unpatchAll() {
+            for (const entry of contextMenuPatches.splice(0)) {
+                try { removeContextMenuPatch(entry.navId, entry.patch as any); } catch { /* ignore */ }
+            }
+        },
+        buildItem(item: any) { return item; }
+    };
+
     const styleCleanup = () => {
         for (const id of [...styleIds]) dom.removeStyle(id);
     };
 
     return {
-        version: "1.0.0",
-        meta: { ...meta, name: pluginName },
-        React: react,
-        ReactDOM: ReactDOMApi,
+        version: "1.10.0",
+        meta: { ...meta, name: pluginName, id: fileName },
+        React,
+        ReactDOM: ReactDOM,
         Patcher: {
             ...patcher,
-            unpatchAll: () => {
-                patcher.unpatchAll();
+            unpatchAll: (caller?: string) => {
+                patcher.unpatchAll(caller);
                 styleCleanup();
             }
         },
@@ -396,26 +1076,46 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
         Plugins,
         Themes,
         Logger: PluginLogger,
-        Components: {},
+        Components,
+        ReactUtils,
         ContextMenu: contextMenu,
         _fileName: fileName
     };
 }
 
+/* -------------------------------------------------------------------------- */
+/*                              Plugin lifecycle                              */
+/* -------------------------------------------------------------------------- */
+
 function evaluatePlugin(meta: InstalledExternalPluginMeta, source: string) {
     const module = { exports: {} as any };
     const pluginName = meta.name || meta.fileName;
     const api = makeBdApi(meta.fileName, meta, pluginName);
+    const globals = globalThis as any;
+    const previousBdApi = globals.BdApi;
 
-    // eslint-disable-next-line no-new-func
-    const factory = new Function("module", "exports", "BdApi", "global", `${source}\n//# sourceURL=redtiger-plugin://${encodeURIComponent(meta.fileName)}`);
-    factory(module, module.exports, api, globalThis);
+    // Plugins that read BdApi at module scope must see it during evaluation,
+    // not only once `start()` is called.
+    globals.BdApi = api;
 
-    const exported = readExport(module.exports);
-    if (exported == null) throw new Error("Le plugin n'exporte rien.");
+    try {
+        // eslint-disable-next-line no-new-func
+        const factory = new Function("module", "exports", "BdApi", "global", `${source}\n//# sourceURL=redtiger-plugin://${encodeURIComponent(meta.fileName)}`);
+        factory(module, module.exports, api, globalThis);
 
-    const instance = typeof exported === "function" ? new exported() : exported;
-    return { instance, api };
+        const exported = readExport(module.exports);
+        if (exported == null) throw new Error("Le plugin n'exporte rien.");
+
+        const metaArg = { ...meta, id: meta.fileName, fileName: meta.fileName };
+        const instance = typeof exported === "function"
+            ? exported.prototype ? new exported(metaArg) : exported(metaArg)
+            : exported;
+
+        return { instance: instance ?? exported, api, previousBdApi };
+    } catch (error) {
+        globals.BdApi = previousBdApi;
+        throw error;
+    }
 }
 
 export function isExternalPluginEnabled(fileName: string) {
@@ -447,26 +1147,25 @@ export async function startExternalPlugin(fileName: string) {
     let previousBdApi: any;
 
     try {
-        const { instance, api } = evaluatePlugin(installed, source.source);
-
         // BetterDiscord plugins usually reference BdApi as a free variable, which the
-        // wrapper above already handles. Some also read it from window/globalThis, so
-        // expose it there for the whole lifetime of the plugin.
-        previousBdApi = globals.BdApi;
-        globals.BdApi = api;
-
-        loaded.set(fileName, { fileName, meta: installed, instance, api, previousBdApi });
+        // wrapper above already handles. `evaluatePlugin` also exposes it on the
+        // global object for the whole lifetime of the plugin.
+        const evaluated = evaluatePlugin(installed, source.source);
+        const { instance, api } = evaluated;
+        previousBdApi = evaluated.previousBdApi;
 
         if (typeof instance?.start === "function") {
             await instance.start();
         }
 
+        loaded.set(fileName, { fileName, meta: installed, instance, api, previousBdApi });
+
         logger.info(`Started external plugin ${installed.name}`);
         return true;
     } catch (error) {
-        if (globals.BdApi === undefined || globals.BdApi === previousBdApi) {
-            globals.BdApi = previousBdApi;
-        }
+        try { globals.BdApi = previousBdApi; } catch { /* ignore */ }
+        try { reportPluginError(installed.name, error); } catch { /* ignore */ }
+
         logger.error(`Failed to start external plugin ${fileName}`, error);
         showToast({ text: `Impossible de charger ${installed.name} : ${error instanceof Error ? error.message : String(error)}`, variant: "critical" });
         return false;

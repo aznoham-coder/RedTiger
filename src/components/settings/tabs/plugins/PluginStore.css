@@ -43,6 +43,12 @@
     margin-top: 8px;
 }
 
+.vc-plugin-store-installed-subtitle {
+    margin: 0 !important;
+    color: var(--text-muted);
+    font-size: 0.8125rem !important;
+}
+
 .vc-plugin-store-installed-head {
     display: flex;
     align-items: flex-end;
@@ -116,4 +122,18 @@
     font-size: 0.75rem;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.vc-plugin-store-installed-file {
+    overflow: hidden;
+    max-width: 100%;
+    font-family: var(--font-code);
+    font-size: 0.6875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vc-plugin-store-installed-warning {
+    color: var(--text-warning, #f0b232);
+    font-size: 0.75rem;
 }

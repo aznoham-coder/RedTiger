@@ -82,6 +82,149 @@ function matchingInstalled(plugin: LiveBetterDiscordPlugin, installed: Installed
     return installed.find(entry => entry.name.trim().toLowerCase() === name);
 }
 
+/**
+ * Turns an installed plugin into a shop-shaped entry so the "Mes plugins" view
+ * can reuse the exact same card design as the BetterDiscord store.
+ */
+function installedAsPlugin(entry: InstalledExternalPluginMeta, catalog: LivePluginCatalog): LiveBetterDiscordPlugin {
+    const match = catalog.plugins.find(plugin => plugin.name.trim().toLowerCase() === entry.name.trim().toLowerCase());
+
+    if (match) {
+        return {
+            ...match,
+            version: entry.version || match.version,
+            description: entry.description || match.description,
+            author: entry.author || match.author
+        };
+    }
+
+    return {
+        id: -1,
+        name: entry.name,
+        description: entry.description || "Plugin BetterDiscord installé.",
+        author: entry.author || "Auteur inconnu",
+        downloads: 0,
+        likes: 0,
+        tags: [],
+        version: entry.version,
+        url: entry.sourceUrl ?? "",
+        source: undefined,
+        thumbnail: undefined,
+        createdAt: 0
+    };
+}
+
+interface InstalledPluginCardProps {
+    entry: InstalledExternalPluginMeta;
+    display: LiveBetterDiscordPlugin;
+    update?: ExternalPluginUpdateInfo;
+    enabled: boolean;
+    busy: string | null;
+    onUpdate(): void;
+    onToggle(): void;
+    onReload(): void;
+    onRemove(): void;
+}
+
+function InstalledPluginCard({ entry, display, update, enabled, busy, onUpdate, onToggle, onReload, onRemove }: InstalledPluginCardProps) {
+    const updating = busy === `update:${entry.fileName}`;
+    const reloading = busy === `reload:${entry.fileName}`;
+    const anyBusy = busy !== null;
+
+    return (
+        <article className={cl("card", "card-installed")}>
+            <div className={cl("thumb", "thumb-static")}>
+                <div className={cl("thumb-fallback")} aria-hidden>
+                    <PluginsIcon width={32} height={32} />
+                </div>
+                {display.thumbnail && (
+                    <img
+                        className={cl("thumb-image")}
+                        src={display.thumbnail}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        onError={event => { event.currentTarget.style.visibility = "hidden"; }}
+                    />
+                )}
+                <span className={cl("badge", "badge-installed")}>Installé</span>
+                {update?.updateAvailable && (
+                    <span className={cl("badge", "badge-update")}>Mise à jour dispo</span>
+                )}
+                <span className={cl("badge", "badge-source", "badge-source-betterdiscord")}>
+                    <PluginsIcon width={13} height={13} />
+                    BetterDiscord
+                </span>
+                {display.downloads > 0 && (
+                    <span className={cl("badge", "badge-metric")} title={`${fullNumber.format(display.downloads)} téléchargements`}>
+                        <CloudDownloadIcon width={14} height={14} />
+                        {formatCount(display.downloads)}
+                    </span>
+                )}
+            </div>
+
+            <div className={cl("body")}>
+                <div className={cl("title-row")}>
+                    <Heading tag="h3" className={cl("title")}>{display.name}</Heading>
+                    <div className={cl("title-side")}>
+                        {display.version && <span className={cl("version")}>v{display.version}</span>}
+                    </div>
+                </div>
+
+                <div className={cl("author")}>
+                    par <strong>{display.author || "Inconnu"}</strong>
+                    <span className={cl("dot")}>·</span>
+                    <span className={storeCl("installed-file")}>{entry.fileName}</span>
+                </div>
+
+                <Paragraph className={cl("description")}>{display.description || "Aucune description fournie."}</Paragraph>
+
+                {display.tags.length > 0 && (
+                    <div className={cl("tags")}>
+                        {display.tags.slice(0, 5).map(tag => (
+                            <span key={tag} className={cl("tag")}>{tag}</span>
+                        ))}
+                    </div>
+                )}
+
+                {update?.error && !update.checked && (
+                    <span className={storeCl("installed-warning")}>{update.error}</span>
+                )}
+
+                {update?.updateAvailable && (
+                    <span className={storeCl("update-tag")}>
+                        v{entry.version || "?"} → v{update.latestVersion}
+                    </span>
+                )}
+
+                <div className={cl("actions")} style={{ flexWrap: "wrap", justifyContent: "flex-start" }}>
+                    {update?.updateAvailable && (
+                        <Button size="small" variant="primary" disabled={updating || anyBusy} onClick={onUpdate}>
+                            {updating ? "Mise à jour…" : "Mettre à jour"}
+                        </Button>
+                    )}
+                    <Button
+                        size="small"
+                        variant={enabled ? "secondary" : "primary"}
+                        disabled={anyBusy}
+                        onClick={onToggle}
+                    >
+                        {enabled ? "Désactiver" : "Activer"}
+                    </Button>
+                    {enabled && (
+                        <Button size="small" variant="secondary" disabled={reloading || anyBusy} onClick={onReload}>
+                            {reloading ? "Rechargement…" : "Recharger"}
+                        </Button>
+                    )}
+                    <Button size="small" variant="dangerSecondary" disabled={anyBusy} onClick={onRemove}>
+                        Supprimer
+                    </Button>
+                </div>
+            </div>
+        </article>
+    );
+}
+
 interface PluginStoreProps {
     onCount?: (count: number) => void;
     /** Only render the installed BetterDiscord plugins (used by the "Mes plugins" view). */
@@ -145,11 +288,9 @@ export function PluginStore({ onCount, installedOnly = false }: PluginStoreProps
         setRefreshing(true);
         setError(null);
         try {
-            if (!installedOnly) {
-                const live = await fetchCatalog(force);
-                if (live) setCatalog(live);
-                else if (force) setError("Impossible de contacter betterdiscord.app. Le catalogue hors ligne est utilisé.");
-            }
+            const live = await fetchCatalog(force);
+            if (live) setCatalog(live);
+            else if (force && !installedOnly) setError("Impossible de contacter betterdiscord.app. Le catalogue hors ligne est utilisé.");
             await refreshInstalled();
         } finally {
             setRefreshing(false);
@@ -450,103 +591,75 @@ export function PluginStore({ onCount, installedOnly = false }: PluginStoreProps
             </div>
             </>)}
 
+            {installedOnly && (
+                <div className={storeCl("installed-head")}>
+                    <div>
+                        <Heading tag="h4" className={classes(Margins.bottom8, Margins.top20)}>
+                            Plugins BetterDiscord installés
+                        </Heading>
+                        <Paragraph className={storeCl("installed-subtitle")}>
+                            {installedCount} plugin{installedCount > 1 ? "s" : ""} installé{installedCount > 1 ? "s" : ""}
+                            {" · "}
+                            {installed.filter(entry => isExternalPluginEnabled(entry.fileName)).length} actif{installed.filter(entry => isExternalPluginEnabled(entry.fileName)).length > 1 ? "s" : ""}
+                        </Paragraph>
+                    </div>
+                    <div className={storeCl("installed-head-actions")}>
+                        {updateCount > 0 && (
+                            <span className={storeCl("update-count")}>
+                                {updateCount} mise{updateCount > 1 ? "s" : ""} à jour
+                            </span>
+                        )}
+                        <Button
+                            size="small"
+                            variant="secondary"
+                            disabled={checkingUpdates}
+                            onClick={() => void checkUpdates(true)}
+                        >
+                            {checkingUpdates ? "Vérification…" : "Vérifier les mises à jour"}
+                        </Button>
+                        {updateCount > 0 && (
+                            <Button
+                                size="small"
+                                variant="primary"
+                                disabled={busy !== null || checkingUpdates}
+                                onClick={() => void updateAll()}
+                            >
+                                Tout mettre à jour
+                            </Button>
+                        )}
+                    </div>
+                </div>
+            )}
+
             {installedOnly && installed.length === 0 && (
                 <Paragraph className={Margins.top20}>
                     Aucun plugin BetterDiscord installé. Ouvre la Boutique BetterDiscord pour en installer un.
                 </Paragraph>
             )}
 
-            {installed.length > 0 && (
-                <section className={storeCl("installed")}>
-                    <div className={storeCl("installed-head")}>
-                        <Heading tag="h4" className={classes(Margins.bottom8, Margins.top20)}>
-                            Plugins BetterDiscord installés
-                        </Heading>
-                        <div className={storeCl("installed-head-actions")}>
-                            {updateCount > 0 && (
-                                <span className={storeCl("update-count")}>
-                                    {updateCount} mise{updateCount > 1 ? "s" : ""} à jour
-                                </span>
-                            )}
-                            <Button
-                                size="small"
-                                variant="secondary"
-                                disabled={checkingUpdates}
-                                onClick={() => void checkUpdates(true)}
-                            >
-                                {checkingUpdates ? "Vérification…" : "Vérifier les mises à jour"}
-                            </Button>
-                            {updateCount > 0 && (
-                                <Button
-                                    size="small"
-                                    variant="primary"
-                                    disabled={busy !== null || checkingUpdates}
-                                    onClick={() => void updateAll()}
-                                >
-                                    Tout mettre à jour
-                                </Button>
-                            )}
-                        </div>
-                    </div>
-                    <div className={storeCl("installed-list")}>
-                        {installed.map(entry => {
-                            const enabled = isExternalPluginEnabled(entry.fileName);
-                            const update = updates[entry.fileName];
-                            const updating = busy === `update:${entry.fileName}`;
-                            return (
-                                <div key={entry.fileName} className={storeCl("installed-row")}>
-                                    <div className={storeCl("installed-info")}>
-                                        <strong>{entry.name}</strong>
-                                        <span className={storeCl("installed-meta")}>
-                                            {entry.version ? `v${entry.version}` : "version inconnue"}
-                                            {entry.author ? ` · ${entry.author}` : ""}
-                                            {entry.fileName ? ` · ${entry.fileName}` : ""}
-                                        </span>
-                                    </div>
-                                    {update?.updateAvailable && (
-                                        <span className={storeCl("update-tag")}>
-                                            v{entry.version || "?"} → v{update.latestVersion}
-                                        </span>
-                                    )}
-                                    {update?.updateAvailable && (
-                                        <Button
-                                            size="small"
-                                            variant="primary"
-                                            disabled={updating || busy !== null}
-                                            onClick={() => void updatePlugin(entry)}
-                                        >
-                                            {updating ? "Mise à jour…" : "Mettre à jour"}
-                                        </Button>
-                                    )}
-                                    <Button
-                                        size="small"
-                                        variant={enabled ? "secondary" : "primary"}
-                                        onClick={() => void toggleInstalled(entry)}
-                                    >
-                                        {enabled ? "Désactiver" : "Activer"}
-                                    </Button>
-                                    {enabled && (
-                                        <Button
-                                            size="small"
-                                            variant="secondary"
-                                            disabled={busy === `reload:${entry.fileName}`}
-                                            onClick={() => void reload(entry)}
-                                        >
-                                            {busy === `reload:${entry.fileName}` ? "Rechargement…" : "Recharger"}
-                                        </Button>
-                                    )}
-                                    <Button
-                                        size="small"
-                                        variant="dangerSecondary"
-                                        onClick={() => void uninstall({ id: -1, name: entry.name } as LiveBetterDiscordPlugin, entry)}
-                                    >
-                                        Supprimer
-                                    </Button>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </section>
+            {installedOnly && installed.length > 0 && (
+                <div className={classes(cl("grid"), Margins.top16)}>
+                    {installed.map(entry => {
+                        const display = installedAsPlugin(entry, catalog);
+                        const enabled = isExternalPluginEnabled(entry.fileName);
+                        const update = updates[entry.fileName];
+
+                        return (
+                            <InstalledPluginCard
+                                key={entry.fileName}
+                                entry={entry}
+                                display={display}
+                                update={update}
+                                enabled={enabled}
+                                busy={busy}
+                                onUpdate={() => void updatePlugin(entry)}
+                                onToggle={() => void toggleInstalled(entry)}
+                                onReload={() => void reload(entry)}
+                                onRemove={() => void uninstall(display, entry)}
+                            />
+                        );
+                    })}
+                </div>
             )}
 
             {!installedOnly && (plugins.length === 0 ? (
