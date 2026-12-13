@@ -32,7 +32,7 @@ La case **Mode sans échec** de l'installateur (ou la bannière affichée en hau
 
 ## Client Phoenix
 
-Discord peut démarrer soit le client classique Electron (`app-*`, compatible RedTiger), soit le nouveau client natif **Phoenix** (`phoenix-*`, écrit en Rust/C++, sans moteur JavaScript). L'installateur détecte Phoenix, permet de le sélectionner pour le prochain lancement (fichier `launcher_settings.toml`) ou de le lancer directement. **RedTiger et tes plugins ne se chargent pas dans Phoenix** : ce client n'exécute pas de JavaScript injectable. Pour revenir à RedTiger, décoche Phoenix ou relance le client classique.
+Discord peut démarrer soit le client classique Electron (`app-*`, compatible RedTiger), soit le nouveau client natif **Phoenix** (`phoenix-*`, écrit en Rust/C++, sans moteur JavaScript). L'installateur détecte Phoenix, permet de le sélectionner pour le prochain lancement (fichier `launcher_settings.toml`) ou de le lancer directement. **RedTiger et tes plugins ne se chargent pas dans Phoenix** : ce client n'exécute pas de JavaScript injectable, et RedTiger ne modifie pas ses binaires natifs. Depuis la v1.15.34, l'installateur propose un bouton **Revenir au client classique (RedTiger)** et prévient au moment d'installer si Phoenix est sélectionné. Nitro est lié à ton compte Discord : il fonctionne sur les deux clients et RedTiger n'y touche pas.
 
 ## Dépannage
 

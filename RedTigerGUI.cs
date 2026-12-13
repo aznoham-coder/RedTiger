@@ -48,7 +48,7 @@ namespace RedTigerInstallerGui
             cliPath = ExtractCli();
 
             Text = "Installer RedTiger";
-            Size = new Size(520, 312);
+            Size = new Size(520, 356);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -245,7 +245,7 @@ namespace RedTigerInstallerGui
 
             bool phoenixInstalled = IsPhoenixInstalled();
             phoenixToggle.Text = phoenixInstalled
-                ? "Demarrer le client Phoenix (sans RedTiger) au prochain lancement"
+                ? "Phoenix (client natif) : RedTiger ne peut pas s'y charger"
                 : "Client Phoenix non installe sur ce PC";
             phoenixToggle.Location = new Point(20, 232);
             phoenixToggle.Size = new Size(365, 24);
@@ -260,6 +260,16 @@ namespace RedTigerInstallerGui
             launchPhoenix.Enabled = phoenixInstalled;
             launchPhoenix.Click += delegate { LaunchPhoenix(); };
 
+            Button useClassic = MakeButton("Revenir au client classique (RedTiger)");
+            useClassic.Location = new Point(20, 260);
+            useClassic.Size = new Size(250, 26);
+            useClassic.Font = new Font("Segoe UI", 8F);
+            useClassic.Click += delegate
+            {
+                SetPhoenixDistribution(false);
+                phoenixToggle.Checked = false;
+            };
+
             Controls.Add(intro);
             Controls.Add(branch);
             Controls.Add(customLocation);
@@ -268,6 +278,7 @@ namespace RedTigerInstallerGui
             Controls.Add(safeModeToggle);
             Controls.Add(phoenixToggle);
             Controls.Add(launchPhoenix);
+            Controls.Add(useClassic);
             AcceptButton = install;
         }
 
@@ -338,7 +349,7 @@ namespace RedTigerInstallerGui
                 File.WriteAllText(path, updated, new UTF8Encoding(false));
 
                 if (phoenix)
-                    SetStatus("Phoenix selectionne : le lanceur Discord demarrera le client natif (sans RedTiger).", Color.DarkOrange);
+                    SetStatus("Phoenix est un client natif sans moteur JavaScript : RedTiger et tes plugins ne peuvent pas s'y charger. Utilise le bouton « Revenir au client classique ».", Color.DarkOrange);
                 else
                     SetStatus("Client classique (Electron + RedTiger) selectionne pour le prochain lancement.", Color.SeaGreen);
             }
@@ -446,6 +457,24 @@ namespace RedTigerInstallerGui
 
             if (actionArgs == "--install" || actionArgs == "--repair")
                 PrepareFiles(true);
+
+            if ((actionArgs == "--install" || actionArgs == "--repair") && IsPhoenixSelected())
+            {
+                DialogResult switchToClassic = MessageBox.Show(
+                    this,
+                    "Phoenix est selectionne comme client Discord.\n\n"
+                    + "RedTiger ne peut pas fonctionner dans Phoenix : c'est un client natif (Rust/C++) sans moteur JavaScript, donc aucun plugin ni patch RedTiger ne peut s'y charger.\n\n"
+                    + "Ton installation RedTiger sera prete, mais il faudra lancer le client classique (Electron) pour la voir. Revenir au client classique maintenant ?",
+                    "RedTiger et Phoenix",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (switchToClassic == DialogResult.Yes)
+                {
+                    SetPhoenixDistribution(false);
+                    phoenixToggle.Checked = false;
+                }
+            }
 
             string targetArgs = "";
             string loc = customLocation.Text.Trim();
