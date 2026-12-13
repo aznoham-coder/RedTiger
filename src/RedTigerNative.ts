@@ -7,6 +7,7 @@
 import type { Settings } from "@api/Settings";
 import type { CspRequestResult } from "@main/csp/manager";
 import type { PluginIpcMappings } from "@main/ipcPlugins";
+import type { NetFetchRequest, NetFetchResponse } from "@main/net";
 import type { UserThemeHeader } from "@main/themes";
 import { IpcEvents } from "@shared/IpcEvents";
 import type {
@@ -77,7 +78,14 @@ export default {
         readInstalled: (fileName: string) => invoke<ExternalPluginSource | null>(IpcEvents.READ_EXTERNAL_PLUGIN, fileName),
         removeInstalled: (fileName: string) => invoke<boolean>(IpcEvents.REMOVE_EXTERNAL_PLUGIN, fileName),
         checkUpdates: (force?: boolean) => invoke<ExternalPluginUpdateInfo[]>(IpcEvents.CHECK_EXTERNAL_PLUGIN_UPDATES, force),
-        update: (fileName: string) => invoke<ExternalPluginUpdateResult>(IpcEvents.UPDATE_EXTERNAL_PLUGIN, fileName)
+        update: (fileName: string) => invoke<ExternalPluginUpdateResult>(IpcEvents.UPDATE_EXTERNAL_PLUGIN, fileName),
+        folder: () => sendSync<string>(IpcEvents.GET_PLUGIN_FOLDER),
+        writeFile: (fileName: string, contents: string) =>
+            invoke<string>(IpcEvents.WRITE_PLUGIN_FILE, fileName, contents)
+    },
+
+    net: {
+        fetch: (request: NetFetchRequest) => invoke<NetFetchResponse>(IpcEvents.NET_FETCH, request)
     },
 
     safeMode: {

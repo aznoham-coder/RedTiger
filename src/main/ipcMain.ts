@@ -18,6 +18,7 @@
 
 import "./updater";
 import "./ipcPlugins";
+import "./net";
 import "./settings";
 import "./shop";
 import "./safeMode";

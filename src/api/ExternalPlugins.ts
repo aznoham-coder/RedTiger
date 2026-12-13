@@ -53,6 +53,173 @@ function readExport(module: any) {
     return module;
 }
 
+/* ---------------- BetterDiscord network / Node compatibility -------------- */
+
+let pluginFolderCache: string | null = null;
+
+function getPluginFolder() {
+    if (pluginFolderCache == null) {
+        try {
+            pluginFolderCache = typeof RedTigerNative !== "undefined" && RedTigerNative.pluginShop
+                ? RedTigerNative.pluginShop.folder()
+                : "";
+        } catch {
+            pluginFolderCache = "";
+        }
+    }
+    return pluginFolderCache;
+}
+
+function headersToRecord(headers: any): Record<string, string> {
+    const result: Record<string, string> = {};
+    if (!headers) return result;
+
+    if (typeof Headers !== "undefined" && headers instanceof Headers) {
+        headers.forEach((value, key) => { result[key] = value; });
+    } else if (Array.isArray(headers)) {
+        for (const entry of headers) {
+            if (Array.isArray(entry) && entry.length >= 2) result[String(entry[0])] = String(entry[1]);
+        }
+    } else if (typeof headers === "object") {
+        for (const [key, value] of Object.entries(headers)) result[key] = String(value);
+    }
+
+    return result;
+}
+
+function base64ToBytes(base64: string) {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+}
+
+/**
+ * BetterDiscord's BdApi.Net.fetch goes through Electron's network stack, which
+ * bypasses CORS. Discord's renderer fetch does not, so cross-origin downloads
+ * (for example the BDFDB library) fail with a network error. Route them through
+ * the main process instead and rebuild a regular Response object.
+ */
+async function pluginNetFetch(input: any, init?: any): Promise<Response> {
+    const requestUrl = typeof input === "string" ? input : input?.url;
+    const url = String(requestUrl ?? "");
+    const method = String(
+        init?.method ?? (input && typeof input === "object" ? input.method : "") ?? "GET"
+    ).toUpperCase();
+    const rawBody = init?.body;
+    const body = typeof rawBody === "string" ? rawBody : undefined;
+
+    if (/^https?:/i.test(url) && typeof RedTigerNative !== "undefined" && RedTigerNative.net) {
+        try {
+            const data = await RedTigerNative.net.fetch({
+                url,
+                method,
+                headers: headersToRecord(init?.headers ?? (input && typeof input === "object" ? input.headers : undefined)),
+                body
+            });
+
+            const bytes = data.bodyBase64 ? base64ToBytes(data.bodyBase64) : null;
+            const bodyless = data.status === 204 || data.status === 205 || data.status === 304;
+            return new Response(bodyless ? null : (bytes as any), {
+                status: data.status,
+                statusText: data.statusText,
+                headers: data.headers
+            });
+        } catch (error) {
+            if (IS_DEV) console.warn("[ExternalPlugins] native fetch failed, using renderer fetch", error);
+        }
+    }
+
+    return (globalThis as any).fetch(input, init);
+}
+
+/**
+ * BetterDiscord plugins run with Node access. Several of them (BDFDB and every
+ * plugin depending on it) install a companion library with
+ * `require("fs").writeFile(require("path").join(BdApi.Plugins.folder, ...))`.
+ * Provide just enough of fs/path to make that work, scoped to the plugins folder.
+ */
+function makePluginRequire(pluginName: string) {
+    const pathShim = {
+        sep: "\\",
+        delimiter: ";",
+        join: (...parts: string[]) =>
+            parts.filter(part => part != null && part !== "").join("\\").replace(/\\{2,}/g, "\\"),
+        resolve: (...parts: string[]) => pathShim.join(...parts),
+        normalize: (value: string) => String(value).replace(/[\\/]+/g, "\\"),
+        basename: (value: string) => String(value).split(/[\\/]/).pop() ?? "",
+        dirname: (value: string) => String(value).replace(/[\\/][^\\/]*$/, "") || ".",
+        extname: (value: string) => {
+            const base = String(value).split(/[\\/]/).pop() ?? "";
+            const dot = base.lastIndexOf(".");
+            return dot > 0 ? base.slice(dot) : "";
+        }
+    };
+
+    async function writePluginFile(filePath: string, data: any) {
+        if (typeof RedTigerNative === "undefined" || !RedTigerNative.pluginShop)
+            throw new Error("RedTiger native bridge unavailable");
+
+        const written = await RedTigerNative.pluginShop.writeFile(
+            String(filePath),
+            typeof data === "string" ? data : String(data)
+        );
+
+        // A plugin just installed a companion library (usually BDFDB): load it
+        // so it can take over and reload the plugins waiting in its queue.
+        if (written && written.toLowerCase().endsWith(".plugin.js")) {
+            setTimeout(() => { void reloadExternalPlugin(written).catch(() => { }); }, 700);
+        }
+
+        return written;
+    }
+
+    const fsShim = {
+        writeFile(filePath: string, data: any, callback?: (error: Error | null) => void) {
+            writePluginFile(filePath, data).then(
+                () => callback?.(null),
+                error => {
+                    const err = error instanceof Error ? error : new Error(String(error));
+                    if (callback) callback(err);
+                    else reportPluginError(pluginName, err);
+                }
+            );
+        },
+        writeFileSync(filePath: string, data: any) {
+            writePluginFile(filePath, data).catch(error => reportPluginError(pluginName, error));
+        },
+        mkdirSync() { /* folders are managed natively */ },
+        existsSync: () => false,
+        promises: {
+            writeFile: (filePath: string, data: any) => writePluginFile(filePath, data)
+        }
+    };
+
+    const electronShim = {
+        shell: {
+            openExternal: (url: string) => { window.open(url, "_blank"); }
+        }
+    };
+
+    return function pluginRequire(name: string): any {
+        switch (String(name)) {
+            case "fs":
+            case "node:fs":
+                return fsShim;
+            case "path":
+            case "node:path":
+                return pathShim;
+            case "electron":
+            case "node:electron":
+                return electronShim;
+            default: {
+                const nativeRequire = (globalThis as any).require;
+                return typeof nativeRequire === "function" ? nativeRequire(name) : undefined;
+            }
+        }
+    };
+}
+
 function parseHeader(source: string, fileName: string) {
     const read = (tag: string) => {
         const match = source.match(new RegExp(`@${tag}\\s+([^\\r\\n]+)`, "i"));
@@ -765,7 +932,7 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
     };
 
     const net = {
-        fetch: (...args: any[]) => (globalThis as any).fetch(...args)
+        fetch: (input: any, init?: any) => pluginNetFetch(input, init)
     };
 
     function bdDebounce(fn: (...args: any[]) => any, delay = 300) {
@@ -983,6 +1150,7 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
     }
 
     const Plugins = {
+        folder: getPluginFolder(),
         isEnabled(name: string) {
             if (Settings.plugins?.[name]) return !!Settings.plugins[name].enabled;
 
@@ -1102,9 +1270,10 @@ function evaluatePlugin(meta: InstalledExternalPluginMeta, source: string) {
     globals.BdApi = api;
 
     try {
+        const pluginRequire = makePluginRequire(pluginName);
         // eslint-disable-next-line no-new-func
-        const factory = new Function("module", "exports", "BdApi", "global", `${source}\n//# sourceURL=redtiger-plugin://${encodeURIComponent(meta.fileName)}`);
-        factory(module, module.exports, api, globalThis);
+        const factory = new Function("module", "exports", "BdApi", "global", "require", `${source}\n//# sourceURL=redtiger-plugin://${encodeURIComponent(meta.fileName)}`);
+        factory(module, module.exports, api, globalThis, pluginRequire);
 
         const exported = readExport(module.exports);
         if (exported == null) throw new Error("Le plugin n'exporte rien.");

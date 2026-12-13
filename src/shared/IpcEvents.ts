@@ -68,6 +68,10 @@ export const enum IpcEvents {
     REMOVE_EXTERNAL_PLUGIN = "RedTigerRemoveExternalPlugin",
     CHECK_EXTERNAL_PLUGIN_UPDATES = "RedTigerCheckExternalPluginUpdates",
     UPDATE_EXTERNAL_PLUGIN = "RedTigerUpdateExternalPlugin",
+    GET_PLUGIN_FOLDER = "RedTigerGetPluginFolder",
+    WRITE_PLUGIN_FILE = "RedTigerWritePluginFile",
+
+    NET_FETCH = "RedTigerNetFetch",
 
     SUPPORTS_WINDOWS_MATERIAL = "RedTigerSupportsWindowsMaterial",
 }

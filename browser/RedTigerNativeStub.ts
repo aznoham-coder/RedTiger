@@ -92,7 +92,32 @@ window.RedTigerNative = {
         readInstalled: async () => null,
         removeInstalled: async () => false,
         checkUpdates: async () => [],
-        update: async () => ({ ok: false, error: "Les plugins BetterDiscord ne sont pas disponibles sur le Web." })
+        update: async () => ({ ok: false, error: "Les plugins BetterDiscord ne sont pas disponibles sur le Web." }),
+        folder: () => "",
+        writeFile: async () => { throw new Error("Les plugins BetterDiscord ne sont pas disponibles sur le Web."); }
+    },
+
+    net: {
+        fetch: async (request: { url: string; method?: string; headers?: Record<string, string>; body?: string; }) => {
+            const response = await fetch(request.url, {
+                method: request.method,
+                headers: request.headers,
+                body: request.body
+            });
+            const buffer = new Uint8Array(await response.arrayBuffer());
+            let binary = "";
+            for (let i = 0; i < buffer.length; i++) binary += String.fromCharCode(buffer[i]);
+            const headers: Record<string, string> = {};
+            response.headers.forEach((value, key) => { headers[key] = value; });
+            return {
+                ok: response.ok,
+                status: response.status,
+                statusText: response.statusText,
+                url: response.url,
+                headers,
+                bodyBase64: btoa(binary)
+            };
+        }
     },
 
     safeMode: {
