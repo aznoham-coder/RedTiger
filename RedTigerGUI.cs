@@ -35,6 +35,8 @@ namespace RedTigerInstallerGui
         private readonly Button[] actionButtons = new Button[7];
         private readonly CheckBox safeModeToggle = new CheckBox();
         private readonly CheckBox phoenixToggle = new CheckBox();
+        private readonly CheckBox classicToggle = new CheckBox();
+        private bool syncingDistribution;
 
         private readonly string exeDir;
         private readonly string userDataDir;
@@ -48,7 +50,7 @@ namespace RedTigerInstallerGui
             cliPath = ExtractCli();
 
             Text = "Installer RedTiger";
-            Size = new Size(520, 356);
+            Size = new Size(520, 470);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -245,30 +247,104 @@ namespace RedTigerInstallerGui
 
             bool phoenixInstalled = IsPhoenixInstalled();
             phoenixToggle.Text = phoenixInstalled
-                ? "Phoenix (client natif) : RedTiger ne peut pas s'y charger"
+                ? "Demarrer Phoenix au prochain lancement"
                 : "Client Phoenix non installe sur ce PC";
-            phoenixToggle.Location = new Point(20, 232);
-            phoenixToggle.Size = new Size(365, 24);
+            phoenixToggle.Location = new Point(10, 20);
+            phoenixToggle.Size = new Size(450, 24);
             phoenixToggle.Enabled = phoenixInstalled;
             phoenixToggle.Checked = phoenixInstalled && IsPhoenixSelected();
-            phoenixToggle.CheckedChanged += delegate { SetPhoenixDistribution(phoenixToggle.Checked); };
+            phoenixToggle.CheckedChanged += delegate
+            {
+                if (syncingDistribution) return;
+
+                if (phoenixToggle.Checked)
+                {
+                    syncingDistribution = true;
+                    classicToggle.Checked = false;
+                    syncingDistribution = false;
+                }
+                else if (!classicToggle.Checked)
+                {
+                    syncingDistribution = true;
+                    classicToggle.Checked = true;
+                    syncingDistribution = false;
+                }
+
+                SetPhoenixDistribution(phoenixToggle.Checked);
+            };
 
             Button launchPhoenix = MakeButton("Lancer Phoenix");
-            launchPhoenix.Location = new Point(390, 230);
-            launchPhoenix.Size = new Size(100, 26);
+            launchPhoenix.Location = new Point(10, 48);
+            launchPhoenix.Size = new Size(140, 26);
             launchPhoenix.Font = new Font("Segoe UI", 8F);
             launchPhoenix.Enabled = phoenixInstalled;
             launchPhoenix.Click += delegate { LaunchPhoenix(); };
 
-            Button useClassic = MakeButton("Revenir au client classique (RedTiger)");
-            useClassic.Location = new Point(20, 260);
-            useClassic.Size = new Size(250, 26);
-            useClassic.Font = new Font("Segoe UI", 8F);
-            useClassic.Click += delegate
+            Label phoenixNote = new Label();
+            phoenixNote.Text = "Client natif sans JavaScript : RedTiger ne s'y charge pas.\nTon installation RedTiger du client classique reste intacte.";
+            phoenixNote.AutoSize = false;
+            phoenixNote.Size = new Size(310, 32);
+            phoenixNote.Location = new Point(160, 46);
+            phoenixNote.ForeColor = Color.DarkOrange;
+
+            GroupBox phoenixBox = new GroupBox();
+            phoenixBox.Text = "Discord Phoenix (natif) - sans RedTiger";
+            phoenixBox.Location = new Point(12, 334);
+            phoenixBox.Size = new Size(480, 84);
+            phoenixBox.Controls.Add(phoenixToggle);
+            phoenixBox.Controls.Add(launchPhoenix);
+            phoenixBox.Controls.Add(phoenixNote);
+
+            classicToggle.Text = "Demarrer le client classique (RedTiger) au prochain lancement";
+            classicToggle.Location = new Point(10, 20);
+            classicToggle.Size = new Size(450, 24);
+            classicToggle.Checked = !phoenixInstalled || !IsPhoenixSelected();
+            classicToggle.CheckedChanged += delegate
             {
-                SetPhoenixDistribution(false);
-                phoenixToggle.Checked = false;
+                if (syncingDistribution) return;
+
+                if (classicToggle.Checked)
+                {
+                    syncingDistribution = true;
+                    phoenixToggle.Checked = false;
+                    syncingDistribution = false;
+                    SetPhoenixDistribution(false);
+                }
+                else if (!phoenixToggle.Checked)
+                {
+                    syncingDistribution = true;
+                    classicToggle.Checked = true;
+                    syncingDistribution = false;
+                }
             };
+
+            Button launchClassic = MakeButton("Lancer Discord (RedTiger)");
+            launchClassic.Location = new Point(10, 48);
+            launchClassic.Size = new Size(180, 26);
+            launchClassic.Font = new Font("Segoe UI", 8F);
+            launchClassic.Click += delegate
+            {
+                syncingDistribution = true;
+                phoenixToggle.Checked = false;
+                classicToggle.Checked = true;
+                syncingDistribution = false;
+                SetPhoenixDistribution(false);
+                OpenDiscord();
+            };
+
+            Label classicNote = new Label();
+            classicNote.Text = "RedTiger fonctionne ici. Ferme Phoenix avant de lancer ce client.";
+            classicNote.AutoSize = false;
+            classicNote.Size = new Size(270, 20);
+            classicNote.Location = new Point(200, 52);
+
+            GroupBox classicBox = new GroupBox();
+            classicBox.Text = "Discord classique (Electron) - RedTiger";
+            classicBox.Location = new Point(12, 240);
+            classicBox.Size = new Size(480, 84);
+            classicBox.Controls.Add(classicToggle);
+            classicBox.Controls.Add(launchClassic);
+            classicBox.Controls.Add(classicNote);
 
             Controls.Add(intro);
             Controls.Add(branch);
@@ -276,9 +352,8 @@ namespace RedTigerInstallerGui
             Controls.Add(install);
             Controls.Add(status);
             Controls.Add(safeModeToggle);
-            Controls.Add(phoenixToggle);
-            Controls.Add(launchPhoenix);
-            Controls.Add(useClassic);
+            Controls.Add(classicBox);
+            Controls.Add(phoenixBox);
             AcceptButton = install;
         }
 
@@ -349,7 +424,7 @@ namespace RedTigerInstallerGui
                 File.WriteAllText(path, updated, new UTF8Encoding(false));
 
                 if (phoenix)
-                    SetStatus("Phoenix est un client natif sans moteur JavaScript : RedTiger et tes plugins ne peuvent pas s'y charger. Utilise le bouton « Revenir au client classique ».", Color.DarkOrange);
+                    SetStatus("Phoenix est un client natif sans moteur JavaScript : RedTiger et tes plugins ne peuvent pas s'y charger. Utilise « Lancer Discord (RedTiger) » dans la section Discord classique.", Color.DarkOrange);
                 else
                     SetStatus("Client classique (Electron + RedTiger) selectionne pour le prochain lancement.", Color.SeaGreen);
             }
@@ -471,8 +546,11 @@ namespace RedTigerInstallerGui
 
                 if (switchToClassic == DialogResult.Yes)
                 {
-                    SetPhoenixDistribution(false);
+                    syncingDistribution = true;
                     phoenixToggle.Checked = false;
+                    classicToggle.Checked = true;
+                    syncingDistribution = false;
+                    SetPhoenixDistribution(false);
                 }
             }
 
