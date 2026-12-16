@@ -29,7 +29,7 @@ function reportPluginError(pluginName: string, error: unknown) {
 
     recentlyReportedPluginErrors.set(key, now);
     try {
-        showToast({ text: `Plugin « ${pluginName} » : ${message}`, variant: "critical" });
+        showToast({ text: `Plugin Â« ${pluginName} Â» : ${message}`, variant: "critical" });
     } catch { /* ignore */ }
 }
 
@@ -582,8 +582,20 @@ function makePatcher(defaultCaller: string) {
 /*                                   BdApi                                    */
 /* -------------------------------------------------------------------------- */
 
-function currentPluginApi() {
-    for (const entry of loaded.values()) return entry.api;
+function ensureGenericBdApi() {
+    if (!genericBdApi) {
+        genericBdApi = makeBdApi("__redtiger__", {
+            fileName: "__redtiger__.plugin.js",
+            name: "RedTiger",
+            version: "0.0.0",
+            description: "",
+            author: "RedTiger",
+            size: 0,
+            modifiedAt: Date.now(),
+            sourceUrl: "",
+            thumbnail: ""
+        }, "RedTiger");
+    }
     return genericBdApi;
 }
 
@@ -593,7 +605,7 @@ function setGlobalBdApi(api: any) {
 }
 
 function refreshGlobalBdApi() {
-    setGlobalBdApi(currentPluginApi());
+    setGlobalBdApi(ensureGenericBdApi());
 }
 
 function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginName: string) {
@@ -741,7 +753,7 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
         } catch (error) {
             reportPluginError(pluginName, error);
             const text = typeof content === "string" ? content : "";
-            showNotice([title, text].filter(Boolean).join(" — ") || "Plugin", "OK", () => void 0);
+            showNotice([title, text].filter(Boolean).join(" â€” ") || "Plugin", "OK", () => void 0);
         }
 
         return id;
@@ -1330,45 +1342,33 @@ export async function startExternalPlugin(fileName: string) {
         modifiedAt: Date.now()
     };
 
-    const globals = globalThis as any;
     let previousBdApi: any;
 
     try {
         // BetterDiscord plugins usually reference BdApi as a free variable, which the
-        // wrapper above already handles. `evaluatePlugin` also exposes it on the
-        // global object for the whole lifetime of the plugin.
+        // wrapper above already handles. `evaluatePlugin` also exposes it globally
+        // while the plugin source is evaluated.
         const evaluated = evaluatePlugin(installed, source.source);
         const { instance, api } = evaluated;
         previousBdApi = evaluated.previousBdApi;
 
-            // Expose BdApi globally for code that reads globalThis.BdApi at runtime.
-        // Use a neutral API instance so plugin-scoped data/identity isn't tied to
-        // whichever plugin happened to load first.
-        if (!genericBdApi) {
-            genericBdApi = makeBdApi("__redtiger__", {
-                fileName: "__redtiger__.plugin.js",
-                name: "RedTiger",
-                version: "0.0.0",
-                description: "",
-                author: "RedTiger",
-                size: 0,
-                modifiedAt: Date.now(),
-                sourceUrl: "",
-                thumbnail: ""
-            }, "RedTiger");
-        }
-        setGlobalBdApi(genericBdApi);
+        // Expose BdApi globally for plugins that read globalThis.BdApi at runtime.
+        // Use the plugin's scoped API while start() runs, then keep a neutral API
+        // so one plugin never overwrites another plugin's BdApi scope.
+        const neutralApi = ensureGenericBdApi();
+        setGlobalBdApi(api);
 
         if (typeof instance?.start === "function") {
             await instance.start();
         }
 
         loaded.set(fileName, { fileName, meta: installed, instance, api, previousBdApi });
+        setGlobalBdApi(neutralApi);
 
         logger.info(`Started external plugin ${installed.name}`);
         return true;
     } catch (error) {
-        try { globals.BdApi = previousBdApi; } catch { /* ignore */ }
+        try { setGlobalBdApi(ensureGenericBdApi()); } catch { /* ignore */ }
         try { reportPluginError(installed.name, error); } catch { /* ignore */ }
 
         logger.error(`Failed to start external plugin ${fileName}`, error);
