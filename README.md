@@ -1,4 +1,4 @@
-﻿<img width="1395" height="794" alt="image" src="https://github.com/user-attachments/assets/1594643c-0123-446f-a059-dc418b20c4fe" />
+<img width="1395" height="794" alt="image" src="https://github.com/user-attachments/assets/1594643c-0123-446f-a059-dc418b20c4fe" />
 
 
 # RedTiger
