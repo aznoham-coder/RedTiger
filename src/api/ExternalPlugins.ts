@@ -29,7 +29,7 @@ function reportPluginError(pluginName: string, error: unknown) {
 
     recentlyReportedPluginErrors.set(key, now);
     try {
-        showToast({ text: `Plugin Â« ${pluginName} Â» : ${message}`, variant: "critical" });
+        showToast({ text: `Plugin « ${pluginName} » : ${message}`, variant: "critical" });
     } catch { /* ignore */ }
 }
 
@@ -42,7 +42,40 @@ interface ExternalPluginInstance {
 }
 
 const loaded = new Map<string, ExternalPluginInstance>();
+const installedCache = new Map<string, InstalledExternalPluginMeta>();
 let genericBdApi: any;
+
+/**
+ * BetterDiscord libraries are often named `0BDFDB.plugin.js` while plugins
+ * depend on the header name `BDFDB`. Normalise both so dependency checks and
+ * `BdApi.Plugins.get()` can find a plugin that is installed but not loaded yet.
+ */
+function normalizePluginName(name: unknown) {
+    return String(name ?? "").trim().toLowerCase()
+        .replace(/\.plugin\.js$/i, "")
+        .replace(/^0+/, "");
+}
+
+function findInstalled(name: string) {
+    const target = normalizePluginName(name);
+    if (!target) return undefined;
+    for (const entry of installedCache.values()) {
+        if (normalizePluginName(entry.fileName) === target || normalizePluginName(entry.name) === target)
+            return entry;
+    }
+    return undefined;
+}
+
+async function refreshInstalledCache() {
+    if (typeof RedTigerNative === "undefined" || !RedTigerNative.pluginShop) return;
+    try {
+        const installed = await RedTigerNative.pluginShop.listInstalled();
+        installedCache.clear();
+        for (const plugin of installed) installedCache.set(plugin.fileName, plugin);
+    } catch (error) {
+        logger.error("Failed to refresh installed plugins cache", error);
+    }
+}
 
 function clean(value: unknown, max = 120) {
     return typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
@@ -169,7 +202,9 @@ function makePluginRequire(pluginName: string) {
         // A plugin just installed a companion library (usually BDFDB): load it
         // so it can take over and reload the plugins waiting in its queue.
         if (written && written.toLowerCase().endsWith(".plugin.js")) {
-            setTimeout(() => { void reloadExternalPlugin(written).catch(() => { }); }, 700);
+            setTimeout(() => {
+                void refreshInstalledCache().then(() => reloadExternalPlugin(written)).catch(() => { });
+            }, 700);
         }
 
         return written;
@@ -753,7 +788,7 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
         } catch (error) {
             reportPluginError(pluginName, error);
             const text = typeof content === "string" ? content : "";
-            showNotice([title, text].filter(Boolean).join(" â€” ") || "Plugin", "OK", () => void 0);
+            showNotice([title, text].filter(Boolean).join(" — ") || "Plugin", "OK", () => void 0);
         }
 
         return id;
@@ -1181,8 +1216,15 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
         isEnabled(name: string) {
             if (Settings.plugins?.[name]) return !!Settings.plugins[name].enabled;
 
-            const entry = findExternal(name);
+            const entry = findExternal(name) ?? findInstalled(name);
             if (entry) return isExternalPluginEnabled(entry.fileName);
+
+            // Settings are keyed by file name, so also match e.g. "BDFDB"
+            // against the stored "0BDFDB.plugin.js" entry.
+            const target = normalizePluginName(name);
+            for (const [fileName, enabled] of Object.entries(Settings.externalPlugins ?? {})) {
+                if (normalizePluginName(fileName) === target) return enabled !== false;
+            }
 
             return Settings.externalPlugins?.[name] === true;
         },
@@ -1193,7 +1235,15 @@ function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginNa
             return { ...base, ...external };
         },
         get(name: string) {
-            return (window as any).RedTiger?.Plugins?.plugins?.[name] ?? findExternal(name)?.instance;
+            const internal = (window as any).RedTiger?.Plugins?.plugins?.[name];
+            if (internal) return internal;
+
+            const entry = findExternal(name);
+            if (entry) return entry.instance;
+
+            // If it is installed but not started yet, don't return a half-empty
+            // object: BDFDB expects a real instance or null.
+            return null;
         },
         reload(name: string) {
             const entry = findExternal(name);
@@ -1423,7 +1473,15 @@ export async function initExternalPlugins() {
 
     try {
         const installed = await RedTigerNative.pluginShop.listInstalled();
-        for (const plugin of installed) {
+        installedCache.clear();
+        for (const plugin of installed) installedCache.set(plugin.fileName, plugin);
+
+        // BetterDiscord libraries use a leading 0 (0BDFDB.plugin.js) precisely
+        // so they load before the plugins that depend on them.
+        const ordered = [...installed].sort((a, b) =>
+            a.fileName.localeCompare(b.fileName, undefined, { numeric: true, sensitivity: "base" }));
+
+        for (const plugin of ordered) {
             if (!isExternalPluginEnabled(plugin.fileName)) continue;
             await startExternalPlugin(plugin.fileName);
         }

@@ -38,6 +38,7 @@ Discord peut démarrer soit le client classique Electron (`app-*`, compatible Re
 
 - **« Aucune mise à jour trouvée »** dans l'onglet RedTiger : c'est normal si ta version est déjà la dernière publiée. Les plugins BetterDiscord ont leurs propres mises à jour : **Paramètres → Plugins → Mes plugins** (ou **Boutique BetterDiscord**) → **Vérifier les mises à jour**, puis **Mettre à jour** sur chaque plugin.
 - Un plugin BetterDiscord plante : ouvre **Paramètres → Plugins → Boutique**, puis clique **Recharger** sur le plugin concerné. Un message d'erreur s'affiche sans faire tomber le reste de Discord. Si le problème persiste, active le mode sans échec et désactive le plugin.
+- **Dépendance non trouvée (`BDFDB` ou une bibliothèque `0…plugin.js`)** : corrigé en v1.15.42. RedTiger reconnaît maintenant le nom du plugin (`@name BDFDB`) même quand le fichier s'appelle `0BDFDB.plugin.js`, charge les bibliothèques en premier et affiche le nom du plugin correctement dans le message d'erreur.
 - Un thème en ligne ne se met pas à jour : vérifie que **Mettre à jour automatiquement les thèmes en ligne** est activé, puis relance Discord. Le thème est rechargé depuis sa source à chaque démarrage.
 - `TypeError: ... .resolveLang is not a function` : corrigé en v1.15.26. Le plugin Shiki utilisait un module interne de Discord qui a changé de forme ; il retombe désormais proprement sur son propre surligneur au lieu de casser l'interface.
 
