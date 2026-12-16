@@ -1326,6 +1326,11 @@ export async function startExternalPlugin(fileName: string) {
         const { instance, api } = evaluated;
         previousBdApi = evaluated.previousBdApi;
 
+        // Keep this plugin's API global after evaluation/start: many BD plugins
+        // (including BDFDB) read globalThis.BdApi at runtime, not only from the
+        // wrapper argument. We only restore the previous value on error/stop.
+        globals.BdApi = api;
+
         if (typeof instance?.start === "function") {
             await instance.start();
         }
