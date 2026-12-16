@@ -42,6 +42,7 @@ interface ExternalPluginInstance {
 }
 
 const loaded = new Map<string, ExternalPluginInstance>();
+let genericBdApi: any;
 
 function clean(value: unknown, max = 120) {
     return typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
@@ -580,6 +581,20 @@ function makePatcher(defaultCaller: string) {
 /* -------------------------------------------------------------------------- */
 /*                                   BdApi                                    */
 /* -------------------------------------------------------------------------- */
+
+function currentPluginApi() {
+    for (const entry of loaded.values()) return entry.api;
+    return genericBdApi;
+}
+
+function setGlobalBdApi(api: any) {
+    const globals = globalThis as any;
+    try { globals.BdApi = api; } catch { /* ignore */ }
+}
+
+function refreshGlobalBdApi() {
+    setGlobalBdApi(currentPluginApi());
+}
 
 function makeBdApi(fileName: string, meta: InstalledExternalPluginMeta, pluginName: string) {
     const styleIds = new Set<string>();
@@ -1326,10 +1341,23 @@ export async function startExternalPlugin(fileName: string) {
         const { instance, api } = evaluated;
         previousBdApi = evaluated.previousBdApi;
 
-        // Keep this plugin's API global after evaluation/start: many BD plugins
-        // (including BDFDB) read globalThis.BdApi at runtime, not only from the
-        // wrapper argument. We only restore the previous value on error/stop.
-        globals.BdApi = api;
+            // Expose BdApi globally for code that reads globalThis.BdApi at runtime.
+        // Use a neutral API instance so plugin-scoped data/identity isn't tied to
+        // whichever plugin happened to load first.
+        if (!genericBdApi) {
+            genericBdApi = makeBdApi("__redtiger__", {
+                fileName: "__redtiger__.plugin.js",
+                name: "RedTiger",
+                version: "0.0.0",
+                description: "",
+                author: "RedTiger",
+                size: 0,
+                modifiedAt: Date.now(),
+                sourceUrl: "",
+                thumbnail: ""
+            }, "RedTiger");
+        }
+        setGlobalBdApi(genericBdApi);
 
         if (typeof instance?.start === "function") {
             await instance.start();
@@ -1366,8 +1394,7 @@ export async function stopExternalPlugin(fileName: string) {
         logger.error(`Failed to unpatch external plugin ${fileName}`, error);
     }
 
-    const globals = globalThis as any;
-    if (globals.BdApi === entry.api) globals.BdApi = entry.previousBdApi;
+    refreshGlobalBdApi();
 
     loaded.delete(fileName);
     logger.info(`Stopped external plugin ${entry.meta.name}`);
